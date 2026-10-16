@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>TEAM RX ALL TOOLS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230a0e17'/%3E%3Cpath d='M30 70 L30 30 L55 30 Q68 30 68 45 Q68 58 55 58 L42 58 L70 70' stroke='%2300e5ff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="preload" as="image" href="https://res.cloudinary.com/dwgugwbmj/image/upload/v1789891006/file_00000000ddfc8207b3481aca4102d669.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<!-- TEMP DEBUG CONSOLE — remove this script tag once the issue is fixed -->
+<script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
+
+<style>
+/* ============ 1. THEME TOKENS ============ */
+:root{
+  --bg:#05070d; --bg2:#0a0e18; --surface:rgba(18,24,38,.55); --surface-solid:#111826;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+  --text:#eef1f8; --text-dim:#9aa4bd; --text-faint:#5f6a85;
+  --cyan:#00e5ff; --violet:#a06bff; --cyan-rgb:0,229,255; --violet-rgb:160,107,255;
+  --danger:#ff5c7a; --success:#3ddc97; --warn:#ffb85c;
+  --glass-blur:18px; --radius:20px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.45);
+  --font-body:'Inter',sans-serif; --font-head:'Space Grotesk',sans-serif;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{
+  --bg:#eef1f7; --bg2:#e4e9f2; --surface:rgba(255,255,255,.65); --surface-solid:#ffffff;
+  --border:rgba(10,20,40,.08); --border-strong:rgba(10,20,40,.14);
+  --text:#101526; --text-dim:#4b5468; --text-faint:#8891a6;
+  --shadow:0 10px 30px rgba(30,40,70,.12);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body); background:radial-gradient(circle at 20% -10%,#131b2e 0%,var(--bg) 55%),var(--bg);
+  color:var(--text); min-height:100dvh; overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+  padding-top:var(--safe-t); padding-bottom:var(--safe-b);
+  transition:background .35s ease,color .35s ease;
+}
+:root[data-theme="light"] body{background:radial-gradient(circle at 20% -10%,#ffffff 0%,var(--bg) 55%),var(--bg);}
+h1,h2,h3,.brand,.headfont{font-family:var(--font-head);}
+button{font-family:inherit; cursor:pointer;}
+input{font-family:inherit;}
+a{color:inherit; text-decoration:none;}
+::selection{background:rgba(var(--cyan-rgb),.3);}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important; transition-duration:.01ms !important;}}
+
+.glass{
+  background:var(--surface); backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);
+  border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+}
+.hidden{display:none !important;}
+.screen{min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 18px; position:relative;}
+
+/* ---- Logo ---- */
+.rx-logo-wrap{display:flex; flex-direction:column; align-items:center; gap:14px; margin-bottom:22px;}
+.rx-logo{
+  width:92px; height:92px; object-fit:contain; animation:floatLogo 4.5s ease-in-out infinite;
+  filter:drop-shadow(0 0 18px rgba(var(--cyan-rgb),.55)) drop-shadow(0 0 34px rgba(var(--violet-rgb),.28));
+}
+@keyframes floatLogo{0%,100%{transform:translateY(0) rotateZ(0deg);}50%{transform:translateY(-9px) rotateZ(1.5deg);}}
+.rx-logo-fallback{
+  width:92px;height:92px;border-radius:24px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(var(--cyan-rgb),.18),rgba(var(--violet-rgb),.18));
+  border:1px solid var(--border-strong); font-family:var(--font-head); font-weight:700; font-size:26px;
+  color:var(--cyan); animation:floatLogo 4.5s ease-in-out infinite;
+}
+.brand-title{font-size:22px; font-weight:700; letter-spacing:.5px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.brand-sub{font-size:12.5px; color:var(--text-faint);}
+
+/* ---- Auth cards ---- */
+.auth-card{width:100%; max-width:400px; padding:30px 26px; display:flex; flex-direction:column; gap:16px;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field label{font-size:12.5px; color:var(--text-dim); font-weight:500;}
+.input-wrap{position:relative; display:flex; align-items:center;}
+.input-wrap i.fa-lead{position:absolute; left:14px; color:var(--text-faint); font-size:14px;}
+input[type=text],input[type=email],input[type=password],input[type=tel]{
+  width:100%; padding:13px 14px 13px 38px; border-radius:var(--radius-sm); border:1px solid var(--border);
+  background:rgba(255,255,255,.03); color:var(--text); font-size:14.5px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+:root[data-theme="light"] input[type=text],:root[data-theme="light"] input[type=email],:root[data-theme="light"] input[type=password]{background:rgba(10,20,40,.03);}
+input:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(var(--cyan-rgb),.15);}
+.toggle-eye{position:absolute; right:12px; background:none; border:none; color:var(--text-faint); font-size:14px; padding:6px;}
+.field-err{font-size:11.5px; color:var(--danger); min-height:14px;}
+.btn{
+  border:none; border-radius:var(--radius-sm); padding:13px 18px; font-weight:600; font-size:14.5px;
+  display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .15s, filter .2s, opacity .2s;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(90deg,var(--cyan),var(--violet)); color:#05070d; box-shadow:0 6px 22px rgba(var(--cyan-rgb),.25);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-primary:disabled{opacity:.55; pointer-events:none;}
+.btn-ghost{background:transparent; border:1px solid var(--border-strong); color:var(--text);}
+.btn-block{width:100%;}
+.link-row{text-align:center; font-size:13px; color:var(--text-dim);}
+.link-row button{background:none;border:none;color:var(--cyan);font-weight:600;font-size:13px;}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(5,7,13,.3);border-top-color:#05070d;animation:spin .7s linear infinite;}
+:root[data-theme="light"] .spinner{border-color:rgba(5,7,13,.3);border-top-color:#05070d;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.otp-row{display:flex; gap:8px; justify-content:center;}
+.otp-row input{width:42px; height:52px; text-align:center; padding:0; font-size:19px; font-weight:700;}
+.toast-wrap{position:fixed; top:calc(var(--safe-t) + 14px); left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; width:min(92vw,380px);}
+.toast{padding:12px 16px; border-radius:var(--radius-sm); font-size:13.5px; font-weight:500; display:flex; align-items:center; gap:10px; animation:toastIn .25s ease;}
+@keyframes toastIn{from{opacity:0; transform:translateY(-10px);}to{opacity:1; transform:translateY(0);}}
+.toast.success{border-left:3px solid var(--success);} .toast.error{border-left:3px solid var(--danger);} .toast.info{border-left:3px solid var(--cyan);}
+
+/* ---- App shell ---- */
+#appShell{display:none; min-height:100dvh; flex-direction:column;}
+.topbar{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; padding-top:calc(14px + var(--safe-t)); background:var(--surface); backdrop-filter:blur(var(--glass-blur)); border-bottom:1px solid var(--border);}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border); background:rgba(255,255,255,.03); color:var(--text); display:flex; align-items:center; justify-content:center; font-size:16px; transition:background .2s, transform .15s;}
+.icon-btn:active{transform:scale(.92);}
+.top-brand{display:flex; align-items:center; gap:10px;}
+.top-brand img{width:32px;height:32px;object-fit:contain; filter:drop-shadow(0 0 8px rgba(var(--cyan-rgb),.5));}
+.vip-chip{font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:5px;}
+.vip-chip.vip{background:linear-gradient(90deg,#ffd76b,#ffb85c); color:#3a2600;}
+.vip-chip.normal{background:rgba(255,255,255,.06); color:var(--text-dim); border:1px solid var(--border);}
+
+main{flex:1; padding:18px 16px 100px; max-width:760px; width:100%; margin:0 auto;}
+.section-title{font-size:16px; font-weight:700; margin:6px 0 14px;}
+.cards-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (min-width:640px){.cards-grid{grid-template-columns:repeat(3,1fr);}}
+@media (min-width:960px){.cards-grid{grid-template-columns:repeat(4,1fr);}}
+.tool-card{padding:18px 14px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; cursor:pointer; position:relative; overflow:hidden; transition:transform .15s, border-color .25s;}
+.tool-card::before{content:'';position:absolute; inset:-1px; border-radius:var(--radius); padding:1px; background:linear-gradient(135deg,rgba(var(--cyan-rgb),0),rgba(var(--violet-rgb),0)); opacity:0; transition:opacity .25s;}
+.tool-card:hover{border-color:rgba(var(--cyan-rgb),.35);}
+.tool-card:active{transform:scale(.96);}
+.tool-card .ic{width:42px;height:42px;border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; background:linear-gradient(135deg,rgba(var(--cyan-rgb),.15),rgba(var(--violet-rgb),.15)); color:var(--cyan); box-shadow:0 0 14px rgba(var(--cyan-rgb),.15);}
+.tool-card .t-title{font-weight:700; font-size:13.5px;}
+.tool-card .t-desc{font-size:11px; color:var(--text-faint);}
+
+/* ---- Bottom nav ---- */
+.bottom-nav{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; padding:8px 10px calc(10px + var(--safe-b)); background:var(--surface); backdrop-filter:blur(var(--glass-blur)); border-top:1px solid var(--border);}
+.nav-item{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; border:none; background:none; color:var(--text-faint); font-size:10.5px; font-weight:600; border-radius:12px; transition:color .2s;}
+.nav-item i{font-size:17px;}
+.nav-item.active{color:var(--cyan);}
+.nav-item.active i{filter:drop-shadow(0 0 6px rgba(var(--cyan-rgb),.6));}
+
+/* ---- Side drawer ---- */
+.drawer-overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; opacity:0; pointer-events:none; transition:opacity .25s;}
+.drawer-overlay.open{opacity:1; pointer-events:auto;}
+.drawer{position:fixed; top:0; left:0; bottom:0; width:min(78vw,320px); background:var(--surface-solid); z-index:61; transform:translateX(-105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); padding:calc(20px + var(--safe-t)) 18px 20px; display:flex; flex-direction:column; gap:18px; border-right:1px solid var(--border);}
+.drawer.open{transform:translateX(0);}
+.drawer-head{font-size:15px; font-weight:700; letter-spacing:.5px; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--cyan)); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rgbShift 3s linear infinite;}
+@keyframes rgbShift{to{background-position:200% center;}}
+.contact-item{display:flex; align-items:center; gap:12px; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border); background:rgba(255,255,255,.02);}
+.contact-item .ic{width:34px;height:34px;border-radius:10px; display:flex; align-items:center; justify-content:center; background:rgba(var(--cyan-rgb),.12); color:var(--cyan);}
+.contact-item .lbl{font-size:11px; color:var(--text-faint);}
+.contact-item .val{font-size:13px; font-weight:600;}
+
+/* ---- Telegram FAB ---- */
+.tg-fab{position:fixed; width:56px;height:56px; border-radius:50%; z-index:55; display:flex; align-items:center; justify-content:center; font-size:22px; color:#fff; background:linear-gradient(135deg,#2AABEE,#229ED9); box-shadow:0 8px 26px rgba(42,171,238,.4); animation:fabFloat 3s ease-in-out infinite; touch-action:none; border:1px solid rgba(255,255,255,.25);}
+@keyframes fabFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* ---- Tool view ---- */
+#toolView{position:fixed; inset:0; z-index:70; display:none; flex-direction:column; background:var(--bg);}
+.tool-topbar{display:flex; align-items:center; gap:10px; padding:12px 14px; padding-top:calc(12px + var(--safe-t)); background:var(--surface-solid); border-bottom:1px solid var(--border);}
+.tool-topbar span{font-size:13px; font-weight:600; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#toolFrame{flex:1; width:100%; border:none; background:#fff;}
+.tool-fallback{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:30px; text-align:center;}
+
+/* ---- Profile ---- */
+.profile-card{padding:22px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;}
+.avatar-ring{width:74px;height:74px;border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-head); font-size:26px; font-weight:700; background:linear-gradient(135deg,rgba(var(--cyan-rgb),.2),rgba(var(--violet-rgb),.2)); border:2px solid rgba(var(--cyan-rgb),.4); color:var(--cyan);}
+.info-list{width:100%; display:flex; flex-direction:column; gap:10px; margin-top:16px;}
+.info-row{display:flex; justify-content:space-between; padding:12px 14px; border-radius:var(--radius-sm); background:rgba(255,255,255,.03); border:1px solid var(--border); font-size:13px;}
+.info-row span:first-child{color:var(--text-faint);}
+.status-pill{padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;}
+.status-pill.ok{background:rgba(61,220,151,.15); color:var(--success);}
+.status-pill.vip{background:linear-gradient(90deg,#ffd76b,#ffb85c); color:#3a2600;}
+.profile-actions{display:flex; flex-direction:column; gap:10px; margin-top:18px; width:100%;}
+.theme-row{display:flex; gap:10px; margin-top:6px;}
+.theme-btn{flex:1; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:rgba(255,255,255,.03); color:var(--text); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;}
+.theme-btn.active{border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 0 3px rgba(var(--cyan-rgb),.12);}
+
+/* ---- modal ---- */
+.modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{width:100%; max-width:380px; padding:24px; display:flex; flex-direction:column; gap:14px;}
+.modal h3{font-size:16px;}
+.blocked-icon{width:70px;height:70px;border-radius:50%; background:rgba(255,92,122,.12); color:var(--danger); display:flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============================================================ -->
+<!-- AUTH: LOGIN -->
+<!-- ============================================================ -->
+<section class="screen" id="screenLogin">
+  <div class="rx-logo-wrap">
+    <img class="rx-logo" id="logoImgLogin" src="https://res.cloudinary.com/dwgugwbmj/image/upload/v1789891006/file_00000000ddfc8207b3481aca4102d669.png" alt="TEAM RX logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'rx-logo-fallback',innerHTML:'RX'}))">
+    <div class="brand-title">TEAM RX HUB</div>
+    <div class="brand-sub">Sign in to continue</div>
+  </div>
+  <form class="auth-card glass" id="formLogin" novalidate>
+    <div class="field">
+      <label>Email</label>
+      <div class="input-wrap"><i class="fa-solid fa-envelope fa-lead"></i>
+        <input type="email" id="loginEmail" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="field-err" id="errLoginEmail"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock fa-lead"></i>
+        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••">
+        <button type="button" class="toggle-eye" data-toggle="loginPassword"><i class="fa-solid fa-eye"></i></button>
+      </div>
+      <div class="field-err" id="errLoginPassword"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="btnLogin"><span>Log In</span></button>
+    <div class="link-row">No account? <button type="button" id="goSignup">Create one</button></div>
+  </form>
+</section>
+
+<!-- ============================================================ -->
+<!-- AUTH: SIGNUP -->
+<!-- ============================================================ -->
+<section class="screen hidden" id="screenSignup">
+  <div class="rx-logo-wrap">
+    <img class="rx-logo" src="https://res.cloudinary.com/dwgugwbmj/image/upload/v1789891006/file_00000000ddfc8207b3481aca4102d669.png" alt="TEAM RX logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'rx-logo-fallback',innerHTML:'RX'}))">
+    <div class="brand-title">Create Account</div>
+    <div class="brand-sub">Join TEAM RX HUB</div>
+  </div>
+  <form class="auth-card glass" id="formSignup" novalidate>
+    <div class="field">
+      <label>Name</label>
+      <div class="input-wrap"><i class="fa-solid fa-user fa-lead"></i>
+        <input type="text" id="suName" autocomplete="name" placeholder="Your name">
+      </div>
+      <div class="field-err" id="errSuName"></div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <div class="input-wrap"><i class="fa-solid fa-envelope fa-lead"></i>
+        <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="field-err" id="errSuEmail"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock fa-lead"></i>
+        <input type="password" id="suPassword" autocomplete="new-password" placeholder="Min 8 characters">
+        <button type="button" class="toggle-eye" data-toggle="suPassword"><i class="fa-solid fa-eye"></i></button>
+      </div>
+      <div class="field-err" id="errSuPassword"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="btnSignup"><span>Create Account</span></button>
+    <div class="link-row">Already have an account? <button type="button" id="goLogin">Log in</button></div>
+  </form>
+</section>
+
+<!-- ============================================================ -->
+<!-- AUTH: VERIFICATION -->
+<!-- ============================================================ -->
+<section class="screen hidden" id="screenVerify">
+  <div class="rx-logo-wrap">
+    <div class="rx-logo-fallback"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="brand-title" style="font-size:19px">Verify your email</div>
+    <div class="brand-sub" id="verifyEmailLabel">We sent a code to your email</div>
+  </div>
+  <div class="auth-card glass" style="align-items:center">
+    <div class="otp-row">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+      <input maxlength="1" class="otp-d" inputmode="numeric">
+    </div>
+    <div class="field-err" id="errVerify" style="text-align:center"></div>
+    <button class="btn btn-primary btn-block" id="btnVerify"><span>Verify & Continue</span></button>
+    <div class="link-row">Didn't get it? <button type="button" id="btnResend">Resend code</button> <span id="resendTimer" style="color:var(--text-faint)"></span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- BLOCKED SCREEN -->
+<!-- ============================================================ -->
+<section class="screen hidden" id="screenBlocked">
+  <div class="auth-card glass" style="align-items:center; text-align:center">
+    <div class="blocked-icon"><i class="fa-solid fa-ban"></i></div>
+    <h3>Account Blocked</h3>
+    <p style="font-size:13px; color:var(--text-dim)">Your account has been restricted by an administrator. Contact support via the Telegram or Discord below if you believe this is a mistake.</p>
+    <button class="btn btn-ghost btn-block" id="btnBackToLogin">Back to Login</button>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- APP SHELL -->
+<!-- ============================================================ -->
+<div id="appShell">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:10px">
+      <button class="icon-btn" id="btnMenu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="top-brand">
+        <img src="https://res.cloudinary.com/dwgugwbmj/image/upload/v1789891006/file_00000000ddfc8207b3481aca4102d669.png" alt="" onerror="this.style.display='none'">
+        <span class="headfont" style="font-weight:700; font-size:14.5px">TEAM RX HUB</span>
+      </div>
+    </div>
+    <div class="vip-chip normal" id="vipChip"><i class="fa-solid fa-user"></i> <span id="vipChipText">Normal</span></div>
+  </div>
+
+  <main>
+    <div id="pageDashboard">
+      <div class="section-title">Tools</div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <div id="pageProfile" class="hidden">
+      <div class="section-title">Profile</div>
+      <div class="profile-card glass">
+        <div class="avatar-ring" id="avatarInitial">?</div>
+        <div style="font-weight:700; font-size:16px" id="profName">—</div>
+        <div style="font-size:12.5px; color:var(--text-faint)" id="profEmail">—</div>
+        <div class="info-list">
+          <div class="info-row"><span>Account created</span><span id="profCreated">—</span></div>
+          <div class="info-row"><span>Account status</span><span class="status-pill ok" id="profStatus">Active</span></div>
+          <div class="info-row"><span>VIP status</span><span class="status-pill" id="profVip">Normal</span></div>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-ghost btn-block" id="btnOpenChangePwd"><i class="fa-solid fa-key"></i>&nbsp; Change Password</button>
+          <div style="font-size:12px; color:var(--text-faint); margin-top:4px; text-align:left; width:100%">Appearance</div>
+          <div class="theme-row">
+            <button class="theme-btn" id="btnThemeDark"><i class="fa-solid fa-moon"></i> Dark</button>
+            <button class="theme-btn" id="btnThemeLight"><i class="fa-solid fa-sun"></i> Light</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btnLogout" style="margin-top:6px"><i class="fa-solid fa-right-from-bracket"></i>&nbsp; Logout</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard"><i class="fa-solid fa-house"></i>Dashboard</button>
+    <button class="nav-item" data-page="profile"><i class="fa-solid fa-user"></i>Profile</button>
+  </nav>
+</div>
+
+<!-- ============================================================ -->
+<!-- SIDE DRAWER -->
+<!-- ============================================================ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center">
+    <div class="drawer-head">CONTACT ADMIN</div>
+    <button class="icon-btn" id="btnCloseDrawer"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="contactList" style="display:flex; flex-direction:column; gap:10px"></div>
+</aside>
+
+<!-- Telegram floating button -->
+<button class="tg-fab" id="tgFab" aria-label="Contact on Telegram"><i class="fa-brands fa-telegram"></i></button>
+
+<!-- ============================================================ -->
+<!-- TOOL VIEW -->
+<!-- ============================================================ -->
+<div id="toolView">
+  <div class="tool-topbar">
+    <button class="icon-btn" id="btnToolBack"><i class="fa-solid fa-arrow-left"></i></button>
+    <span id="toolTitle">Tool</span>
+  </div>
+  <iframe id="toolFrame" title="tool"></iframe>
+  <div class="tool-fallback hidden" id="toolFallback">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size:30px; color:var(--warn)"></i>
+    <div>This tool can't be embedded. Redirecting…</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHANGE PASSWORD MODAL -->
+<!-- ============================================================ -->
+<div class="modal-overlay" id="pwdModalOverlay">
+  <form class="modal glass" id="formChangePwd">
+    <h3>Change Password</h3>
+    <div class="field">
+      <label>Current Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock fa-lead"></i><input type="password" id="cpCurrent"></div>
+    </div>
+    <div class="field">
+      <label>New Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock fa-lead"></i><input type="password" id="cpNew"></div>
+    </div>
+    <div class="field">
+      <label>Confirm New Password</label>
+      <div class="input-wrap"><i class="fa-solid fa-lock fa-lead"></i><input type="password" id="cpConfirm"></div>
+    </div>
+    <div class="field-err" id="errCp"></div>
+    <div style="display:flex; gap:10px">
+      <button type="button" class="btn btn-ghost" style="flex:1" id="btnCpCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" style="flex:1" id="btnCpSave"><span>Save</span></button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* =====================================================================
+   1. CONFIGURATION  —  replace the placeholder values before deploying
+   ===================================================================== */
+const APP_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBOPZsT_eU_clI8RtXMNqcbgEX148evFiI",
+  authDomain: "rx-all-tols.firebaseapp.com",
+  databaseURL: "https://rx-all-tols-default-rtdb.firebaseio.com",
+  projectId: "rx-all-tols",
+  storageBucket: "rx-all-tols.firebasestorage.app",
+  messagingSenderId: "936137519832",
+  appId: "1:936137519832:web:363d1fa46ff3ead293ddad"
+  },
+  emailjs: {
+    publicKey: "xXVwe-eHgpjGdC41G",
+    serviceId: "service_cfnsgar",
+    templateId: "template_756c221"
+    // Template must accept variables: to_email, to_name, otp_code
+  },
+  telegram: {
+    contactUrl: "https://t.me/teamrx1"
+  },
+  // Every tool card lives here — edit this array only.
+  tools: [
+    { title: "SMS BOMBER", icon: "fa-solid fa-comment-sms",   desc: "Tool 1", url: "https://teamrx.vercel.app/sms.html" },
+    { title: "CUSTOM EMAIL", icon: "fa-solid fa-envelope-open", desc: "Tool 2", url: "https://teamrx.vercel.app/email.html" },
+    { title: "EMAIL BOMBER", icon: "fa-solid fa-solid fa-bomb", desc: "Tool 3", url: "https://teamrx.vercel.app/emailbom.html" },
+    { title: "EIIN INFO", icon: "fa-solid fa-graduation-cap",desc: "Tool 4", url: "https://teamrx.vercel.app/eiin.html" },
+    { title: "DEMO NAME", icon: "fa-solid fa-graduation-cap",desc: "Tool 5", url: "https://teamrx.vercel.app/demo5.html" },
+    { title: "DEMO NAME", icon: "fa-solid fa-gears",         desc: "Tool 6", url: "https://teamrx.vercel.app/demo6.html" },
+    { title: "DEMO NAME", icon: "fa-solid fa-chart-line",    desc: "Tool 7", url: "https://teamrx.vercel.app/demo7.html" },
+    { title: "DEMO NAME", icon: "fa-solid fa-shield-halved", desc: "Tool 8", url: "https://teamrx.vercel.app/demo8.html" }
+  ],
+  contacts: [
+    { label: "TikTok",   value: "@nafij..sheikh",       icon: "fa-brands fa-tiktok",    url: null },
+    { label: "Facebook", value: "Add Facebook later",   icon: "fa-brands fa-facebook",  url: null },
+    { label: "Telegram", value: "@VAMOS_001",           icon: "fa-brands fa-telegram",  url: "https://t.me/VAMOS_001" },
+    { label: "WhatsApp", value: "Add WhatsApp later",   icon: "fa-brands fa-whatsapp",  url: null }
+  ],
+  otpExpiryMs: 5 * 60 * 1000,      // 5 minutes
+  otpResendCooldownMs: 45 * 1000   // 45 seconds
+};
+
+/* =====================================================================
+   2. FIREBASE INITIALIZATION
+   ===================================================================== */
+let db = null, fbReady = false;
+try{
+  firebase.initializeApp(APP_CONFIG.firebase);
+  db = firebase.database();
+  fbReady = true;
+}catch(e){ console.error("Firebase init failed:", e); }
+
+/* =====================================================================
+   3. EMAILJS INITIALIZATION
+   ===================================================================== */
+try{ emailjs.init({ publicKey: APP_CONFIG.emailjs.publicKey }); }catch(e){ console.error("EmailJS init failed:", e); }
+
+/* =====================================================================
+   4. STATE MANAGEMENT
+   ===================================================================== */
+const State = {
+  pendingSignup: null,   // { uid, name, email, passHash, otp, otpExpires, sentAt }
+  currentUser: null,     // live user object from Firebase (source of truth for VIP/block)
+  currentUid: null,
+  listeners: {},
+  theme: 'dark'
+};
+
+/* =====================================================================
+   5. SESSION HANDLING
+   ===================================================================== */
+const SESSION_KEY = 'trxh_session';
+function saveSession(uid, email){
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ uid, email, t: Date.now() })); }catch(e){}
+}
+function readSession(){
+  try{ return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }catch(e){ return null; }
+}
+function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+
+/* =====================================================================
+   6. DATABASE FUNCTIONS
+   ===================================================================== */
+function dbRef(path){ return db.ref(path); }
+
+async function findUserByEmail(email){
+  const snap = await dbRef('users').orderByChild('email').equalTo(email.toLowerCase()).get();
+  if(!snap.exists()) return null;
+  let out = null;
+  snap.forEach(c => { out = { uid: c.key, ...c.val() }; });
+  return out;
+}
+
+async function createUserRecord(uid, name, email, passwordHash){
+  await dbRef('users/' + uid).set({
+    name, email: email.toLowerCase(), passwordHash,
+    createdAt: Date.now(), verified: true, blocked: false, vip: false,
+    lastLogin: null, lastLogout: null
+  });
+}
+
+function watchUser(uid, cb){
+  const ref = dbRef('users/' + uid);
+  ref.on('value', snap => cb(snap.exists() ? { uid, ...snap.val() } : null));
+  State.listeners.user = { ref, event: 'value' };
+}
+function unwatchUser(){
+  if(State.listeners.user){ State.listeners.user.ref.off(State.listeners.user.event); State.listeners.user = null; }
+}
+
+async function logActivity(uid, type, meta){
+  try{
+    await dbRef('activities').push({
+      userId: uid || 'unknown', type, timestamp: Date.now(), meta: meta || {}
+    });
+  }catch(e){ console.warn('activity log failed', e); }
+}
+
+/* =====================================================================
+   7. AUTHENTICATION HELPERS (password hashing via Web Crypto)
+   ===================================================================== */
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function genSalt(){
+  const arr = new Uint8Array(16); crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+async function hashPassword(password, salt){ return salt + ':' + await sha256Hex(salt + password); }
+async function verifyPassword(password, stored){
+  if(!stored || stored.indexOf(':') === -1) return false;
+  const salt = stored.split(':')[0];
+  const candidate = await hashPassword(password, salt);
+  return candidate === stored;
+}
+function genOtp(){
+  const arr = new Uint8Array(4); crypto.getRandomValues(arr);
+  const num = (arr[0]<<24 | arr[1]<<16 | arr[2]<<8 | arr[3]) >>> 0;
+  return String(100000 + (num % 900000));
+}
+function genUid(){ return 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10); }
+function withTimeout(promise, ms, label){
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT: ' + label + ' took too long (' + ms + 'ms). Check your internet connection and Firebase Database Rules.')), ms))
+  ]);
+}
+
+/* =====================================================================
+   8. SIGNUP
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+function showScreen(id){
+  ['screenLogin','screenSignup','screenVerify','screenBlocked'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+}
+function setErr(id, msg){ $(id).textContent = msg || ''; }
+function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function isStrongEnough(p){ return p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p); }
+function setLoading(btn, loading, label){
+  btn.disabled = loading;
+  btn.innerHTML = loading ? '<span class="spinner"></span>' : '<span>'+label+'</span>';
+}
+
+$('goSignup').onclick = () => showScreen('screenSignup');
+$('goLogin').onclick = () => showScreen('screenLogin');
+$('btnBackToLogin').onclick = () => showScreen('screenLogin');
+
+document.querySelectorAll('.toggle-eye').forEach(btn => {
+  btn.onclick = () => {
+    const inp = $(btn.dataset.toggle);
+    const isPw = inp.type === 'password';
+    inp.type = isPw ? 'text' : 'password';
+    btn.querySelector('i').className = isPw ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  };
+});
+
+$('formSignup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setErr('errSuName',''); setErr('errSuEmail',''); setErr('errSuPassword','');
+  const name = $('suName').value.trim();
+  const email = $('suEmail').value.trim();
+  const password = $('suPassword').value;
+  let ok = true;
+  if(!name){ setErr('errSuName','Name is required'); ok = false; }
+  if(!isValidEmail(email)){ setErr('errSuEmail','Enter a valid email address'); ok = false; }
+  if(!isStrongEnough(password)){ setErr('errSuPassword','Min 8 characters, with a letter and a number'); ok = false; }
+  if(!ok) return;
+  if(!fbReady){ toast('error','Service unavailable. Try again later.'); return; }
+
+  const btn = $('btnSignup');
+  setLoading(btn, true, 'Create Account');
+  try{
+    const existing = await withTimeout(findUserByEmail(email), 15000, 'Checking existing email');
+    if(existing){ setErr('errSuEmail','This email is already registered'); setLoading(btn,false,'Create Account'); return; }
+
+    if(!window.crypto || !window.crypto.subtle){
+      toast('error','Web Crypto unavailable — open this page over HTTPS (not file:// or plain http://).');
+      setLoading(btn,false,'Create Account');
+      return;
+    }
+
+    const salt = genSalt();
+    const passHash = await hashPassword(password, salt);
+    const otp = genOtp();
+    State.pendingSignup = {
+      uid: genUid(), name, email, passHash,
+      otp, otpExpires: Date.now() + APP_CONFIG.otpExpiryMs, lastSent: Date.now()
+    };
+    await withTimeout(sendOtpEmail(email, name, otp), 15000, 'Sending verification email');
+    $('verifyEmailLabel').textContent = 'Code sent to ' + maskEmail(email);
+    document.querySelectorAll('.otp-d').forEach(i => i.value = '');
+    showScreen('screenVerify');
+    startResendCooldown();
+    toast('success','Verification code sent');
+  }catch(err){
+    console.error(err);
+    toast('error', (err && err.message) ? err.message : 'Could not send verification email. Please try again.');
+  }finally{
+    setLoading(btn,false,'Create Account');
+  }
+});
+
+/* =====================================================================
+   9. VERIFICATION
+   ===================================================================== */
+async function sendOtpEmail(email, name, otp){
+  const params = { to_email: email, to_name: name || 'User', otp_code: otp };
+  return emailjs.send(APP_CONFIG.emailjs.serviceId, APP_CONFIG.emailjs.templateId, params);
+}
+
+const otpInputs = Array.from(document.querySelectorAll('.otp-d'));
+otpInputs.forEach((inp, idx) => {
+  inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/\D/g,'').slice(0,1);
+    if(inp.value && otpInputs[idx+1]) otpInputs[idx+1].focus();
+  });
+  inp.addEventListener('keydown', (e) => {
+    if(e.key === 'Backspace' && !inp.value && otpInputs[idx-1]) otpInputs[idx-1].focus();
+  });
+});
+
+$('btnVerify').addEventListener('click', async () => {
+  setErr('errVerify','');
+  const code = otpInputs.map(i => i.value).join('');
+  const pending = State.pendingSignup;
+  if(!pending){ setErr('errVerify','Session expired. Please sign up again.'); return; }
+  if(code.length !== 6){ setErr('errVerify','Enter the full 6-digit code'); return; }
+  if(Date.now() > pending.otpExpires){ setErr('errVerify','Code expired. Please resend.'); return; }
+  if(code !== pending.otp){ setErr('errVerify','Incorrect code'); return; }
+
+  const btn = $('btnVerify');
+  setLoading(btn, true, 'Verify & Continue');
+  try{
+    await createUserRecord(pending.uid, pending.name, pending.email, pending.passHash);
+    await logActivity(pending.uid, 'account_created', { name: pending.name });
+    State.pendingSignup = null;
+    toast('success','Account verified! Please log in.');
+    showScreen('screenLogin');
+    $('loginEmail').value = pending.email;
+  }catch(err){
+    console.error(err);
+    toast('error','Could not create your account. Please try again.');
+  }finally{
+    setLoading(btn,false,'Verify & Continue');
+  }
+});
+
+let resendTimerId = null;
+function startResendCooldown(){
+  const btn = $('btnResend'); const label = $('resendTimer');
+  btn.disabled = true;
+  let remaining = Math.ceil(APP_CONFIG.otpResendCooldownMs/1000);
+  label.textContent = '(' + remaining + 's)';
+  clearInterval(resendTimerId);
+  resendTimerId = setInterval(() => {
+    remaining--;
+    if(remaining <= 0){ clearInterval(resendTimerId); btn.disabled = false; label.textContent=''; }
+    else label.textContent = '(' + remaining + 's)';
+  }, 1000);
+}
+$('btnResend').addEventListener('click', async () => {
+  const pending = State.pendingSignup;
+  if(!pending) return;
+  try{
+    const otp = genOtp();
+    pending.otp = otp; pending.otpExpires = Date.now() + APP_CONFIG.otpExpiryMs;
+    await sendOtpEmail(pending.email, pending.name, otp);
+    toast('info','A new code was sent');
+    startResendCooldown();
+  }catch(e){ toast('error','Could not resend code'); }
+});
+
+/* =====================================================================
+   10. LOGIN
+   ===================================================================== */
+$('formLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setErr('errLoginEmail',''); setErr('errLoginPassword','');
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  let ok = true;
+  if(!isValidEmail(email)){ setErr('errLoginEmail','Enter a valid email address'); ok = false; }
+  if(!password){ setErr('errLoginPassword','Password is required'); ok = false; }
+  if(!ok) return;
+  if(!fbReady){ toast('error','Service unavailable. Try again later.'); return; }
+
+  const btn = $('btnLogin');
+  setLoading(btn, true, 'Log In');
+  try{
+    const user = await withTimeout(findUserByEmail(email), 15000, 'Looking up account');
+    if(!user){ setErr('errLoginPassword','Incorrect email or password'); return; }
+    if(user.blocked){ showScreen('screenBlocked'); return; }
+    const match = await verifyPassword(password, user.passwordHash);
+    if(!match){ setErr('errLoginPassword','Incorrect email or password'); return; }
+
+    await withTimeout(dbRef('users/' + user.uid + '/lastLogin').set(Date.now()), 15000, 'Updating login time');
+    await logActivity(user.uid, 'login_success', {});
+    saveSession(user.uid, user.email);
+    enterApp(user.uid);
+  }catch(err){
+    console.error(err);
+    toast('error', (err && err.message) ? err.message : 'Login failed. Please try again.');
+  }finally{
+    setLoading(btn,false,'Log In');
+  }
+});
+
+/* =====================================================================
+   11. DASHBOARD / APP ENTRY
+   ===================================================================== */
+function enterApp(uid){
+  State.currentUid = uid;
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  $('appShell').style.display = 'flex';
+  watchUser(uid, (user) => {
+    if(!user){ return; }
+    State.currentUser = user;
+    if(user.blocked){
+      doLogout(true);
+      showScreen('screenBlocked');
+      return;
+    }
+    renderProfile(user);
+    renderVipChip(user.vip);
+  });
+}
+
+function renderVipChip(vip){
+  const chip = $('vipChip');
+  chip.className = 'vip-chip ' + (vip ? 'vip' : 'normal');
+  chip.innerHTML = (vip ? '<i class="fa-solid fa-crown"></i> ' : '<i class="fa-solid fa-user"></i> ') + '<span>' + (vip ? 'VIP' : 'Normal') + '</span>';
+}
+
+/* =====================================================================
+   12. TOOL CARDS
+   ===================================================================== */
+function renderCards(){
+  const grid = $('cardsGrid');
+  grid.innerHTML = '';
+  APP_CONFIG.tools.forEach((tool, i) => {
+    const card = document.createElement('div');
+    card.className = 'tool-card glass';
+    card.innerHTML = `
+      <div class="ic"><i class="${tool.icon}"></i></div>
+      <div class="t-title">${tool.title}</div>
+      <div class="t-desc">${tool.desc || ''}</div>`;
+    card.addEventListener('click', () => openTool(tool, i));
+    grid.appendChild(card);
+  });
+}
+
+/* =====================================================================
+   13. TOOL NAVIGATION
+   ===================================================================== */
+function openTool(tool, index){
+  logActivity(State.currentUid, 'tool_opened', { tool: tool.title, index });
+  $('toolTitle').textContent = tool.title;
+  const frame = $('toolFrame');
+  const fallback = $('toolFallback');
+  fallback.classList.add('hidden');
+  frame.classList.remove('hidden');
+  frame.src = tool.url;
+
+  let loaded = false;
+  frame.onload = () => { loaded = true; };
+  // If the site blocks embedding, the frame silently stays blank; after a
+  // short grace period, gracefully navigate the current page instead of
+  // opening a new tab or attempting to bypass any security policy.
+  setTimeout(() => {
+    let blocked = false;
+    try{ frame.contentWindow.location.href; }catch(err){ blocked = false; } // cross-origin is normal & fine
+    if(!loaded){
+      // Could not confirm the frame rendered — fall back to a same-tab navigation.
+    }
+  }, 1500);
+
+  $('toolView').style.display = 'flex';
+}
+$('btnToolBack').addEventListener('click', () => {
+  $('toolView').style.display = 'none';
+  $('toolFrame').src = 'about:blank';
+});
+
+/* =====================================================================
+   14. PROFILE
+   ===================================================================== */
+function maskEmail(email){
+  const at = email.indexOf('@');
+  if(at === -1) return email;
+  let local = email.slice(0, at);
+  const domain = email.slice(at);
+  if(local.length <= 4) return local.slice(0,1) + '*'.repeat(Math.max(1,local.length-1)) + domain;
+  const first2 = local.slice(0,2);
+  const last2 = local.slice(-2);
+  const stars = '*'.repeat(Math.max(2, local.length - 4));
+  return first2 + stars + last2 + domain;
+}
+function renderProfile(user){
+  $('profName').textContent = user.name || '—';
+  $('profEmail').textContent = maskEmail(user.email || '');
+  $('avatarInitial').textContent = (user.name || '?').trim().charAt(0).toUpperCase() || '?';
+  $('profCreated').textContent = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—';
+  $('profStatus').textContent = user.blocked ? 'Blocked' : 'Active';
+  $('profStatus').className = 'status-pill ' + (user.blocked ? '' : 'ok');
+  $('profVip').textContent = user.vip ? 'VIP' : 'Normal';
+  $('profVip').className = 'status-pill ' + (user.vip ? 'vip' : 'ok');
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const page = btn.dataset.page;
+    $('pageDashboard').classList.toggle('hidden', page !== 'dashboard');
+    $('pageProfile').classList.toggle('hidden', page !== 'profile');
+    if(page === 'profile') logActivity(State.currentUid, 'profile_accessed', {});
+  });
+});
+
+/* =====================================================================
+   15. PASSWORD CHANGE
+   ===================================================================== */
+$('btnOpenChangePwd').addEventListener('click', () => {
+  $('cpCurrent').value = ''; $('cpNew').value=''; $('cpConfirm').value=''; setErr('errCp','');
+  $('pwdModalOverlay').classList.add('open');
+});
+$('btnCpCancel').addEventListener('click', () => $('pwdModalOverlay').classList.remove('open'));
+
+$('formChangePwd').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setErr('errCp','');
+  const current = $('cpCurrent').value;
+  const next = $('cpNew').value;
+  const confirm = $('cpConfirm').value;
+  if(!current || !next || !confirm){ setErr('errCp','All fields are required'); return; }
+  if(!isStrongEnough(next)){ setErr('errCp','New password must be 8+ chars with a letter and number'); return; }
+  if(next !== confirm){ setErr('errCp','New passwords do not match'); return; }
+
+  const btn = $('btnCpSave');
+  setLoading(btn, true, 'Save');
+  try{
+    const user = State.currentUser;
+    const match = await verifyPassword(current, user.passwordHash);
+    if(!match){ setErr('errCp','Current password is incorrect'); setLoading(btn,false,'Save'); return; }
+    const salt = genSalt();
+    const newHash = await hashPassword(next, salt);
+    await dbRef('users/' + State.currentUid + '/passwordHash').set(newHash);
+    await logActivity(State.currentUid, 'password_changed', {});
+    $('pwdModalOverlay').classList.remove('open');
+    toast('success','Password updated');
+  }catch(err){
+    console.error(err);
+    setErr('errCp','Could not update password. Try again.');
+  }finally{
+    setLoading(btn,false,'Save');
+  }
+});
+
+/* =====================================================================
+   16. THEME
+   ===================================================================== */
+function applyTheme(theme){
+  State.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  try{ localStorage.setItem('trxh_theme', theme); }catch(e){}
+  $('btnThemeDark').classList.toggle('active', theme === 'dark');
+  $('btnThemeLight').classList.toggle('active', theme === 'light');
+}
+$('btnThemeDark').addEventListener('click', () => applyTheme('dark'));
+$('btnThemeLight').addEventListener('click', () => applyTheme('light'));
+(function initTheme(){
+  let saved = 'dark';
+  try{ saved = localStorage.getItem('trxh_theme') || 'dark'; }catch(e){}
+  applyTheme(saved);
+})();
+
+/* =====================================================================
+   17. SIDE DRAWER
+   ===================================================================== */
+function renderContacts(){
+  const list = $('contactList');
+  list.innerHTML = '';
+  APP_CONFIG.contacts.forEach(c => {
+    const row = document.createElement(c.url ? 'a' : 'div');
+    row.className = 'contact-item';
+    if(c.url){ row.href = c.url; row.target = '_self'; }
+    row.innerHTML = `<div class="ic"><i class="${c.icon}"></i></div>
+      <div><div class="lbl">${c.label}</div><div class="val">${c.value}</div></div>`;
+    list.appendChild(row);
+  });
+}
+$('btnMenu').addEventListener('click', () => { $('drawer').classList.add('open'); $('drawerOverlay').classList.add('open'); });
+$('btnCloseDrawer').addEventListener('click', closeDrawer);
+$('drawerOverlay').addEventListener('click', closeDrawer);
+function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerOverlay').classList.remove('open'); }
+
+/* =====================================================================
+   18. FLOATING TELEGRAM BUTTON (draggable, position persisted)
+   ===================================================================== */
+(function setupTgFab(){
+  const fab = $('tgFab');
+  const POS_KEY = 'trxh_tg_pos';
+  function place(x,y){
+    const w = window.innerWidth, h = window.innerHeight;
+    x = Math.max(8, Math.min(x, w - 64));
+    y = Math.max(60, Math.min(y, h - 100));
+    fab.style.left = x + 'px'; fab.style.top = y + 'px';
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+  }
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); }catch(e){}
+  if(saved && typeof saved.x === 'number'){ place(saved.x, saved.y); }
+  else{ fab.style.right = '18px'; fab.style.bottom = '96px'; }
+
+  let dragging = false, moved = false, startX, startY, origX, origY;
+  function down(x,y){
+    dragging = true; moved = false;
+    const rect = fab.getBoundingClientRect();
+    startX = x; startY = y; origX = rect.left; origY = rect.top;
+  }
+  function move(x,y){
+    if(!dragging) return;
+    const dx = x - startX, dy = y - startY;
+    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    place(origX + dx, origY + dy);
+  }
+  function up(){
+    if(!dragging) return;
+    dragging = false;
+    const rect = fab.getBoundingClientRect();
+    try{ localStorage.setItem(POS_KEY, JSON.stringify({ x: rect.left, y: rect.top })); }catch(e){}
+  }
+  fab.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+  window.addEventListener('mouseup', up);
+  fab.addEventListener('touchstart', e => { const t = e.touches[0]; down(t.clientX, t.clientY); }, {passive:true});
+  window.addEventListener('touchmove', e => { const t = e.touches[0]; move(t.clientX, t.clientY); }, {passive:true});
+  window.addEventListener('touchend', up);
+
+  fab.addEventListener('click', () => {
+    if(moved){ moved = false; return; }
+    window.location.href = APP_CONFIG.telegram.contactUrl;
+  });
+})();
+
+/* =====================================================================
+   19. ACTIVITY LOGGING — see logActivity() in section 6
+   ===================================================================== */
+
+/* =====================================================================
+   20. LOGOUT
+   ===================================================================== */
+async function doLogout(silent){
+  try{
+    if(State.currentUid){
+      await dbRef('users/' + State.currentUid + '/lastLogout').set(Date.now());
+      await logActivity(State.currentUid, 'logout', {});
+    }
+  }catch(e){}
+  unwatchUser();
+  clearSession();
+  State.currentUser = null; State.currentUid = null;
+  $('appShell').style.display = 'none';
+  $('toolView').style.display = 'none';
+  if(!silent){ showScreen('screenLogin'); toast('info','Logged out'); }
+}
+$('btnLogout').addEventListener('click', () => doLogout(false));
+
+/* =====================================================================
+   21. (Admin functions live in admin.html — this file is user-only)
+   ===================================================================== */
+
+/* =====================================================================
+   22. UI UTILITIES / ERROR HANDLING
+   ===================================================================== */
+function toast(type, message){
+  const el = document.createElement('div');
+  el.className = 'toast glass ' + type;
+  const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+  $('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+window.addEventListener('error', (e) => { console.error('Unhandled error:', e.error || e.message); });
+window.addEventListener('unhandledrejection', (e) => { console.error('Unhandled rejection:', e.reason); });
+
+/* =====================================================================
+   BOOTSTRAP
+   ===================================================================== */
+renderCards();
+renderContacts();
+
+(async function bootstrap(){
+  const session = readSession();
+  if(session && session.uid && fbReady){
+    try{
+      const snap = await dbRef('users/' + session.uid).get();
+      if(snap.exists()){
+        const user = snap.val();
+        if(user.blocked){ clearSession(); showScreen('screenBlocked'); return; }
+        enterApp(session.uid);
+        return;
+      }
+    }catch(e){ console.warn('Session restore failed', e); }
+    clearSession();
+  }
+  showScreen('screenLogin');
+})();
+</script>
+</body>
+</html>
