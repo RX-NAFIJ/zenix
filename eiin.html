@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ZENIX EIIN Info Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============================= DESIGN TOKENS ============================= */
+:root{
+  --blue-900:#0B2C6B;
+  --blue-700:#1450C4;
+  --blue-600:#1D5CE0;
+  --blue-500:#2E6BF0;
+  --blue-100:#E7EEFF;
+  --blue-050:#F3F7FF;
+  --ink:#0E1626;
+  --ink-soft:#5B6478;
+  --ink-faint:#8B94A8;
+  --bg:#F5F7FC;
+  --surface:#FFFFFF;
+  --border:#E7EAF3;
+  --success:#159A6B;
+  --success-bg:#E7F8F1;
+  --error:#E23D45;
+  --error-bg:#FDEAEC;
+  --warning:#C97A12;
+  --warning-bg:#FCF2E2;
+  --shadow-sm:0 1px 2px rgba(14,22,38,.06);
+  --shadow-md:0 8px 24px rgba(20,80,196,.10);
+  --shadow-lg:0 16px 40px rgba(20,80,196,.16);
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --font-en:'Inter',sans-serif;
+  --font-bn:'Noto Sans Bengali','Inter',sans-serif;
+  --nav-h:64px;
+  --header-h:60px;
+}
+[data-theme="dark"]{
+  --blue-900:#DCE7FF;
+  --blue-700:#7CA2FF;
+  --blue-600:#5A8CFF;
+  --blue-500:#4A7EFA;
+  --blue-100:#173463;
+  --blue-050:#0F2340;
+  --ink:#EEF2FA;
+  --ink-soft:#A9B3C7;
+  --ink-faint:#707B92;
+  --bg:#0A0F1C;
+  --surface:#111A2E;
+  --border:#1F2C48;
+  --success:#3FCB93;
+  --success-bg:#0F2A22;
+  --error:#F16B71;
+  --error-bg:#33161A;
+  --warning:#E3A94A;
+  --warning-bg:#332510;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-bn),var(--font-en);
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:hidden;
+  min-height:100vh;
+  transition:background .25s ease, color .25s ease;
+}
+button,input{font-family:inherit;}
+.en{font-family:var(--font-en);}
+h1,h2,h3,h4{margin:0; font-family:var(--font-bn),var(--font-en); letter-spacing:-.01em;}
+p{margin:0;}
+a{color:inherit;}
+::selection{background:var(--blue-100);}
+input:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue-500); outline-offset:2px;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+
+.hidden{display:none !important;}
+.container{max-width:640px;margin:0 auto;padding:0 16px;}
+
+/* ============================= AUTH SCREEN ============================= */
+#authScreen{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:32px 20px;
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--blue-100) 0%, transparent 60%),
+    var(--bg);
+}
+.auth-wrap{max-width:400px;margin:0 auto;width:100%;}
+.brand{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:32px;text-align:center;}
+.brand-mark{
+  width:64px;height:64px;border-radius:20px;
+  background:linear-gradient(150deg,var(--blue-600),var(--blue-900));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-md);
+  position:relative;
+}
+.brand-mark i{color:#fff;font-size:26px;}
+.brand h1{font-size:21px;font-weight:800;color:var(--ink);}
+.brand p{font-size:13.5px;color:var(--ink-soft);margin-top:2px;}
+
+.auth-card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  padding:26px 22px;
+  box-shadow:var(--shadow-md);
+  border:1px solid var(--border);
+}
+.auth-tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:22px;}
+.auth-tab{flex:1;text-align:center;padding:10px 0;border:none;background:transparent;border-radius:9px;font-weight:600;font-size:14px;color:var(--ink-soft);cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:var(--surface);color:var(--blue-600);box-shadow:var(--shadow-sm);}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+.input-wrap{position:relative;display:flex;align-items:center;}
+.input-wrap i.field-icon{position:absolute;left:14px;color:var(--ink-faint);font-size:15px;}
+.input-wrap input{
+  width:100%;
+  padding:13px 14px 13px 42px;
+  border-radius:12px;
+  border:1.5px solid var(--border);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14.5px;
+  transition:border-color .2s, background .2s;
+}
+.input-wrap input:focus{border-color:var(--blue-500);background:var(--surface);}
+.input-wrap .toggle-pass{position:absolute;right:12px;background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:15px;padding:4px;}
+
+.btn-primary{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--blue-600),var(--blue-700));
+  color:#fff;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:.2px;
+  cursor:pointer;
+  box-shadow:var(--shadow-md);
+  transition:transform .12s ease, box-shadow .12s ease, opacity .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary:active{transform:scale(.98);}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;}
+.btn-primary.loading .btn-label{opacity:0;}
+.btn-primary .spinner{display:none;position:absolute;}
+.btn-primary.loading .spinner{display:inline-block;}
+
+.auth-msg{font-size:13px;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;}
+.auth-msg.error{background:var(--error-bg);color:var(--error);}
+.auth-msg.info{background:var(--blue-050);color:var(--blue-700);}
+
+.auth-foot{text-align:center;margin-top:18px;font-size:12.5px;color:var(--ink-faint);}
+
+/* ============================= APP SHELL ============================= */
+#appScreen{min-height:100vh;padding-bottom:calc(var(--nav-h) + 14px);}
+.app-header{
+  position:sticky;top:0;z-index:40;
+  height:var(--header-h);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:0 16px;
+}
+.app-header .left{display:flex;align-items:center;gap:10px;}
+.app-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,var(--blue-600),var(--blue-900));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.app-logo i{color:#fff;font-size:15px;}
+.app-header .title{font-size:15px;font-weight:800;line-height:1.1;}
+.app-header .subtitle{font-size:10.5px;color:var(--ink-faint);font-family:var(--font-en);}
+.header-actions{display:flex;align-items:center;gap:6px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--border);
+  background:var(--bg);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;transition:background .15s,color .15s;
+}
+.icon-btn:active{background:var(--blue-100);color:var(--blue-600);}
+.avatar-btn{
+  width:38px;height:38px;border-radius:11px;background:var(--blue-100);color:var(--blue-700);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border:none;cursor:pointer;
+  font-family:var(--font-en);
+}
+
+.view{padding:18px 16px 8px;}
+
+/* Search card */
+.search-card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow-sm);
+  border:1px solid var(--border);
+  margin-bottom:18px;
+}
+.search-card h2{font-size:15.5px;font-weight:700;margin-bottom:3px;}
+.search-card .hint{font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;}
+.search-row{display:flex;gap:8px;}
+.search-input-wrap{position:relative;flex:1;display:flex;align-items:center;}
+.search-input-wrap i{position:absolute;left:14px;color:var(--ink-faint);font-size:15px;}
+.search-input-wrap input{
+  width:100%;padding:14px 14px 14px 42px;border-radius:13px;border:1.5px solid var(--border);
+  background:var(--bg);color:var(--ink);font-size:15px;font-family:var(--font-en);letter-spacing:.3px;
+}
+.search-input-wrap input:focus{border-color:var(--blue-500);background:var(--surface);}
+.search-input-wrap .clear-x{position:absolute;right:10px;background:none;border:none;color:var(--ink-faint);cursor:pointer;padding:6px;display:none;}
+.btn-search{
+  width:52px;flex-shrink:0;border:none;border-radius:13px;
+  background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:#fff;font-size:17px;
+  cursor:pointer;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;
+}
+.btn-search:disabled{opacity:.55;}
+
+.welcome-strip{font-size:13.5px;color:var(--ink-soft);margin-bottom:16px;}
+.welcome-strip b{color:var(--ink);font-weight:700;}
+
+/* Empty / loading / error states */
+.state-card{
+  background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);
+  padding:44px 24px;text-align:center;box-shadow:var(--shadow-sm);
+}
+.state-card .icon-circle{
+  width:64px;height:64px;border-radius:50%;background:var(--blue-050);color:var(--blue-500);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;
+}
+.state-card.error .icon-circle{background:var(--error-bg);color:var(--error);}
+.state-card.warning .icon-circle{background:var(--warning-bg);color:var(--warning);}
+.state-card h3{font-size:15.5px;font-weight:700;margin-bottom:6px;}
+.state-card p{font-size:13px;color:var(--ink-soft);line-height:1.6;}
+.btn-retry{
+  margin-top:18px;padding:11px 22px;border-radius:11px;border:1.5px solid var(--blue-500);
+  background:var(--blue-050);color:var(--blue-600);font-weight:700;font-size:13.5px;cursor:pointer;
+}
+.spinner-ring{
+  width:38px;height:38px;border-radius:50%;
+  border:3.5px solid var(--blue-100);border-top-color:var(--blue-600);
+  animation:spin .8s linear infinite;margin:0 auto 16px;
+}
+.spinner-ring.small{width:16px;height:16px;border-width:2.5px;margin:0;border-color:rgba(255,255,255,.4);border-top-color:#fff;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.skeleton-list{display:flex;flex-direction:column;gap:12px;}
+.skel-card{background:var(--surface);border-radius:var(--radius-md);padding:16px;border:1px solid var(--border);display:flex;gap:14px;}
+.skel-circle{width:52px;height:52px;border-radius:14px;background:var(--bg);animation:pulse 1.3s ease-in-out infinite;flex-shrink:0;}
+.skel-lines{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;}
+.skel-line{height:10px;border-radius:6px;background:var(--bg);animation:pulse 1.3s ease-in-out infinite;}
+.skel-line.w60{width:60%;} .skel-line.w40{width:40%;}
+@keyframes pulse{0%,100%{opacity:.55;}50%{opacity:1;}}
+
+/* School header */
+.school-header{
+  background:linear-gradient(150deg,var(--blue-700),var(--blue-900));
+  border-radius:var(--radius-lg);
+  padding:24px 20px;
+  color:#fff;
+  margin-bottom:14px;
+  box-shadow:var(--shadow-md);
+  position:relative;
+  overflow:hidden;
+}
+.school-header::before{
+  content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.07);
+}
+.school-header .eiin-tag{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+  padding:5px 11px;border-radius:20px;font-size:11.5px;font-weight:600;font-family:var(--font-en);
+  margin-bottom:12px;letter-spacing:.3px;
+}
+.school-header h2{font-size:20px;font-weight:800;line-height:1.4;margin-bottom:10px;position:relative;z-index:1;}
+.school-header .meta-row{display:flex;gap:18px;flex-wrap:wrap;position:relative;z-index:1;}
+.school-header .meta-item{font-size:12px;opacity:.92;}
+.school-header .meta-item b{display:block;font-size:16px;font-weight:800;font-family:var(--font-en);}
+
+/* summary card */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.summary-cell{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:12px 6px;text-align:center;
+}
+.summary-cell .num{font-size:18px;font-weight:800;color:var(--blue-600);font-family:var(--font-en);}
+.summary-cell .lbl{font-size:10px;color:var(--ink-soft);margin-top:2px;}
+
+/* filter/search row */
+.tools-row{display:flex;gap:8px;margin-bottom:14px;}
+.filter-search-wrap{position:relative;flex:1;}
+.filter-search-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:13.5px;}
+.filter-search-wrap input{
+  width:100%;padding:11px 12px 11px 36px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--surface);color:var(--ink);font-size:13.5px;
+}
+.filter-btn{
+  width:44px;flex-shrink:0;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--ink-soft);cursor:pointer;font-size:15px;position:relative;
+}
+.filter-btn.active-filter{border-color:var(--blue-500);color:var(--blue-600);}
+.chip-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0;padding:8px 15px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--surface);color:var(--ink-soft);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+.chip.active{background:var(--blue-600);border-color:var(--blue-600);color:#fff;}
+
+.result-count{font-size:12px;color:var(--ink-faint);margin-bottom:10px;}
+
+/* teacher card */
+.teacher-list{display:flex;flex-direction:column;gap:12px;margin-bottom:20px;}
+.teacher-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .2s;
+}
+.teacher-top{display:flex;gap:13px;padding:16px 16px 12px;align-items:flex-start;}
+.teacher-photo{
+  width:56px;height:56px;border-radius:14px;object-fit:cover;flex-shrink:0;background:var(--blue-050);
+  cursor:pointer;border:1px solid var(--border);
+}
+.teacher-photo-fallback{
+  width:56px;height:56px;border-radius:14px;flex-shrink:0;background:var(--blue-050);color:var(--blue-500);
+  display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;font-family:var(--font-en);
+}
+.teacher-id-block{flex:1;min-width:0;}
+.teacher-id-block .t-name{font-size:15px;font-weight:700;line-height:1.35;}
+.teacher-id-block .t-bnname{font-size:13px;color:var(--ink-soft);margin-top:1px;}
+.teacher-id-block .t-desig{
+  display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:var(--blue-600);
+  background:var(--blue-050);padding:3px 9px;border-radius:8px;
+}
+.teacher-info{padding:0 16px 14px;display:grid;grid-template-columns:1fr;gap:0;}
+.info-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 0;border-top:1px solid var(--border);
+}
+.info-row .k{font-size:11.5px;color:var(--ink-faint);display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.info-row .k i{width:14px;text-align:center;font-size:11px;}
+.info-row .v{font-size:12.5px;color:var(--ink);font-weight:600;text-align:right;word-break:break-word;font-family:var(--font-en);}
+.info-row .v.bn{font-family:var(--font-bn);}
+.info-row .v.muted{color:var(--ink-faint);font-weight:500;}
+.copy-ic{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:11px;padding:3px;flex-shrink:0;}
+.copy-ic:active{color:var(--blue-600);}
+.teacher-actions{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);}
+.mini-btn{
+  flex:1;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);
+  color:var(--ink-soft);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.mini-btn.primary{border-color:var(--blue-500);color:var(--blue-600);background:var(--blue-050);}
+
+.download-full-btn{
+  width:100%;padding:16px;border:none;border-radius:16px;
+  background:linear-gradient(135deg,var(--blue-600),var(--blue-900));color:#fff;font-weight:800;font-size:14.5px;
+  display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:var(--shadow-md);margin-bottom:12px;
+}
+.download-full-btn:disabled{opacity:.6;}
+.new-search-btn{
+  width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--ink-soft);font-weight:700;font-size:13.5px;cursor:pointer;margin-bottom:20px;
+}
+
+/* history */
+.history-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);
+}
+.history-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;}
+.history-top .hname{font-size:14.5px;font-weight:700;}
+.history-top .heiin{font-size:11.5px;color:var(--ink-faint);font-family:var(--font-en);margin-top:2px;}
+.history-del{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:14px;padding:4px;}
+.history-meta{display:flex;gap:14px;margin-bottom:12px;}
+.history-meta span{font-size:11px;color:var(--ink-soft);display:flex;align-items:center;gap:5px;}
+.history-again{
+  width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--blue-500);background:var(--blue-050);
+  color:var(--blue-600);font-weight:700;font-size:12.5px;cursor:pointer;
+}
+.history-status{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:700;}
+.history-status.success{background:var(--success-bg);color:var(--success);}
+.history-status.failed{background:var(--error-bg);color:var(--error);}
+.history-toolbar{display:flex;justify-content:flex-end;margin-bottom:14px;}
+.clear-all-btn{background:none;border:none;color:var(--error);font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;}
+
+/* profile */
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:26px 20px;text-align:center;margin-bottom:16px;box-shadow:var(--shadow-sm);}
+.profile-avatar{
+  width:76px;height:76px;border-radius:50%;background:linear-gradient(150deg,var(--blue-600),var(--blue-900));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin:0 auto 14px;
+  font-family:var(--font-en);
+}
+.profile-card h3{font-size:17px;font-weight:800;}
+.profile-card .p-email{font-size:12.5px;color:var(--ink-soft);font-family:var(--font-en);margin-top:3px;}
+.profile-stats{display:flex;justify-content:center;gap:28px;margin-top:18px;}
+.pstat b{display:block;font-size:19px;font-weight:800;color:var(--blue-600);font-family:var(--font-en);}
+.pstat span{font-size:11px;color:var(--ink-faint);}
+.settings-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:16px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row .s-left{display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:600;}
+.settings-row .s-left i{width:20px;color:var(--blue-500);text-align:center;}
+.switch{width:44px;height:25px;border-radius:20px;background:var(--border);position:relative;cursor:pointer;border:none;flex-shrink:0;}
+.switch::after{content:'';position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.switch.on{background:var(--blue-600);}
+.switch.on::after{transform:translateX(19px);}
+.logout-btn{
+  width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--error);background:var(--error-bg);
+  color:var(--error);font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+/* bottom nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;z-index:50;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:10.5px;font-weight:700;
+}
+.nav-item i{font-size:18px;}
+.nav-item.active{color:var(--blue-600);}
+
+/* toast */
+
+#toastContainer{position:fixed;top:14px;left:0;right:0;z-index:200;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px;}
+.toast{
+  max-width:380px;width:100%;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
+  display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:var(--shadow-lg);
+  animation:toastIn .25s ease;
+}
+[data-theme="dark"] .toast{background:#1E2B48;}
+@keyframes toastIn{from{transform:translateY(-16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.toast.success i{color:#4ADE9B;} .toast.error i{color:#FF7A80;} .toast.warning i{color:#FFC369;} .toast.info i{color:#7CB0FF;}
+
+/* modals */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(6,10,20,.72);z-index:150;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .18s ease;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.image-modal{max-width:420px;width:100%;}
+.image-modal-inner{background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);}
+.image-modal img{width:100%;max-height:78vh;object-fit:contain;background:#000;display:block;}
+.image-modal-foot{padding:16px;}
+.image-modal-foot h4{font-size:14.5px;font-weight:700;margin-bottom:12px;text-align:center;}
+.image-modal-actions{display:flex;gap:10px;}
+.image-modal-actions button{flex:1;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;}
+.im-close{border:1.5px solid var(--border);background:var(--surface);color:var(--ink-soft);}
+.im-dl{border:none;background:var(--blue-600);color:#fff;}
+
+.confirm-modal{max-width:340px;width:100%;background:var(--surface);border-radius:20px;padding:24px 20px;box-shadow:var(--shadow-lg);text-align:center;}
+.confirm-modal .icon-circle{width:52px;height:52px;border-radius:50%;background:var(--error-bg);color:var(--error);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:20px;}
+.confirm-modal h4{font-size:15px;font-weight:700;margin-bottom:6px;}
+.confirm-modal p{font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;line-height:1.5;}
+.confirm-actions{display:flex;gap:10px;}
+.confirm-actions button{flex:1;padding:11px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;}
+.c-cancel{border:1.5px solid var(--border);background:var(--surface);color:var(--ink-soft);}
+.c-danger{border:none;background:var(--error);color:#fff;}
+
+.admin-modal{max-width:380px;width:100%;background:var(--surface);border-radius:22px;overflow:hidden;box-shadow:var(--shadow-lg);}
+.admin-modal-head{
+  background:linear-gradient(150deg,var(--blue-700),var(--blue-900));color:#fff;padding:22px 20px 18px;text-align:center;position:relative;
+}
+.admin-modal-head .admin-mark{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:20px;}
+.admin-modal-head h4{font-size:15px;font-weight:800;letter-spacing:.2px;}
+.admin-modal-head p{font-size:11.5px;opacity:.85;margin-top:4px;}
+.admin-close-x{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.16);border:none;color:#fff;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:13px;}
+.admin-contact-list{padding:10px 12px 16px;}
+.admin-contact-row{
+  display:flex;align-items:center;gap:13px;padding:12px 10px;border-radius:14px;text-decoration:none;color:var(--ink);
+  transition:background .15s;
+}
+.admin-contact-row:active{background:var(--blue-050);}
+.admin-contact-row .aci{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;
+}
+.admin-contact-row .act{flex:1;min-width:0;}
+.admin-contact-row .act .lbl{font-size:12px;color:var(--ink-faint);font-weight:600;}
+.admin-contact-row .act .val{font-size:13.5px;font-weight:700;font-family:var(--font-en);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.admin-contact-row .go{color:var(--ink-faint);font-size:13px;flex-shrink:0;}
+.admin-contact-row + .admin-contact-row{border-top:1px solid var(--border);}
+
+.zip-progress-wrap{position:fixed;bottom:calc(var(--nav-h) + 16px);left:16px;right:16px;z-index:120;max-width:608px;margin:0 auto;}
+.zip-progress{
+  background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-lg);border:1px solid var(--border);
+}
+.zip-progress .zp-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;color:var(--ink-soft);}
+.zip-bar-track{height:7px;border-radius:6px;background:var(--bg);overflow:hidden;}
+.zip-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-700));border-radius:6px;transition:width .2s;}
+
+.offline-banner{
+  background:var(--warning-bg);color:var(--warning);font-size:12.5px;font-weight:600;
+  padding:10px 16px;display:flex;align-items:center;gap:8px;justify-content:center;
+}
+
+.scroll-top-btn{
+  position:fixed;bottom:calc(var(--nav-h) + 16px);right:16px;width:44px;height:44px;border-radius:50%;
+  background:var(--blue-600);color:#fff;border:none;box-shadow:var(--shadow-lg);font-size:16px;cursor:pointer;z-index:45;
+  display:none;align-items:center;justify-content:center;
+}
+.scroll-top-btn.show{display:flex;}
+
+@media(min-width:600px){
+  .teacher-info{grid-template-columns:1fr 1fr;column-gap:16px;}
+  .info-row{grid-column:span 1;}
+}/* ============================= TELEGRAM VERIFY GATE (post-login) ============================= */
+.tg-modal-overlay{
+  position: fixed; inset: 0; background: rgba(5, 10, 20, 0.85);
+  z-index: 99999; display: none; align-items: center; justify-content: center;
+  padding: 20px; backdrop-filter: blur(12px);
+}
+.tg-modal-box{
+  background: rgba(30, 41, 59, 0.92); border-radius: 28px; padding: 32px 24px;
+  max-width: 400px; width: 100%; text-align: center; color: #ffffff;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.12);
+  position: relative; overflow: hidden; font-family: var(--font-bn), var(--font-en);
+}
+.tg-icon-circle{
+  width: 76px; height: 76px; border-radius: 50%;
+  background: linear-gradient(135deg, #26A5E4 0%, #0088cc 100%); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; margin: 0 auto 18px; box-shadow: 0 10px 25px rgba(38,165,228,.4);
+}
+.tg-icon-circle.welcome-icon{
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 10px 25px rgba(16,185,129,.4);
+}
+.tg-modal-box h3{ font-size: 18.5px; font-weight: 800; margin-bottom: 10px; }
+.tg-modal-box p{ font-size: 13.5px; color: #94a3b8; line-height: 1.6; margin-bottom: 20px; }
+.btn-tg-join{
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #26A5E4 0%, #1e96d3 100%);
+  color: #fff; font-weight: 700; font-size: 14.5px; text-decoration: none; margin-bottom: 12px;
+  box-shadow: 0 8px 20px rgba(38,165,228,.3); border: none; cursor: pointer;
+}
+.btn-tg-bot{
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 13px; border-radius: 16px;
+  background: rgba(245,158,11,.12); border: 1.5px solid rgba(245,158,11,.4);
+  color: #fbbf24; font-weight: 700; font-size: 13.5px; text-decoration: none; margin-bottom: 12px;
+}
+.btn-tg-check{
+  width: 100%; padding: 14px; border-radius: 16px; border: 1.5px solid rgba(38,165,228,.4);
+  background: rgba(38,165,228,.08); color: #38bdf8; font-weight: 700; font-size: 13.5px; cursor: pointer;
+}
+.tg-input-wrapper{ position: relative; margin-bottom: 14px; }
+.tg-input-wrapper i{
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 15px;
+}
+.tg-custom-input{
+  width: 100%; padding: 14px 16px 14px 44px; border-radius: 14px;
+  border: 1.5px solid rgba(255,255,255,.1); background: rgba(15,23,42,.6);
+  color: #fff; font-size: 14px; outline: none; font-family: var(--font-en);
+}
+.tg-custom-input:focus{ border-color: #26A5E4; box-shadow: 0 0 0 4px rgba(38,165,228,.15); }
+.tg-error-msg{ color: #f87171; font-size: 12.5px; margin-bottom: 12px; display: none; }
+
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+<div id="modalRoot"></div>
+<div id="zipProgressRoot"></div>
+
+<!-- ============================= TELEGRAM VERIFY GATE (shown right after login) ============================= -->
+<!-- STEP 1: INITIAL JOIN MODAL -->
+<div class="tg-modal-overlay" id="telegramGateModal">
+  <div class="tg-modal-box">
+    <div class="tg-icon-circle"><i class="fa-brands fa-telegram"></i></div>
+    <h3>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করুন</h3>
+    <p>এই ওয়েবসাইট ব্যবহার করতে হলে আগে আমাদের টেলিগ্রাম চ্যানেলে জয়েন করতে হবে।</p>
+
+    <a href="https://t.me/teamrx1" target="_blank" rel="noopener noreferrer" class="btn-tg-join" id="tgJoinBtn">
+      <i class="fa-brands fa-telegram"></i> Join Telegram
+    </a>
+
+    <a href="https://t.me/chatIDrobot" target="_blank" rel="noopener noreferrer" class="btn-tg-bot">
+      <i class="fa-solid fa-robot"></i> Get Chat ID (@chatIDrobot)
+    </a>
+
+    <button class="btn-tg-check" onclick="openTgInputModal()">আমি জয়েন করেছি (Verify)</button>
+  </div>
+</div>
+
+<!-- STEP 2: USER ID INPUT MODAL -->
+<div class="tg-modal-overlay" id="tgInputModal">
+  <div class="tg-modal-box">
+    <div class="tg-icon-circle"><i class="fa-solid fa-user-shield"></i></div>
+    <h3>Telegram User ID দিন</h3>
+    <p>ভেরিফিকেশন সম্পন্ন করতে আপনার numeric User ID দিন। আইডি না জানলে নিচের বাটনে ক্লিক করে বটের /start কমান্ড দিন।</p>
+
+    <a href="https://t.me/chatIDrobot" target="_blank" rel="noopener noreferrer" class="btn-tg-bot">
+      <i class="fa-solid fa-robot"></i> Get Chat ID (@chatIDrobot)
+    </a>
+
+    <div class="tg-input-wrapper">
+      <input type="number" id="tgUserIdInput" class="tg-custom-input" placeholder="e.g. 123456789">
+      <i class="fa-solid fa-id-card"></i>
+    </div>
+
+    <div class="tg-error-msg" id="tgErrorText">অনুগ্রহ করে একটি সঠিক User ID দিন!</div>
+
+    <button class="btn-tg-join" id="tgVerifyBtn" onclick="checkTelegramJoin()">
+      <i class="fa-solid fa-circle-check"></i> Verify Access
+    </button>
+
+    <button class="btn-tg-check" onclick="closeTgInputModal()" style="border:none;background:transparent;color:#94a3b8;">
+      পিছনে যান
+    </button>
+  </div>
+</div>
+
+<!-- STEP 3: WELCOME SUCCESS MODAL -->
+<div class="tg-modal-overlay" id="tgWelcomeModal">
+  <div class="tg-modal-box">
+    <div class="tg-icon-circle welcome-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <h3>অভিনন্দন!</h3>
+    <p>আপনার ভেরিফিকেশন সফল হয়েছে। ওয়েবসাইট ব্যবহারের জন্য আপনাকে স্বাগতম!</p>
+
+    <button class="btn-tg-join" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%);box-shadow:0 8px 20px rgba(16,185,129,.3);" onclick="grantTgAccess()">
+      প্রবেশ করুন <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ============================= AUTH SCREEN ============================= -->
+<div id="authScreen">
+  <div class="auth-wrap">
+    <div class="brand">
+      <div class="brand-mark"><i class="fa-solid fa-school-flag"></i></div>
+      <h1>ZENIX EIIN Info Finder</h1>
+      <p>EIIN নম্বর দিয়ে শিক্ষা প্রতিষ্ঠানের তথ্য খুঁজুন</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">লগইন</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">সাইন আপ</button>
+      </div>
+
+      <div id="authMsgBox"></div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="field">
+          <label>ইমেইল</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope field-icon"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label>পাসওয়ার্ড</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="toggle-pass" onclick="togglePass('loginPassword',this)"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">
+          <span class="btn-label"><i class="fa-solid fa-right-to-bracket"></i> লগইন</span>
+          <span class="spinner"><div class="spinner-ring small"></div></span>
+        </button>
+      </form>
+
+      <!-- SIGNUP -->
+      <form id="signupForm" class="hidden" onsubmit="return handleSignup(event)">
+        <div class="field">
+          <label>নাম</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-user field-icon"></i>
+            <input type="text" id="signupName" placeholder="আপনার নাম" required autocomplete="name">
+          </div>
+        </div>
+        <div class="field">
+          <label>ইমেইল</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope field-icon"></i>
+            <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label>পাসওয়ার্ড</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="signupPassword" placeholder="কমপক্ষে ৬ ক্যারেক্টার" required minlength="6" autocomplete="new-password">
+            <button type="button" class="toggle-pass" onclick="togglePass('signupPassword',this)"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="signupBtn">
+          <span class="btn-label"><i class="fa-solid fa-user-plus"></i> সাইন আপ</span>
+          <span class="spinner"><div class="spinner-ring small"></div></span>
+        </button>
+      </form>
+
+      <div class="auth-foot" id="authFoot">অ্যাকাউন্ট নেই? উপরে সাইন আপ ট্যাব চাপুন</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= APP SCREEN ============================= -->
+<div id="appScreen" class="hidden">
+  <header class="app-header">
+    <div class="left">
+      <button class="icon-btn" id="adminMenuBtn" onclick="openAdminInfoModal()" aria-label="Admin info ও যোগাযোগ"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+      <div class="app-logo"><i class="fa-solid fa-school-flag"></i></div>
+      <div>
+        <div class="title">ZENIX EIIN Info Finder</div>
+        <div class="subtitle" id="headerSubtitle">Search • History • Profile</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div id="offlineDot" class="icon-btn hidden" title="অফলাইন"><i class="fa-solid fa-wifi" style="color:var(--error)"></i></div>
+      <button class="avatar-btn" id="avatarBtn" onclick="goToView('profile')">?</button>
+    </div>
+  </header>
+
+  <div id="offlineBannerWrap"></div>
+
+  <!-- HOME VIEW -->
+  <div class="view" id="homeView">
+    <div class="welcome-strip" id="welcomeStrip"></div>
+
+    <div class="search-card">
+      <h2>EIIN দিয়ে স্কুল খুঁজুন</h2>
+      <p class="hint">প্রতিষ্ঠানের ১০-সংখ্যার EIIN নম্বর দিন</p>
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="tel" inputmode="numeric" id="eiinInput" placeholder="Enter EIIN Number" maxlength="10" oninput="onEiinInput()">
+          <button class="clear-x" id="eiinClear" onclick="clearEiinInput()"><i class="fa-solid fa-circle-xmark"></i></button>
+        </div>
+        <button class="btn-search" id="searchBtn" onclick="searchEIIN()"><i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div id="resultArea"></div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div class="view hidden" id="historyView">
+    <div class="history-toolbar">
+      <button class="clear-all-btn" onclick="confirmClearAllHistory()"><i class="fa-regular fa-trash-can"></i> সব মুছুন</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- PROFILE VIEW -->
+  <div class="view hidden" id="profileView">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <h3 id="profileName">—</h3>
+      <div class="p-email" id="profileEmail">—</div>
+      <div class="profile-stats">
+        <div class="pstat"><b id="profileTotalSearches">0</b><span>মোট সার্চ</span></div>
+        <div class="pstat"><b id="profileJoined">—</b><span>যোগদান</span></div>
+      </div>
+    </div>
+    <div class="settings-list">
+      <div class="settings-row">
+        <div class="s-left"><i class="fa-solid fa-moon"></i> ডার্ক মোড</div>
+        <button class="switch" id="darkModeSwitch" onclick="toggleDarkMode()"></button>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="confirmLogout()"><i class="fa-solid fa-right-from-bracket"></i> লগ আউট</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navHome" onclick="goToView('home')"><i class="fa-solid fa-house"></i>হোম</button>
+    <button class="nav-item" id="navHistory" onclick="goToView('history')"><i class="fa-solid fa-clock-rotate-left"></i>হিস্টোরি</button>
+    <button class="nav-item" id="navProfile" onclick="goToView('profile')"><i class="fa-solid fa-user"></i>প্রোফাইল</button>
+  </nav>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
+</div>
+
+<!-- SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+/* =====================================================================
+   ZENIX EIIN Info Finder — APP LOGIC
+   ===================================================================== */
+
+/* ---------------- STATE ---------------- */
+let currentUser = null;
+let userProfile = null;
+let currentSchoolData = null;   // { schoolName, eiin, members:[...], raw }
+let currentFilter = 'all';
+let currentFilterText = '';
+let historyCache = [];
+let searchInFlight = false;
+
+/* ---------------- FIREBASE INIT ---------------- */
+function initializeFirebase(){
+  const firebaseConfig = {
+    apiKey: "AIzaSyB8fm4aAoAMETh4b0SMMcuAdVU4c810HKE",
+    authDomain: "cloth-7bf00.firebaseapp.com",
+    databaseURL: "https://cloth-7bf00-default-rtdb.firebaseio.com",
+    projectId: "cloth-7bf00",
+    storageBucket: "cloth-7bf00.firebasestorage.app",
+    messagingSenderId: "1041679428431",
+    appId: "1:1041679428431:web:3a5a74d2b191b8a073f33a"
+  };
+  firebase.initializeApp(firebaseConfig);
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  checkAuthState();
+}
+
+function checkAuthState(){
+  firebase.auth().onAuthStateChanged(async (user)=>{
+    if(user){
+      currentUser = user;
+      await loadUserProfile(user.uid);
+      document.getElementById('authScreen').classList.add('hidden');
+      initTelegramVerifyGate();
+    } else {
+      currentUser = null;
+      userProfile = null;
+      hideAllTgGateModals();
+      showAuth();
+    }
+  });
+}
+
+/* ---------------- TELEGRAM VERIFY GATE (post-login) ---------------- */
+const TG_VERIFY_ENDPOINT = 'https://rxtgjoin.vercel.app/verify';
+const TG_VERIFIED_KEY = 'eiin_tg_verified';
+
+function hideAllTgGateModals(){
+  document.getElementById('telegramGateModal').style.display = 'none';
+  document.getElementById('tgInputModal').style.display = 'none';
+  document.getElementById('tgWelcomeModal').style.display = 'none';
+}
+
+// Runs right after a successful login. If this device already verified
+// Telegram membership before (saved in localStorage), skip straight to
+// the app. Otherwise show the join → verify → welcome flow.
+function initTelegramVerifyGate(){
+  const verified = localStorage.getItem(TG_VERIFIED_KEY) === 'true';
+  if(verified){
+    proceedToAppAfterGate();
+  } else {
+    hideAllTgGateModals();
+    document.getElementById('telegramGateModal').style.display = 'flex';
+  }
+}
+
+function openTgInputModal(){
+  document.getElementById('telegramGateModal').style.display = 'none';
+  document.getElementById('tgInputModal').style.display = 'flex';
+  document.getElementById('tgUserIdInput').focus();
+}
+
+function closeTgInputModal(){
+  document.getElementById('tgInputModal').style.display = 'none';
+  document.getElementById('telegramGateModal').style.display = 'flex';
+  document.getElementById('tgErrorText').style.display = 'none';
+}
+
+async function checkTelegramJoin(){
+  const input = document.getElementById('tgUserIdInput');
+  const errorText = document.getElementById('tgErrorText');
+  const verifyBtn = document.getElementById('tgVerifyBtn');
+  const userId = input.value.trim();
+
+  if(!userId){
+    errorText.textContent = 'অনুগ্রহ করে আপনার User ID টি লিখুন!';
+    errorText.style.display = 'block';
+    return;
+  }
+
+  errorText.style.display = 'none';
+  verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking...';
+  verifyBtn.style.pointerEvents = 'none';
+
+  try{
+    const resp = await fetch(`${TG_VERIFY_ENDPOINT}?user_id=${encodeURIComponent(userId)}`);
+    const data = await resp.json();
+
+    if(data.success && data.isMember){
+      document.getElementById('tgInputModal').style.display = 'none';
+      document.getElementById('tgWelcomeModal').style.display = 'flex';
+    } else {
+      errorText.textContent = 'Access Denied! আপনি টেলিগ্রাম চ্যানেলে জয়েন করেননি।';
+      errorText.style.display = 'block';
+    }
+  }catch(err){
+    errorText.textContent = 'ভেরিফাই করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।';
+    errorText.style.display = 'block';
+  }finally{
+    verifyBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verify Access';
+    verifyBtn.style.pointerEvents = 'auto';
+  }
+}
+
+function grantTgAccess(){
+  localStorage.setItem(TG_VERIFIED_KEY, 'true');
+  hideAllTgGateModals();
+  proceedToAppAfterGate();
+}
+
+function proceedToAppAfterGate(){
+  hideAllTgGateModals();
+  showApp();
+  loadHistory();
+}
+
+/* ---------------- UTIL: ESCAPE / CLEAN ---------------- */
+function esc(str){
+  if(str===null||str===undefined) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function cleanField(val){
+  if(val===null || val===undefined) return '';
+  let s = String(val).trim();
+  if(['null','NULL','undefined','N/A','n/a','-','--',''].includes(s)) return '';
+  // strip surrounding stray quotes
+  s = s.replace(/^["']+|["']+$/g,'');
+  // decode simple HTML entities
+  s = s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
+  s = s.trim();
+  if(['null','NULL','undefined','-','--'].includes(s)) return '';
+  return s;
+}
+
+function displayField(val, fallback){
+  const c = cleanField(val);
+  return c || (fallback===undefined ? '' : fallback);
+}
+
+function formatDate(str){
+  const c = cleanField(str);
+  if(!c) return '';
+  const d = new Date(c);
+  if(isNaN(d.getTime())) return c;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatLocalDateTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleString('bn-BD', {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function sanitizeFilename(name){
+  return (name||'School').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'-').slice(0,80) || 'School';
+}
+
+/* ---------------- IMAGE URL EXTRACTION ---------------- */
+// The EIIN API returns image paths as RELATIVE paths
+// (e.g. "/EMIS/upload/HRM/EmpCollRegisImage/00273/00273735_xxx.jpg")
+// belonging to the EMIS/BANBEIS government server. The exact working
+// hostname can vary (with/without "www", http/https), so we build a
+// short list of candidate absolute URLs and fall back through them
+// in order — both when displaying <img> and when downloading/zipping.
+const EMIS_HOSTS = [
+  'https://emis.gov.bd',
+  'https://www.emis.gov.bd',
+  'http://emis.gov.bd',
+  'http://www.emis.gov.bd'
+];
+
+function extractRawImagePath(raw){
+  const c = cleanField(raw);
+  if(!c) return '';
+  // direct absolute image URL (no HTML wrapper)
+  if(/^https?:\/\//i.test(c) && !/<[a-z]/i.test(c)) return c;
+  // HTML <img src="...">
+  let m = c.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if(m && m[1]) return m[1];
+  // HTML <a href="..."><img .../></a>
+  m = c.match(/<a[^>]+href=["']([^"']+)["']/i);
+  if(m && m[1] && /\.(jpg|jpeg|png|webp|gif)(\?\S*)?$/i.test(m[1])) return m[1];
+  // fallback: any url/path-looking substring ending in an image extension
+  m = c.match(/(?:https?:\/\/[^\s"'<>]+|\/[^\s"'<>]+)\.(jpg|jpeg|png|webp|gif)(\?[^\s"'<>]*)?/i);
+  if(m) return m[0];
+  return '';
+}
+
+// Returns an ordered array of absolute URLs worth trying for this raw Image field.
+function getImageCandidates(raw){
+  const found = extractRawImagePath(raw);
+  if(!found) return [];
+  if(/^https?:\/\//i.test(found)) return [found];        // already absolute — only one option
+  if(found.startsWith('//')) return ['https:'+found, 'http:'+found];
+  const path = found.startsWith('/') ? found : '/'+found;
+  return EMIS_HOSTS.map(host => host + path);
+}
+
+function hasImageData(raw){
+  return getImageCandidates(raw).length > 0;
+}
+
+// Legacy single-URL helper (used where only one best-guess URL is needed, e.g. ZIP text export)
+function extractImageUrl(raw){
+  const c = getImageCandidates(raw);
+  return c.length ? c[0] : '';
+}
+
+function isValidImageUrl(url){
+  if(!url) return false;
+  try{
+    const u = new URL(url);
+    return (u.protocol === 'https:' || u.protocol === 'http:');
+  }catch(e){ return false; }
+}
+
+/* ---------------- SIGNUP / LOGIN / LOGOUT ---------------- */
+function switchAuthTab(tab){
+  const isLogin = tab==='login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+  document.getElementById('authFoot').textContent = isLogin ? 'অ্যাকাউন্ট নেই? উপরে সাইন আপ ট্যাব চাপুন' : 'ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন ট্যাব চাপুন';
+  clearAuthMsg();
+}
+
+function togglePass(id, btn){
+  const inp = document.getElementById(id);
+  const icon = btn.querySelector('i');
+  if(inp.type==='password'){ inp.type='text'; icon.className='fa-regular fa-eye-slash'; }
+  else { inp.type='password'; icon.className='fa-regular fa-eye'; }
+}
+
+function showAuthMsg(text, type){
+  document.getElementById('authMsgBox').innerHTML =
+    `<div class="auth-msg ${type}"><i class="fa-solid ${type==='error'?'fa-circle-exclamation':'fa-circle-info'}"></i><span>${esc(text)}</span></div>`;
+}
+function clearAuthMsg(){ document.getElementById('authMsgBox').innerHTML=''; }
+
+function setBtnLoading(id, loading){
+  const btn = document.getElementById(id);
+  btn.disabled = loading;
+  btn.classList.toggle('loading', loading);
+}
+
+function friendlyAuthError(code){
+  const map = {
+    'auth/invalid-email':'সঠিক ইমেইল ঠিকানা দিন',
+    'auth/user-not-found':'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি',
+    'auth/wrong-password':'পাসওয়ার্ড সঠিক নয়',
+    'auth/invalid-credential':'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়',
+    'auth/email-already-in-use':'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে',
+    'auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ ক্যারেক্টার হতে হবে',
+    'auth/too-many-requests':'অনেকবার চেষ্টা করা হয়েছে, একটু পরে চেষ্টা করুন',
+    'auth/network-request-failed':'ইন্টারনেট সংযোগ পরীক্ষা করুন'
+  };
+  return map[code] || 'কিছু একটা সমস্যা হয়েছে, আবার চেষ্টা করুন';
+}
+
+async function handleSignup(e){
+  e.preventDefault();
+  clearAuthMsg();
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  if(!name || !email || !password){ showAuthMsg('সব ফিল্ড পূরণ করুন','error'); return false; }
+  setBtnLoading('signupBtn', true);
+  try{
+    const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+    await firebase.database().ref('users/'+cred.user.uid+'/profile').set({
+      name: name,
+      email: email,
+      createdAt: Date.now()
+    });
+    await cred.user.updateProfile({displayName:name});
+    showToast('অ্যাকাউন্ট তৈরি হয়েছে, এখন লগইন করুন','success');
+    document.getElementById('loginEmail').value = email;
+    switchAuthTab('login');
+    document.getElementById('signupForm').reset();
+  }catch(err){
+    showAuthMsg(friendlyAuthError(err.code), 'error');
+  }finally{
+    setBtnLoading('signupBtn', false);
+  }
+  return false;
+}
+
+async function handleLogin(e){
+  e.preventDefault();
+  clearAuthMsg();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if(!email || !password){ showAuthMsg('ইমেইল ও পাসওয়ার্ড দিন','error'); return false; }
+  setBtnLoading('loginBtn', true);
+  try{
+    await firebase.auth().signInWithEmailAndPassword(email, password);
+    // onAuthStateChanged will take over
+  }catch(err){
+    showAuthMsg(friendlyAuthError(err.code), 'error');
+    setBtnLoading('loginBtn', false);
+  }
+  return false;
+}
+
+function logoutUser(){
+  firebase.auth().signOut().then(()=>{
+    currentSchoolData = null;
+    document.getElementById('resultArea').innerHTML = '';
+    document.getElementById('eiinInput').value = '';
+    showToast('লগ আউট সম্পন্ন হয়েছে','info');
+  }).catch(()=>{ showToast('লগ আউট ব্যর্থ হয়েছে','error'); });
+}
+
+function confirmLogout(){
+  showConfirmModal({
+    title:'লগ আউট করবেন?',
+    text:'আপনাকে আবার লগইন করতে হবে।',
+    confirmLabel:'লগ আউট',
+    onConfirm: logoutUser
+  });
+}
+
+/* ---------------- SCREEN SWITCHING ---------------- */
+function showAuth(){
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+}
+function showApp(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  applyUserToHeader();
+}
+
+async function loadUserProfile(uid){
+  try{
+    const snap = await firebase.database().ref('users/'+uid+'/profile').once('value');
+    userProfile = snap.val() || {name: currentUser.displayName || 'User', email: currentUser.email, createdAt: Date.now()};
+  }catch(e){
+    userProfile = {name: currentUser.displayName || 'User', email: currentUser.email, createdAt: Date.now()};
+  }
+}
+
+function applyUserToHeader(){
+  const name = userProfile?.name || 'User';
+  const initial = name.trim().charAt(0).toUpperCase() || 'U';
+  document.getElementById('avatarBtn').textContent = initial;
+  document.getElementById('welcomeStrip').innerHTML = `স্বাগতম, <b>${esc(name)}</b> 👋`.replace('👋','');
+  document.getElementById('profileAvatar').textContent = initial;
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = userProfile?.email || currentUser.email;
+  document.getElementById('profileJoined').textContent = userProfile?.createdAt ? formatDate(new Date(userProfile.createdAt).toISOString()) : '—';
+}
+
+/* ---------------- BOTTOM NAV ---------------- */
+function goToView(view){
+  ['home','history','profile'].forEach(v=>{
+    document.getElementById(v+'View').classList.toggle('hidden', v!==view);
+    document.getElementById('nav'+v.charAt(0).toUpperCase()+v.slice(1)).classList.toggle('active', v===view);
+  });
+  window.scrollTo({top:0,behavior:'instant' in window ? 'instant':'auto'});
+  if(view==='history') renderHistoryList();
+  if(view==='profile') updateProfileStats();
+}
+
+/* ---------------- EIIN INPUT ---------------- */
+function onEiinInput(){
+  const inp = document.getElementById('eiinInput');
+  inp.value = inp.value.replace(/[^0-9]/g,'');
+  document.getElementById('eiinClear').style.display = inp.value ? 'block':'none';
+}
+function clearEiinInput(){
+  document.getElementById('eiinInput').value='';
+  document.getElementById('eiinClear').style.display='none';
+  document.getElementById('eiinInput').focus();
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && document.activeElement && document.activeElement.id==='eiinInput'){ searchEIIN(); }
+});
+
+/* ---------------- SEARCH ---------------- */
+async function searchEIIN(){
+  if(searchInFlight) return;
+  const eiin = document.getElementById('eiinInput').value.trim();
+  const resultArea = document.getElementById('resultArea');
+
+  if(!eiin){
+    showToast('EIIN নম্বর দিন','warning');
+    return;
+  }
+  if(!navigator.onLine){
+    renderOfflineState();
+    return;
+  }
+
+  searchInFlight = true;
+  document.getElementById('searchBtn').disabled = true;
+  currentFilter = 'all'; currentFilterText = '';
+  renderLoadingState();
+
+  const url = `https://rxeiininfo.vercel.app/?eiin=${encodeURIComponent(eiin)}`;
+  let status = 'failed';
+  let schoolNameForLog = '';
+  let resultCount = 0;
+
+  try{
+    const controller = new AbortController();
+    const timeoutId = setTimeout(()=>controller.abort(), 20000);
+    const resp = await fetch(url, {signal:controller.signal});
+    clearTimeout(timeoutId);
+
+    if(!resp.ok){
+      throw new Error('HTTP_'+resp.status);
+    }
+    let json;
+    try{ json = await resp.json(); }
+    catch(e){ throw new Error('INVALID_JSON'); }
+
+    const parsed = parseApiResponse(json);
+    if(!parsed || !parsed.members || parsed.members.length===0){
+      renderEmptyState();
+      status='empty';
+    } else {
+      currentSchoolData = { eiin, ...parsed };
+      renderSchool(currentSchoolData);
+      status='success';
+      schoolNameForLog = parsed.schoolName;
+      resultCount = parsed.members.length;
+    }
+  }catch(err){
+    if(err.name==='AbortError'){
+      renderErrorState('অনুরোধের সময় শেষ হয়ে গেছে','সার্ভার সাড়া দিতে দেরি করছে। আবার চেষ্টা করুন।');
+    } else if(err.message==='INVALID_JSON'){
+      renderErrorState('তথ্য প্রক্রিয়াকরণে সমস্যা','সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি।');
+    } else if(err.message && err.message.startsWith('HTTP_')){
+      renderErrorState('সার্ভার সমস্যা', 'তথ্য আনতে ব্যর্থ হয়েছে (কোড: '+err.message.replace('HTTP_','')+')।');
+    } else {
+      renderErrorState('নেটওয়ার্ক সমস্যা','ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+    }
+    status='failed';
+  }finally{
+    searchInFlight = false;
+    document.getElementById('searchBtn').disabled = false;
+    saveSearchLog({eiin, schoolName:schoolNameForLog, resultCount, status});
+  }
+}
+
+function renderLoadingState(){
+  document.getElementById('resultArea').innerHTML = `
+    <div class="skeleton-list">
+      <div class="skel-card"><div class="skel-circle"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+      <div class="skel-card"><div class="skel-circle"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+      <div class="skel-card"><div class="skel-circle"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+    </div>`;
+}
+
+function renderEmptyState(){
+  document.getElementById('resultArea').innerHTML = `
+    <div class="state-card warning">
+      <div class="icon-circle"><i class="fa-regular fa-folder-open"></i></div>
+      <h3>কোনো তথ্য পাওয়া যায়নি</h3>
+      <p>এই EIIN নম্বরের জন্য কোনো ফলাফল পাওয়া যায়নি। নম্বরটি যাচাই করে আবার চেষ্টা করুন।</p>
+      <button class="btn-retry" onclick="searchEIIN()"><i class="fa-solid fa-rotate-right"></i> আবার চেষ্টা করুন</button>
+    </div>`;
+}
+
+function renderErrorState(title, msg){
+  document.getElementById('resultArea').innerHTML = `
+    <div class="state-card error">
+      <div class="icon-circle"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3>${esc(title)}</h3>
+      <p>${esc(msg)}</p>
+      <button class="btn-retry" onclick="searchEIIN()"><i class="fa-solid fa-rotate-right"></i> আবার চেষ্টা করুন</button>
+    </div>`;
+}
+
+function renderOfflineState(){
+  document.getElementById('resultArea').innerHTML = `
+    <div class="state-card error">
+      <div class="icon-circle"><i class="fa-solid fa-wifi"></i></div>
+      <h3>ইন্টারনেট সংযোগ নেই</h3>
+      <p>Internet connection unavailable। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
+      <button class="btn-retry" onclick="searchEIIN()"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+    </div>`;
+}
+
+/* ---------------- PARSE API RESPONSE ---------------- */
+function parseApiResponse(json){
+  let list = [];
+  let schoolNameGuess = '';
+
+  // detect array vs object vs wrapped object
+  if(Array.isArray(json)){
+    list = json;
+  } else if(json && typeof json==='object'){
+    // find first array property in the object
+    const arrKey = Object.keys(json).find(k=>Array.isArray(json[k]));
+    if(arrKey){
+      list = json[arrKey];
+      // maybe school name at top level
+    } else {
+      // single object result
+      list = [json];
+    }
+    schoolNameGuess = cleanField(json.SchoolName || json.InstituteName || json.InstituteInstituteNameInBangla || '');
+  }
+
+  if(!Array.isArray(list)) list = [];
+  list = list.filter(x=>x && typeof x==='object');
+
+  const members = list.map((raw, idx)=>normalizeMember(raw, idx));
+
+  if(!schoolNameGuess && members.length){
+    schoolNameGuess = members[0].instituteName || '';
+  }
+
+  return {
+    schoolName: schoolNameGuess || 'বিদ্যালয়',
+    members,
+    raw: list
+  };
+}
+
+function normalizeMember(raw, idx){
+  const g = (...keys)=>{
+    for(const k of keys){
+      if(raw[k]!==undefined && raw[k]!==null && cleanField(raw[k])!=='') return raw[k];
+    }
+    return '';
+  };
+  return {
+    idx,
+    id: g('Id','id','EmpId','empId'),
+    empId: g('EmpId','empId','EmployeeId'),
+    name: g('FullName','fullName','Name','name'),
+    nameBn: g('FullNameBn','fullNameBn','NameBn'),
+    mobile: g('MobileNo','mobileNo','Mobile','mobile','Phone'),
+    email: g('Email','email'),
+    imageRaw: g('Image','image','Photo','photo'),
+    designation: g('DesignationNameBn','designationNameBn','Designation','designation','DesignationType','PresentDesignationType'),
+    district: g('DistrictName','districtName','District'),
+    subject: g('SubjectName','subjectName','Subject'),
+    indexNo: g('IndexNo','indexNo','Index'),
+    dob: g('DateofBirth','dateOfBirth','DOB'),
+    instituteName: g('InstituteInstituteNameInBangla','InstituteName','instituteName'),
+    joiningDate: g('JoiningDate','joiningDate'),
+    presentJoiningDate: g('PresentJoiningDate','presentJoiningDate'),
+    osdJoiningDate: g('OSDJoiningDate','osdJoiningDate'),
+    othersJoiningDate: g('OthersJoiningDate','othersJoiningDate'),
+    bcsBatch: g('BCSBatchEn','BCSBatchBn','bcsBatch'),
+    raw
+  };
+}
+
+/* ---------------- RENDER SCHOOL RESULT ---------------- */
+function renderSchool(data){
+  const { schoolName, eiin, members } = data;
+  const withPhoto = members.filter(m=>hasImageData(m.imageRaw)).length;
+
+  let html = `
+    <div class="school-header">
+      <div class="eiin-tag"><i class="fa-solid fa-hashtag"></i> EIIN: ${esc(eiin)}
+        <button class="copy-ic" style="color:#fff" onclick="copyToClipboard('${esc(eiin)}')"><i class="fa-regular fa-copy"></i></button>
+      </div>
+      <h2>${esc(schoolName)}</h2>
+      <div class="meta-row">
+        <div class="meta-item">মোট সদস্য<b>${members.length}</b></div>
+        <div class="meta-item">ছবি আছে<b>${withPhoto}</b></div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-cell"><div class="num">${members.length}</div><div class="lbl">মোট</div></div>
+      <div class="summary-cell"><div class="num">${withPhoto}</div><div class="lbl">ছবি সহ</div></div>
+      <div class="summary-cell"><div class="num">${members.length-withPhoto}</div><div class="lbl">ছবি ছাড়া</div></div>
+      <div class="summary-cell"><div class="num">${new Set(members.map(m=>cleanField(m.designation)).filter(Boolean)).size}</div><div class="lbl">পদবি</div></div>
+    </div>
+
+    <div class="tools-row">
+      <div class="filter-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="teacherFilterInput" placeholder="নাম, পদবি, বিষয় দিয়ে খুঁজুন" oninput="onTeacherFilterInput(this.value)">
+      </div>
+    </div>
+    <div class="chip-row" id="chipRow">
+      ${['all','photo','nophoto'].map(f=>`<button class="chip ${currentFilter===f?'active':''}" onclick="setFilter('${f}')">${f==='all'?'সবাই':f==='photo'?'ছবি আছে':'ছবি নেই'}</button>`).join('')}
+    </div>
+
+    <div class="result-count" id="resultCountText"></div>
+    <div class="teacher-list" id="teacherList"></div>
+
+    <button class="download-full-btn" id="zipBtn" onclick="generateZip()"><i class="fa-solid fa-file-zipper"></i> DOWNLOAD FULL INFO</button>
+    <button class="new-search-btn" onclick="resetSearch()"><i class="fa-solid fa-arrow-rotate-left"></i> নতুন সার্চ</button>
+  `;
+  document.getElementById('resultArea').innerHTML = html;
+  renderTeacherList();
+}
+
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll('#chipRow .chip').forEach((c,i)=>{
+    const map = ['all','photo','nophoto'];
+    c.classList.toggle('active', map[i]===f);
+  });
+  renderTeacherList();
+}
+function onTeacherFilterInput(val){
+  currentFilterText = val.toLowerCase();
+  renderTeacherList();
+}
+
+function renderTeacherList(){
+  if(!currentSchoolData) return;
+  let members = currentSchoolData.members;
+
+  if(currentFilter==='photo') members = members.filter(m=>hasImageData(m.imageRaw));
+  if(currentFilter==='nophoto') members = members.filter(m=>!hasImageData(m.imageRaw));
+
+  if(currentFilterText){
+    const q = currentFilterText;
+    members = members.filter(m=>{
+      return [m.name,m.nameBn,m.designation,m.subject,m.empId,m.indexNo].some(v=>cleanField(v).toLowerCase().includes(q));
+    });
+  }
+
+  document.getElementById('resultCountText').textContent = `${members.length} টি ফলাফল দেখানো হচ্ছে`;
+
+  const listEl = document.getElementById('teacherList');
+  if(members.length===0){
+    listEl.innerHTML = `<div class="state-card"><div class="icon-circle"><i class="fa-regular fa-face-frown"></i></div><h3>কোনো মিল পাওয়া যায়নি</h3><p>ভিন্ন কিছু দিয়ে খুঁজে দেখুন।</p></div>`;
+    return;
+  }
+  listEl.innerHTML = members.map(m=>renderTeacherCard(m)).join('');
+}
+
+function renderTeacherCard(m){
+  const candidates = getImageCandidates(m.imageRaw);
+  const hasImg = candidates.length > 0;
+  const name = displayField(m.name, 'নাম অজানা');
+  const nameBn = displayField(m.nameBn);
+  const desig = displayField(m.designation);
+  const initial = (name||'?').trim().charAt(0).toUpperCase();
+
+  const infoRows = [
+    ['fa-id-badge','Employee ID', m.empId, false],
+    ['fa-phone','মোবাইল', m.mobile, false, true],
+    ['fa-envelope','ইমেইল', m.email, false, true],
+    ['fa-list-ol','ইনডেক্স নম্বর', m.indexNo, false, true],
+    ['fa-book','বিষয়', m.subject, true],
+    ['fa-cake-candles','জন্ম তারিখ', m.dob ? formatDate(m.dob):'', false],
+    ['fa-location-dot','জেলা', m.district, true],
+    ['fa-building-columns','প্রতিষ্ঠান', m.instituteName, true],
+    ['fa-award','বিসিএস ব্যাচ', m.bcsBatch, false],
+    ['fa-calendar-check','যোগদানের তারিখ', m.joiningDate ? formatDate(m.joiningDate):'', false],
+    ['fa-calendar-day','বর্তমান যোগদান', m.presentJoiningDate ? formatDate(m.presentJoiningDate):'', false],
+    ['fa-calendar','OSD যোগদান', m.osdJoiningDate ? formatDate(m.osdJoiningDate):'', false],
+    ['fa-calendar-plus','অন্যান্য যোগদান', m.othersJoiningDate ? formatDate(m.othersJoiningDate):'', false],
+  ];
+
+  const rowsHtml = infoRows.map(([icon,label,val,isBn,copyable])=>{
+    const cleaned = displayField(val);
+    if(!cleaned) return '';
+    return `<div class="info-row">
+      <div class="k"><i class="fa-solid ${icon}"></i>${esc(label)}</div>
+      <div class="v ${isBn?'bn':''}">${esc(cleaned)}${copyable?`<button class="copy-ic" onclick="copyToClipboard('${esc(cleaned).replace(/'/g,"\\'")}')"><i class="fa-regular fa-copy"></i></button>`:''}</div>
+    </div>`;
+  }).join('');
+
+  const encodedCandidates = hasImg ? encodeURIComponent(JSON.stringify(candidates)) : '';
+
+  return `
+  <div class="teacher-card" data-idx="${m.idx}">
+    <div class="teacher-top">
+      ${hasImg
+        ? `<img class="teacher-photo" data-attempt="0" src="${esc(candidates[0])}" alt="${esc(name)}" loading="lazy"
+             onclick="previewFromCard(this)"
+             onerror="tryNextImageSrc(this,'${encodedCandidates}','${esc(initial)}')">`
+        : `<div class="teacher-photo-fallback">${esc(initial)}</div>`
+      }
+      <div class="teacher-id-block">
+        <div class="t-name">${esc(name)}</div>
+        ${nameBn ? `<div class="t-bnname">${esc(nameBn)}</div>` : ''}
+        ${desig ? `<div class="t-desig">${esc(desig)}</div>` : ''}
+      </div>
+    </div>
+    <div class="teacher-info">${rowsHtml || `<div class="info-row"><div class="v muted">তথ্য নেই</div></div>`}</div>
+    ${hasImg ? `
+    <div class="teacher-actions">
+      <button class="mini-btn primary" onclick="previewFromCard(this)"><i class="fa-regular fa-eye"></i> Preview</button>
+      <button class="mini-btn" onclick="downloadFromCard(this)"><i class="fa-solid fa-download"></i> Download</button>
+    </div>` : ''}
+  </div>`;
+}
+
+/* ---------------- IMAGE LOAD FALLBACK (multi-domain retry) ---------------- */
+function tryNextImageSrc(imgEl, encodedCandidates, initial){
+  let candidates = [];
+  try{ candidates = JSON.parse(decodeURIComponent(encodedCandidates)); }catch(e){ candidates = []; }
+  let attempt = parseInt(imgEl.dataset.attempt || '0', 10) + 1;
+  if(attempt < candidates.length){
+    imgEl.dataset.attempt = attempt;
+    imgEl.src = candidates[attempt];
+  } else {
+    const fallback = document.createElement('div');
+    fallback.className = 'teacher-photo-fallback';
+    fallback.textContent = initial;
+    imgEl.replaceWith(fallback);
+  }
+}
+
+// Preview/Download always act on the image element's CURRENTLY LOADED src
+// (whichever candidate domain actually succeeded), found relative to the card.
+function previewFromCard(el){
+  const card = el.closest('.teacher-card');
+  const img = card ? card.querySelector('.teacher-photo') : null;
+  if(!img || !img.src){ showToast('ছবি লোড করা যায়নি','warning'); return; }
+  const name = card.querySelector('.t-name')?.textContent || '';
+  openImageModal(img.src, name);
+}
+function downloadFromCard(el){
+  const card = el.closest('.teacher-card');
+  const img = card ? card.querySelector('.teacher-photo') : null;
+  if(!img || !img.src){ showToast('ছবি লোড করা যায়নি','warning'); return; }
+  const name = card.querySelector('.t-name')?.textContent || '';
+  downloadImage(img.src, name);
+}
+
+function resetSearch(){
+  currentSchoolData = null;
+  document.getElementById('resultArea').innerHTML = '';
+  document.getElementById('eiinInput').value='';
+  document.getElementById('eiinClear').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------------- IMAGE MODAL ---------------- */
+function openImageModal(url, name){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" id="imgModalOverlay" onclick="if(event.target===this) closeImageModal()">
+      <div class="image-modal">
+        <div class="image-modal-inner">
+          <img src="${esc(url)}" alt="${esc(name)}">
+          <div class="image-modal-foot">
+            <h4>${esc(name)}</h4>
+            <div class="image-modal-actions">
+              <button class="im-close" onclick="closeImageModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+              <button class="im-dl" onclick="downloadImage('${esc(url)}','${esc(name).replace(/'/g,"\\'")}')"><i class="fa-solid fa-download"></i> Download</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.addEventListener('keydown', escCloseHandler);
+}
+function escCloseHandler(e){ if(e.key==='Escape') closeImageModal(); }
+function closeImageModal(){
+  document.getElementById('modalRoot').innerHTML='';
+  document.removeEventListener('keydown', escCloseHandler);
+}
+
+/* ---------------- IMAGE DOWNLOAD ---------------- */
+async function downloadImage(url, name){
+  try{
+    showToast('ছবি ডাউনলোড হচ্ছে...','info');
+    const resp = await fetch(url);
+    if(!resp.ok) throw new Error('fetch failed');
+    const blob = await resp.blob();
+    let ext = 'jpg';
+    const ct = resp.headers.get('content-type')||'';
+    if(ct.includes('png')) ext='png'; else if(ct.includes('webp')) ext='webp'; else if(ct.includes('gif')) ext='gif';
+    else{ const m = url.match(/\.(jpg|jpeg|png|webp|gif)(\?|$)/i); if(m) ext=m[1].toLowerCase(); }
+    const filename = sanitizeFilename(name)+'.'+ext;
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = blobUrl; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    showToast('ছবি ডাউনলোড সম্পন্ন হয়েছে','success');
+  }catch(err){
+    showToast('Image download failed — নতুন ট্যাবে খোলা হচ্ছে','error');
+    window.open(url, '_blank');
+  }
+}
+
+/* ---------------- COPY TO CLIPBOARD ---------------- */
+function copyToClipboard(text){
+  const doCopy = ()=>{
+    showToast('Copied successfully','success');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(doCopy).catch(()=>fallbackCopy(text, doCopy));
+  } else {
+    fallbackCopy(text, doCopy);
+  }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){ showToast('কপি ব্যর্থ হয়েছে','error'); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- ZIP GENERATION ---------------- */
+async function generateZip(){
+  if(!currentSchoolData) return;
+  const zipBtn = document.getElementById('zipBtn');
+  zipBtn.disabled = true;
+  showZipProgress(0, 'শুরু হচ্ছে...');
+
+  try{
+    const zip = new JSZip();
+    const { schoolName, eiin, members } = currentSchoolData;
+
+    let infoTxt = `School Name: ${schoolName}\nEIIN: ${eiin}\nTotal Members: ${members.length}\nSearch Date: ${new Date().toLocaleString('bn-BD')}\n`;
+    zip.file('School-Information.txt', infoTxt);
+
+    const total = members.length;
+    let done = 0;
+
+    for(const m of members){
+      const safeName = sanitizeFilename(displayField(m.name,'Member-'+(m.idx+1)));
+      const fileBase = `Teacher-${String(m.idx+1).padStart(2,'0')}-${safeName}`;
+
+      const lines = [];
+      lines.push(`Name: ${displayField(m.name,'তথ্য নেই')}`);
+      if(displayField(m.nameBn)) lines.push(`Bangla Name: ${m.nameBn}`);
+      if(displayField(m.designation)) lines.push(`Designation: ${m.designation}`);
+      if(displayField(m.empId)) lines.push(`Employee ID: ${m.empId}`);
+      if(displayField(m.mobile)) lines.push(`Mobile: ${m.mobile}`);
+      if(displayField(m.email)) lines.push(`Email: ${m.email}`);
+      if(displayField(m.indexNo)) lines.push(`Index No: ${m.indexNo}`);
+      if(displayField(m.subject)) lines.push(`Subject: ${m.subject}`);
+      if(displayField(m.dob)) lines.push(`Date of Birth: ${formatDate(m.dob)}`);
+      if(displayField(m.district)) lines.push(`District: ${m.district}`);
+      if(displayField(m.instituteName)) lines.push(`Institute: ${m.instituteName}`);
+      if(displayField(m.bcsBatch)) lines.push(`BCS Batch: ${m.bcsBatch}`);
+      if(displayField(m.joiningDate)) lines.push(`Joining Date: ${formatDate(m.joiningDate)}`);
+      if(displayField(m.presentJoiningDate)) lines.push(`Present Joining Date: ${formatDate(m.presentJoiningDate)}`);
+      if(displayField(m.osdJoiningDate)) lines.push(`OSD Joining Date: ${formatDate(m.osdJoiningDate)}`);
+      if(displayField(m.othersJoiningDate)) lines.push(`Others Joining Date: ${formatDate(m.othersJoiningDate)}`);
+      zip.file(fileBase+'.txt', lines.join('\n'));
+
+      const candidates = getImageCandidates(m.imageRaw);
+      if(candidates.length){
+        for(const imgUrl of candidates){
+          try{
+            const resp = await fetch(imgUrl);
+            if(resp.ok){
+              const blob = await resp.blob();
+              let ext='jpg';
+              const mExt = imgUrl.match(/\.(jpg|jpeg|png|webp|gif)(\?|$)/i);
+              if(mExt) ext = mExt[1].toLowerCase();
+              zip.file(fileBase+'.'+ext, blob);
+              break; // stop at first working candidate
+            }
+          }catch(e){ /* try next candidate */ }
+        }
+      }
+
+      done++;
+      showZipProgress(Math.round((done/total)*90), `প্রসেস হচ্ছে (${done}/${total})`);
+    }
+
+    showZipProgress(95, 'ZIP তৈরি হচ্ছে...');
+    const blob = await zip.generateAsync({type:'blob'}, (meta)=>{
+      showZipProgress(95 + Math.round(meta.percent*0.05), 'কম্প্রেস হচ্ছে...');
+    });
+
+    const filename = sanitizeFilename(schoolName)+'.zip';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    hideZipProgress();
+    showToast('ZIP ডাউনলোড সম্পন্ন হয়েছে','success');
+  }catch(err){
+    hideZipProgress();
+    showToast('ZIP তৈরিতে ব্যর্থ হয়েছে','error');
+  }finally{
+    zipBtn.disabled = false;
+  }
+}
+
+function showZipProgress(pct, label){
+  document.getElementById('zipProgressRoot').innerHTML = `
+    <div class="zip-progress-wrap">
+      <div class="zip-progress">
+        <div class="zp-top"><span>${esc(label)}</span><span class="en">${pct}%</span></div>
+        <div class="zip-bar-track"><div class="zip-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+}
+function hideZipProgress(){ document.getElementById('zipProgressRoot').innerHTML=''; }
+
+/* ---------------- SEARCH HISTORY (FIREBASE) ---------------- */
+function saveSearchLog({eiin, schoolName, resultCount, status}){
+  if(!currentUser) return;
+  const ref = firebase.database().ref('users/'+currentUser.uid+'/searchHistory').push();
+  ref.set({
+    eiin: eiin || '',
+    schoolName: schoolName || '',
+    searchedAt: Date.now(),
+    resultCount: resultCount || 0,
+    status: status || 'failed'
+  }).catch(()=>{});
+}
+
+function loadHistory(){
+  if(!currentUser) return;
+  firebase.database().ref('users/'+currentUser.uid+'/searchHistory').orderByChild('searchedAt').on('value', (snap)=>{
+    const val = snap.val() || {};
+    historyCache = Object.entries(val).map(([id,v])=>({id, ...v})).sort((a,b)=>b.searchedAt-a.searchedAt);
+    renderHistoryList();
+    updateProfileStats();
+  });
+}
+
+function renderHistoryList(){
+  const el = document.getElementById('historyList');
+  if(!el) return;
+  if(!historyCache.length){
+    el.innerHTML = `<div class="state-card"><div class="icon-circle"><i class="fa-regular fa-clock"></i></div><h3>কোনো হিস্টোরি নেই</h3><p>আপনার সার্চ করা EIIN এখানে দেখা যাবে।</p></div>`;
+    return;
+  }
+  el.innerHTML = historyCache.map(h=>`
+    <div class="history-card">
+      <div class="history-top">
+        <div>
+          <div class="hname">${esc(h.schoolName || 'অজানা স্কুল')}</div>
+          <div class="heiin">EIIN: ${esc(h.eiin)}</div>
+        </div>
+        <button class="history-del" onclick="confirmDeleteHistory('${esc(h.id)}')"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+      <div class="history-meta">
+        <span><i class="fa-regular fa-calendar"></i> ${esc(formatLocalDateTime(h.searchedAt))}</span>
+        <span><i class="fa-solid fa-users"></i> ${h.resultCount||0} জন</span>
+        <span class="history-status ${h.status==='success'?'success':'failed'}">${h.status==='success'?'সফল':'ব্যর্থ'}</span>
+      </div>
+      <button class="history-again" onclick="searchAgain('${esc(h.eiin)}')"><i class="fa-solid fa-rotate-right"></i> Search Again</button>
+    </div>
+  `).join('');
+}
+
+function searchAgain(eiin){
+  goToView('home');
+  document.getElementById('eiinInput').value = eiin;
+  onEiinInput();
+  searchEIIN();
+}
+
+function confirmDeleteHistory(id){
+  showConfirmModal({
+    title:'হিস্টোরি মুছবেন?',
+    text:'এই সার্চ হিস্টোরি স্থায়ীভাবে মুছে যাবে।',
+    confirmLabel:'মুছুন',
+    onConfirm: ()=>deleteHistory(id)
+  });
+}
+function deleteHistory(id){
+  if(!currentUser) return;
+  firebase.database().ref('users/'+currentUser.uid+'/searchHistory/'+id).remove()
+    .then(()=>showToast('হিস্টোরি মুছে ফেলা হয়েছে','success'))
+    .catch(()=>showToast('মুছতে ব্যর্থ হয়েছে','error'));
+}
+function confirmClearAllHistory(){
+  if(!historyCache.length){ showToast('হিস্টোরি খালি','info'); return; }
+  showConfirmModal({
+    title:'সব হিস্টোরি মুছবেন?',
+    text:'আপনার সমস্ত সার্চ হিস্টোরি স্থায়ীভাবে মুছে যাবে। এই কাজটি ফিরিয়ে নেওয়া যাবে না।',
+    confirmLabel:'সব মুছুন',
+    onConfirm: clearAllHistory
+  });
+}
+function clearAllHistory(){
+  if(!currentUser) return;
+  firebase.database().ref('users/'+currentUser.uid+'/searchHistory').remove()
+    .then(()=>showToast('সব হিস্টোরি মুছে ফেলা হয়েছে','success'))
+    .catch(()=>showToast('মুছতে ব্যর্থ হয়েছে','error'));
+}
+
+function updateProfileStats(){
+  const el = document.getElementById('profileTotalSearches');
+  if(el) el.textContent = historyCache.length;
+}
+
+/* ---------------- ADMIN INFO / CONTACT MODAL ---------------- */
+/* NOTE: Facebook ও TikTok-এর জন্য এখনো exact profile link দেওয়া হয়নি,
+   তাই সাময়িকভাবে official homepage বসানো আছে — আসল link পেলে নিচের url বদলে দিন। */
+const ADMIN_CONTACTS = [
+  { label:'Facebook',            value:'যোগাযোগ করুন',     icon:'fa-brands fa-facebook-f', color:'#1877F2', url:'https://www.facebook.com/' },
+  { label:'Telegram',            value:'@VAMOS_001',        icon:'fa-brands fa-telegram',   color:'#26A5E4', url:'https://t.me/VAMOS_001' },
+  { label:'TikTok',              value:'প্রোফাইল দেখুন',    icon:'fa-brands fa-tiktok',     color:'#111111', url:'https://tiktok.com/@zenix0015' },
+  { label:'WhatsApp',            value:'01962354507',       icon:'fa-brands fa-whatsapp',   color:'#25D366', url:'https://wa.me/8801962354507' },
+  { label:'Telegram চ্যানেল',    value:'t.me/teamrx1',      icon:'fa-brands fa-telegram',   color:'#0088CC', url:'https://t.me/zenixrx01' }
+];
+
+function openAdminInfoModal(){
+  const rows = ADMIN_CONTACTS.map(c=>`
+    <a class="admin-contact-row" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">
+      <div class="aci" style="background:${c.color}"><i class="${c.icon}"></i></div>
+      <div class="act">
+        <div class="lbl">${esc(c.label)}</div>
+        <div class="val">${esc(c.value)}</div>
+      </div>
+      <i class="fa-solid fa-arrow-up-right-from-square go"></i>
+    </a>`).join('');
+
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeAdminModal()">
+      <div class="admin-modal">
+        <div class="admin-modal-head">
+          <button class="admin-close-x" onclick="closeAdminModal()"><i class="fa-solid fa-xmark"></i></button>
+          <div class="admin-mark"><i class="fa-solid fa-user-shield"></i></div>
+          <h4>ADMIN INFO AND DETAILS</h4>
+          <p>যেকোনো প্রয়োজনে সরাসরি যোগাযোগ করুন</p>
+        </div>
+        <div class="admin-contact-list">${rows}</div>
+      </div>
+    </div>`;
+  document.addEventListener('keydown', adminEscHandler);
+}
+function adminEscHandler(e){ if(e.key==='Escape') closeAdminModal(); }
+function closeAdminModal(){
+  document.getElementById('modalRoot').innerHTML='';
+  document.removeEventListener('keydown', adminEscHandler);
+}
+
+/* ---------------- CONFIRM MODAL ---------------- */
+function showConfirmModal({title, text, confirmLabel, onConfirm}){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this) closeConfirmModal()">
+      <div class="confirm-modal">
+        <div class="icon-circle"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h4>${esc(title)}</h4>
+        <p>${esc(text)}</p>
+        <div class="confirm-actions">
+          <button class="c-cancel" onclick="closeConfirmModal()">বাতিল</button>
+          <button class="c-danger" id="confirmActionBtn">${esc(confirmLabel)}</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('confirmActionBtn').onclick = ()=>{ closeConfirmModal(); onConfirm(); };
+}
+function closeConfirmModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* ---------------- TOAST SYSTEM ---------------- */
+function showToast(message, type){
+  type = type || 'info';
+  const icons = {success:'fa-circle-check', error:'fa-circle-exclamation', warning:'fa-triangle-exclamation', info:'fa-circle-info'};
+  const el = document.createElement('div');
+  el.className = 'toast '+type;
+  el.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${esc(message)}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>{
+    el.style.transition='opacity .25s, transform .25s';
+    el.style.opacity='0'; el.style.transform='translateY(-10px)';
+    setTimeout(()=>el.remove(), 260);
+  }, 2800);
+}
+
+/* ---------------- DARK MODE ---------------- */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('darkModeSwitch').classList.toggle('on', theme==='dark');
+  localStorage.setItem('eiin_theme', theme);
+}
+function toggleDarkMode(){
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(current==='dark' ? 'light' : 'dark');
+}
+function initTheme(){
+  const saved = localStorage.getItem('eiin_theme');
+  if(saved) applyTheme(saved);
+  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+  else applyTheme('light');
+}
+
+/* ---------------- NETWORK / OFFLINE STATE ---------------- */
+function updateOnlineStatus(){
+  const online = navigator.onLine;
+  document.getElementById('offlineDot').classList.toggle('hidden', online);
+  document.getElementById('offlineBannerWrap').innerHTML = online ? '' :
+    `<div class="offline-banner"><i class="fa-solid fa-wifi"></i> ইন্টারনেট সংযোগ নেই — Internet connection unavailable</div>`;
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+/* ---------------- SCROLL TO TOP ---------------- */
+window.addEventListener('scroll', ()=>{
+  document.getElementById('scrollTopBtn')?.classList.toggle('show', window.scrollY > 400);
+});
+
+/* ---------------- INIT ---------------- */
+document.addEventListener('DOMContentLoaded', ()=>{
+  initTheme();
+  updateOnlineStatus();
+  initializeFirebase();
+});
+</script>
+</body>
+</html>
