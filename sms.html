@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>ZENIX SMS BOMBER</title>
+
+<!-- Preconnect to Image Domain for Super-Fast DNS Lookup -->
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+
+<!-- Preload Logo Image for Super-Fast Loading -->
+<link rel="preload" as="image" href="https://res.cloudinary.com/dteefal57/image/upload/v1789307448/file_0000000085c48211881241364b43d8e6.png" fetchpriority="high">
+
+<!-- Font Awesome (icons) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<!-- Google Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Firebase (Auth + Realtime Database) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+/* ============================================================
+   1. DESIGN TOKENS — Ultra Glowing Blue Theme
+   ============================================================ */
+:root{
+  --navy-950:#04060E;
+  --navy-900:#070B1B;
+  --navy-800:#0C122C;
+  --navy-700:#11183B;
+  --navy-600:#17204A;
+
+  --blue-600:#2B5FE0;
+  --blue-500:#3D7BFF;
+  --blue-400:#5D93FF;
+  --blue-300:#8FB4FF;
+  --blue-glow:rgba(61,123,255,0.6);
+
+  --glass:rgba(255,255,255,0.055);
+  --glass-strong:rgba(255,255,255,0.09);
+  --glass-border:rgba(255,255,255,0.12);
+
+  --text-hi:#F2F5FF;
+  --text-mid:#AFBAE6;
+  --text-low:#6F79A6;
+
+  --success:#2FD9A2;
+  --error:#FF5D7A;
+
+  --r-xl:28px;
+  --r-lg:22px;
+  --r-md:16px;
+  --r-sm:10px;
+
+  --shadow-1: 0 18px 40px rgba(2,4,16,0.65);
+  --shadow-2: 0 8px 22px rgba(2,4,16,0.45);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(61,123,255,0.22), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(93,147,255,0.16), transparent 55%),
+    var(--navy-950);
+  color:var(--text-hi);
+  overflow-x:hidden;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button, input{ font-family:inherit; }
+a{ color:inherit; text-decoration:none; }
+::selection{ background:var(--blue-500); color:#fff; }
+
+.hidden{ display:none !important; }
+
+::-webkit-scrollbar{ width:6px; }
+::-webkit-scrollbar-thumb{ background:var(--glass-border); border-radius:10px; }
+
+/* ============================================================
+   2. OPTIMIZED ULTRA 3D LOGO ANIMATION
+   ============================================================ */
+.logo-container {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+.logo-3d {
+  --size: 110px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(61, 123, 255, 0.4), var(--navy-800));
+  box-shadow:
+    0 15px 35px rgba(0, 0, 0, 0.6),
+    0 0 0 2px var(--glass-border),
+    0 0 35px var(--blue-glow),
+    inset 0 4px 10px rgba(255, 255, 255, 0.25),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.7);
+  animation: ultra3DFloat 6s ease-in-out infinite, auraPulse 3s infinite alternate;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.logo-3d img {
+  width: 92%;
+  height: 92%;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5));
+}
+
+.logo-3d.small { --size: 40px; }
+.logo-3d.tiny { --size: 32px; animation: none; box-shadow: 0 0 12px var(--blue-glow); }
+
+@keyframes ultra3DFloat {
+  0% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+  25% { transform: translateY(-10px) rotateX(12deg) rotateY(-15deg); }
+  50% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+  75% { transform: translateY(-8px) rotateX(-10deg) rotateY(15deg); }
+  100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+}
+
+@keyframes auraPulse {
+  0% { box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 0 2px var(--glass-border), 0 0 25px var(--blue-glow); }
+  100% { box-shadow: 0 20px 45px rgba(0,0,0,0.8), 0 0 0 3px rgba(143,180,255,0.5), 0 0 50px rgba(61,123,255,0.8); }
+}
+
+/* ============================================================
+   3. AUTH SCREEN
+   ============================================================ */
+.auth-screen{
+  min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  padding:calc(28px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
+  position:relative;
+}
+.auth-card{
+  width:100%; max-width:400px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border-radius:var(--r-xl);
+  padding:34px 26px 28px;
+  box-shadow:var(--shadow-1);
+  position:relative; overflow:hidden;
+}
+.auth-card::before{
+  content:''; position:absolute; inset:-40% -40% auto auto;
+  width:220px; height:220px;
+  background:radial-gradient(circle, rgba(93,147,255,0.25), transparent 65%);
+  pointer-events:none;
+}
+.auth-view{ display:none; opacity:0; transform:translateX(14px); }
+.auth-view.active{
+  display:block; animation: viewIn .35s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes viewIn{
+  from{ opacity:0; transform:translateX(14px); }
+  to{ opacity:1; transform:translateX(0); }
+}
+.auth-card h1{
+  font-size:22px; font-weight:800; letter-spacing:-0.02em;
+  margin:22px 0 4px; text-align:center;
+}
+.auth-sub{ text-align:center; color:var(--text-mid); font-size:13.5px; margin:0 0 26px; }
+.field{
+  display:flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,0.045);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-md); padding:13px 14px; margin-top:12px;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+}
+.field:first-of-type{ margin-top:0; }
+.field i{ color:var(--text-low); width:16px; text-align:center; font-size:14px; }
+.field input{
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--text-hi); font-size:15px; min-width:0;
+}
+.field input::placeholder{ color:var(--text-low); }
+.field.focused{
+  border-color:var(--blue-400); background:rgba(61,123,255,0.08);
+  box-shadow:0 0 0 4px rgba(61,123,255,0.14);
+}
+.field.error{ border-color:var(--error); box-shadow:0 0 0 4px rgba(255,93,122,0.12); }
+.toggle-pass{ background:none; border:none; color:var(--text-low); cursor:pointer; padding:4px; font-size:14px; }
+
+.field-error{
+  display:block; min-height:16px; color:var(--error); font-size:11.5px;
+  margin:4px 2px 0; font-weight:500; opacity:0; transform:translateY(-3px); transition:all .2s;
+}
+.field-error.show{ opacity:1; transform:translateY(0); }
+
+.btn-primary{
+  width:100%; margin-top:20px;
+  background:linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  border:none; color:#fff; font-weight:700; font-size:15px;
+  padding:15px 18px; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  box-shadow:0 12px 26px -6px rgba(61,123,255,0.55); cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn-primary:active{ transform:scale(0.97); filter:brightness(0.96); }
+.btn-primary:disabled{ opacity:.6; cursor:not-allowed; }
+.btn-primary.loading i{ animation:spin .7s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+.auth-switch{ text-align:center; margin-top:20px; font-size:13.5px; color:var(--text-mid); }
+.auth-switch a{ color:var(--blue-300); font-weight:700; }
+
+/* ============================================================
+   4. APP SHELL / HEADER
+   ============================================================ */
+.app-shell{
+  min-height:100vh; padding-bottom:calc(92px + var(--safe-bottom));
+  max-width:520px; margin:0 auto; position:relative;
+}
+.app-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(16px + var(--safe-top)) 18px 14px;
+  position:sticky; top:0; z-index:30;
+  background:linear-gradient(180deg, rgba(4,6,14,0.92), rgba(4,6,14,0.55) 80%, transparent);
+  backdrop-filter:blur(10px);
+}
+.icon-btn{
+  width:42px; height:42px; border-radius:14px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text-hi); font-size:16px; cursor:pointer;
+  transition:transform .15s, background .15s;
+}
+.icon-btn:active{ transform:scale(0.9); background:var(--glass-strong); }
+.header-brand{ display:flex; align-items:center; gap:9px; }
+.header-brand span{ font-weight:700; font-size:14.5px; letter-spacing:-0.01em; }
+
+.view{ display:none; padding:4px 18px 10px; animation: cardIn .35s cubic-bezier(.2,.8,.2,1); }
+.view.active{ display:block; }
+@keyframes cardIn{
+  from{ opacity:0; transform:translateY(14px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+.home-hero{ text-align:center; padding:18px 0 6px; }
+.home-hero h2{ font-size:20px; font-weight:800; margin:8px 0 4px; letter-spacing:-0.02em; }
+.home-hero p{ color:var(--text-mid); font-size:13.5px; margin:0; }
+
+.glass-card{
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-radius:var(--r-lg); padding:22px 20px;
+  box-shadow:var(--shadow-2); margin-top:20px;
+}
+.glass-card h3{ font-size:15px; font-weight:700; margin:0 0 16px; display:flex; align-items:center; gap:8px; }
+.glass-card h3 i{ color:var(--blue-400); }
+
+.btn-submit{
+  width:100%; margin-top:14px;
+  background:linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  border:none; color:#fff; font-weight:700; font-size:15px;
+  padding:15px 18px; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  box-shadow:0 12px 26px -6px rgba(61,123,255,0.55); cursor:pointer;
+  transition:transform .15s ease, filter .15s ease;
+}
+.btn-submit:active{ transform:scale(0.97); filter:brightness(0.96); }
+.btn-submit:disabled{ opacity:.6; cursor:not-allowed; }
+
+.log-box {
+  margin-top: 16px; background: rgba(7, 11, 27, 0.9);
+  border: 1px solid var(--glass-border); border-radius: var(--r-md);
+  padding: 14px; height: 180px; overflow-y: auto;
+  font-family: 'Consolas', monospace; font-size: 12.5px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+}
+.log-entry { margin-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 4px; word-break: break-word; }
+.log-entry.ok { color: var(--success); }
+.log-entry.err { color: var(--error); }
+.log-entry.info { color: var(--blue-300); }
+
+.stat-row{ display:flex; gap:12px; margin-top:18px; }
+.stat-box{
+  flex:1; text-align:center; padding:18px 10px;
+  background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--r-md);
+}
+.stat-box .num{ font-size:24px; font-weight:800; color:var(--blue-300); }
+.stat-box .lbl{ font-size:11.5px; color:var(--text-mid); margin-top:2px; }
+
+.section-title{
+  font-size:14px; font-weight:700; color:var(--text-mid);
+  margin:26px 2px 12px; display:flex; align-items:center; justify-content:space-between;
+}
+.clear-all-btn {
+  background: rgba(255, 93, 122, 0.12); border: 1px solid rgba(255, 93, 122, 0.3);
+  color: var(--error); font-size: 11px; padding: 4px 10px; border-radius: 8px;
+  cursor: pointer; transition: background .2s;
+}
+.clear-all-btn:hover { background: rgba(255, 93, 122, 0.25); }
+
+.sub-card{
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:var(--r-md); padding:15px 16px; margin-bottom:12px;
+  display:flex; gap:12px; align-items:center; position:relative;
+}
+.sub-avatar{
+  width:40px; height:40px; border-radius:12px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:15px; color:#fff;
+}
+.sub-body{ flex:1; min-width:0; }
+.sub-name{ font-weight:700; font-size:14px; }
+.sub-msg{ color:var(--text-mid); font-size:13px; margin-top:2px; word-break:break-word; }
+.sub-time{ color:var(--text-low); font-size:11px; margin-top:6px; display:flex; align-items:center; gap:5px; }
+
+.delete-btn {
+  background: none; border: none; color: var(--text-low); font-size: 14px;
+  cursor: pointer; padding: 6px; transition: color .2s;
+}
+.delete-btn:hover { color: var(--error); }
+
+.empty-state{ text-align:center; padding:38px 16px; color:var(--text-mid); }
+.empty-state i{ font-size:34px; color:var(--text-low); margin-bottom:12px; display:block; }
+.empty-state p{ font-size:13.5px; margin:0; }
+
+.profile-head{ text-align:center; padding:22px 0 6px; }
+.profile-head h2{ font-size:19px; font-weight:800; margin:8px 0 0; }
+.profile-head p{ color:var(--text-mid); font-size:13px; margin:3px 0 0; }
+.info-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 2px; border-bottom:1px solid var(--glass-border);
+}
+.info-row:last-child{ border-bottom:none; }
+.info-row .lbl{ color:var(--text-mid); font-size:13px; display:flex; align-items:center; gap:8px; }
+.info-row .val{ font-weight:600; font-size:13.5px; max-width:60%; text-align:right; word-break:break-word; }
+.btn-logout{
+  width:100%; margin-top:22px; background:rgba(255,93,122,0.1);
+  border:1px solid rgba(255,93,122,0.35); color:var(--error);
+  font-weight:700; font-size:14.5px; padding:14px; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  cursor:pointer; transition:transform .15s, background .15s;
+}
+.btn-logout:active{ transform:scale(0.97); background:rgba(255,93,122,0.18); }
+
+/* ============================================================
+   5. BOTTOM NAVIGATION
+   ============================================================ */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0;
+  max-width:520px; margin:0 auto;
+  padding:10px 14px calc(10px + var(--safe-bottom));
+  background:rgba(7,11,27,0.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--glass-border);
+  display:flex; justify-content:space-around; z-index:40;
+}
+.nav-btn{
+  background:none; border:none; color:var(--text-low);
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 22px; border-radius:14px; cursor:pointer;
+  position:relative; transition:color .2s; min-width:64px;
+}
+.nav-btn i{ font-size:19px; transition:transform .25s cubic-bezier(.3,1.5,.5,1); }
+.nav-btn span{ font-size:10.5px; font-weight:600; letter-spacing:0.01em; }
+.nav-btn.active{ color:var(--blue-300); }
+.nav-btn.active i{ transform:translateY(-3px) scale(1.08); }
+.nav-btn.active::before{
+  content:''; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+  width:26px; height:3px; border-radius:3px;
+  background:linear-gradient(90deg, var(--blue-400), var(--blue-500));
+  box-shadow:0 0 10px 1px var(--blue-glow);
+}
+
+/* ============================================================
+   6. DRAWER & MODAL & TOAST
+   ============================================================ */
+.overlay{ position:fixed; inset:0; background:rgba(3,5,12,0.6); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .3s; z-index:50; }
+.overlay.show{ opacity:1; pointer-events:auto; }
+.drawer{
+  position:fixed; top:0; left:0; bottom:0; width:78%; max-width:300px;
+  background:linear-gradient(165deg, var(--navy-800), var(--navy-950));
+  border-right:1px solid var(--glass-border); box-shadow:24px 0 60px rgba(0,0,0,0.5);
+  transform:translateX(-100%); transition:transform .38s cubic-bezier(.2,.85,.2,1);
+  z-index:60; padding:calc(26px + var(--safe-top)) 20px 26px; display:flex; flex-direction:column;
+}
+.drawer.open{ transform:translateX(0); }
+.drawer-head{ display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.drawer-head .name{ font-weight:700; font-size:15px; }
+.drawer-head .email{ font-size:11.5px; color:var(--text-mid); }
+.drawer hr{ border:none; border-top:1px solid var(--glass-border); margin:20px 0; }
+.drawer-item{ display:flex; align-items:center; gap:14px; padding:13px 10px; border-radius:var(--r-sm); color:var(--text-hi); font-size:14px; font-weight:600; cursor:pointer; }
+.drawer-item i{ width:20px; text-align:center; color:var(--blue-300); font-size:16px; }
+.drawer-close{ margin-top:auto; align-self:flex-start; color:var(--text-low); font-size:12.5px; display:flex; align-items:center; gap:6px; cursor:pointer; padding:8px; }
+
+.modal{ position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; }
+.modal.show{ opacity:1; pointer-events:auto; }
+.modal-backdrop{ position:absolute; inset:0; background:rgba(3,5,12,0.65); backdrop-filter:blur(3px); }
+.modal-sheet{
+  position:relative; width:100%; max-width:520px;
+  background:linear-gradient(180deg, var(--navy-800), var(--navy-950));
+  border:1px solid var(--glass-border); border-bottom:none; border-radius:26px 26px 0 0;
+  padding:14px 20px calc(28px + var(--safe-bottom)); transform:translateY(100%);
+  transition:transform .38s cubic-bezier(.2,.85,.2,1); max-height:82vh; overflow-y:auto;
+}
+.modal.show .modal-sheet{ transform:translateY(0); }
+.modal-handle{ width:38px; height:4px; background:var(--glass-border); border-radius:4px; margin:4px auto 16px; }
+.modal-title-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.modal-title-row h3{ font-size:17px; font-weight:800; margin:0; }
+.modal-sub{ color:var(--text-mid); font-size:13px; margin:0 0 18px; }
+
+.contact-item{
+  display:flex; align-items:center; gap:14px; background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:var(--r-md); padding:14px 16px; margin-bottom:12px; cursor:pointer;
+}
+.contact-icon{ width:44px; height:44px; border-radius:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:19px; color:#fff; }
+.contact-item.tiktok .contact-icon{ background:linear-gradient(135deg,#25F4EE,#000,#FE2C55); }
+.contact-item.facebook .contact-icon{ background:linear-gradient(135deg,#1877F2,#0e4fa3); }
+.contact-item.telegram .contact-icon{ background:linear-gradient(135deg,#2AABEE,#229ED9); }
+.contact-item.whatsapp .contact-icon{ background:linear-gradient(135deg,#25D366,#128C7E); }
+.contact-name{ font-weight:700; font-size:14.5px; }
+.contact-sub{ font-size:11.5px; color:var(--text-mid); margin-top:1px; }
+.contact-item .fa-arrow-up-right-from-square{ margin-left:auto; color:var(--text-low); font-size:13px; }
+
+.toast-wrap{ position:fixed; top:calc(16px + var(--safe-top)); left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:90; pointer-events:none; }
+.toast{
+  pointer-events:auto; display:flex; align-items:center; gap:10px;
+  background:rgba(12,18,44,0.95); border:1px solid var(--glass-border);
+  padding:13px 18px; border-radius:14px; box-shadow:var(--shadow-1);
+  font-size:13.5px; font-weight:600; max-width:88%;
+  transform:translateY(-16px); opacity:0; animation: toastIn .35s cubic-bezier(.2,.85,.2,1) forwards;
+}
+.toast.success i{ color:var(--success); }
+.toast.error i{ color:var(--error); }
+.toast.leaving{ animation: toastOut .3s ease forwards; }
+@keyframes toastIn{ to{ transform:translateY(0); opacity:1; } }
+@keyframes toastOut{ to{ transform:translateY(-14px); opacity:0; } }
+
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card" id="authCard">
+    <div class="logo-container">
+      <div class="logo-3d" id="authLogo"><img class="app-logo-target" alt="Logo" loading="eager" fetchpriority="high" decoding="async"></div>
+    </div>
+
+    <!-- Login View -->
+    <div class="auth-view active" id="loginView">
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Log in to continue to your account</p>
+      <form id="loginForm" novalidate>
+        <div class="field" id="loginEmailField">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email">
+        </div>
+        <span class="field-error" id="loginEmailError"></span>
+
+        <div class="field" id="loginPasswordField">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+          <button type="button" class="toggle-pass" data-target="loginPassword"><i class="fa-solid fa-eye"></i></button>
+        </div>
+        <span class="field-error" id="loginPasswordError"></span>
+
+        <button type="submit" class="btn-primary" id="loginSubmitBtn">
+          <span>Log in</span><i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+      <p class="auth-switch">Don't have an account? <a href="#" id="goSignup">Sign up</a></p>
+    </div>
+
+    <!-- Signup View -->
+    <div class="auth-view" id="signupView">
+      <h1>Create account</h1>
+      <p class="auth-sub">Join to get started in seconds</p>
+      <form id="signupForm" novalidate>
+        <div class="field" id="signupNameField">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" id="signupName" placeholder="Full name" autocomplete="name">
+        </div>
+        <span class="field-error" id="signupNameError"></span>
+
+        <div class="field" id="signupEmailField">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="signupEmail" placeholder="Email address" autocomplete="email">
+        </div>
+        <span class="field-error" id="signupEmailError"></span>
+
+        <div class="field" id="signupPasswordField">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password">
+          <button type="button" class="toggle-pass" data-target="signupPassword"><i class="fa-solid fa-eye"></i></button>
+        </div>
+        <span class="field-error" id="signupPasswordError"></span>
+
+        <div class="field" id="signupConfirmField">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="signupConfirm" placeholder="Confirm password" autocomplete="new-password">
+          <button type="button" class="toggle-pass" data-target="signupConfirm"><i class="fa-solid fa-eye"></i></button>
+        </div>
+        <span class="field-error" id="signupConfirmError"></span>
+
+        <button type="submit" class="btn-primary" id="signupSubmitBtn">
+          <span>Create account</span><i class="fa-solid fa-user-plus"></i>
+        </button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="#" id="goLogin">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div class="app-shell hidden" id="appShell">
+
+  <!-- Header -->
+  <div class="app-header">
+    <button class="icon-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="header-brand">
+      <span id="headerTitle">Home</span>
+      <div class="logo-3d tiny"><img class="app-logo-target" alt="Logo" loading="eager" decoding="async"></div>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="logo-container">
+        <div class="logo-3d"><img class="app-logo-target" alt="Logo" loading="eager" decoding="async"></div>
+      </div>
+      <h2 id="homeGreeting">Welcome</h2>
+      <p>Send a request directly to the API server</p>
+    </div>
+
+    <div class="glass-card">
+      <h3><i class="fa-solid fa-paper-plane"></i> New Request</h3>
+      <form id="submitForm" novalidate>
+        <div class="field" id="submitNameField">
+          <i class="fa-solid fa-phone"></i>
+          <input type="number" id="submitName" placeholder="Enter Phone (e.g., 017xxxxxxxx)">
+        </div>
+        <span class="field-error" id="submitNameError"></span>
+
+        <div class="field" id="submitMsgField">
+          <i class="fa-solid fa-sliders"></i>
+          <input type="number" id="submitMessage" placeholder="Enter Limit (e.g., 5)" min="1">
+        </div>
+        <span class="field-error" id="submitMsgError"></span>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span>START ATTACK 💥</span><i class="fa-solid fa-bolt"></i>
+        </button>
+      </form>
+
+      <!-- Response Log Box -->
+      <label style="font-size: 13px; color: var(--text-mid); display: block; margin-top: 16px;">Response Log:</label>
+      <div class="log-box" id="logBox">
+        <div class="log-entry info">Ready to send requests...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="view" id="view-dashboard">
+    <div class="section-title" style="margin-top:18px;">
+      <span><i class="fa-solid fa-chart-simple" style="color:var(--blue-400)"></i> Overview</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num" id="statTotal">0</div><div class="lbl">Total sent</div></div>
+      <div class="stat-box"><div class="num" id="statToday">0</div><div class="lbl">Today</div></div>
+    </div>
+
+    <div class="section-title">
+      <span><i class="fa-solid fa-clock-rotate-left" style="color:var(--blue-400)"></i> Submissions History</span>
+      <button class="clear-all-btn" id="clearAllHistoryBtn"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- PROFILE VIEW -->
+  <div class="view" id="view-profile">
+    <div class="profile-head">
+      <div class="logo-container">
+        <div class="logo-3d"><img class="app-logo-target" alt="Profile logo" loading="eager" decoding="async"></div>
+      </div>
+      <h2 id="profileName">—</h2>
+      <p id="profileEmail">—</p>
+    </div>
+    <div class="glass-card">
+      <h3><i class="fa-solid fa-id-card"></i> Account information</h3>
+      <div class="info-row"><span class="lbl"><i class="fa-solid fa-user"></i> Name</span><span class="val" id="infoName">—</span></div>
+      <div class="info-row"><span class="lbl"><i class="fa-solid fa-envelope"></i> Email</span><span class="val" id="infoEmail">—</span></div>
+      <div class="info-row"><span class="lbl"><i class="fa-solid fa-paper-plane"></i> Submissions</span><span class="val" id="infoCount">0</span></div>
+      <button class="btn-logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-view="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="nav-btn" data-view="dashboard"><i class="fa-solid fa-chart-simple"></i><span>Dashboard</span></button>
+    <button class="nav-btn" data-view="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+  </div>
+</div>
+
+<!-- ================= SIDE DRAWER ================= -->
+<div class="overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="logo-3d small"><img class="app-logo-target" alt="Logo" loading="eager"></div>
+    <div>
+      <div class="name" id="drawerName">—</div>
+      <div class="email" id="drawerEmail">—</div>
+    </div>
+  </div>
+  <hr>
+  <div class="drawer-item" id="drawerHome"><i class="fa-solid fa-house"></i> Home</div>
+  <div class="drawer-item" id="drawerDashboard"><i class="fa-solid fa-chart-simple"></i> Dashboard</div>
+  <div class="drawer-item" id="drawerProfile"><i class="fa-solid fa-user"></i> Profile</div>
+  <div class="drawer-item" id="drawerContact"><i class="fa-solid fa-headset"></i> Contact Admin</div>
+  <div class="drawer-close" id="drawerClose"><i class="fa-solid fa-xmark"></i> Close menu</div>
+</div>
+
+<!-- ================= CONTACT ADMIN MODAL ================= -->
+<div class="modal" id="contactModal">
+  <div class="modal-backdrop" id="contactBackdrop"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title-row">
+      <h3>Contact Admin</h3>
+      <button class="icon-btn" id="contactClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="modal-sub">Reach out to us on any of these platforms</p>
+
+    <div class="contact-item tiktok" data-key="tiktok">
+      <div class="contact-icon"><i class="fa-brands fa-tiktok"></i></div>
+      <div><div class="contact-name">TikTok</div><div class="contact-sub">NAFIJ</div></div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </div>
+    <div class="contact-item facebook" data-key="facebook">
+      <div class="contact-icon"><i class="fa-brands fa-facebook-f"></i></div>
+      <div><div class="contact-name">Facebook</div><div class="contact-sub">Message us on Facebook</div></div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </div>
+    <div class="contact-item telegram" data-key="telegram">
+      <div class="contact-icon"><i class="fa-brands fa-telegram"></i></div>
+      <div><div class="contact-name">Telegram</div><div class="contact-sub">@VAMOS_001</div></div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </div>
+    <div class="contact-item whatsapp" data-key="whatsapp">
+      <div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div>
+      <div><div class="contact-name">WhatsApp</div><div class="contact-sub">01759546192</div></div>
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   CONFIG & FIREBASE SETUP
+   ============================================================ */
+const CONFIG = {
+  logoUrl: "https://res.cloudinary.com/dteefal57/image/upload/v1789307448/file_0000000085c48211881241364b43d8e6.png",
+  appName: "ZENIX SMS BOMBER",
+  contactAdmin: {
+    tiktok:   "https://www.tiktok.com/@NAFIJ",
+    facebook: "https://www.facebook.com/",
+    telegram: "https://t.me/VAMOS_001",
+    whatsapp: "https://wa.me/8801759546192"
+  }
+};
+
+const preloadImage = new Image();
+preloadImage.src = CONFIG.logoUrl;
+document.querySelectorAll(".app-logo-target").forEach(img => img.src = CONFIG.logoUrl);
+document.title = CONFIG.appName + " — Ultra";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBO_uBpceTOy2mXvY9z_nz0aqCzL39xRiE",
+  authDomain: "clothrx-fa342.firebaseapp.com",
+  databaseURL: "https://clothrx-fa342-default-rtdb.firebaseio.com",
+  projectId: "clothrx-fa342",
+  storageBucket: "clothrx-fa342.firebasestorage.app",
+  messagingSenderId: "227056643569",
+  appId: "1:227056643569:web:f0b90d15435fa1d67e2850"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+/* ============================================================
+   VOICE PLAYER
+   ============================================================ */
+let hasSpoken = false;
+
+function playDeveloperVoice() {
+  if (hasSpoken) return;
+  if (!('speechSynthesis' in window)) return;
+
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("Developer RX NAFIJ");
+    utterance.lang = "en-US";
+    utterance.rate = 0.9;
+    utterance.pitch = 1.0;
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      const englishVoice = voices.find(v => v.lang.includes("en")) || voices[0];
+      utterance.voice = englishVoice;
+    }
+
+    utterance.onend = () => { hasSpoken = true; };
+    utterance.onerror = () => { hasSpoken = false; };
+
+    window.speechSynthesis.speak(utterance);
+    hasSpoken = true;
+  } catch(e) {
+    console.error("Voice synthesis failed:", e);
+  }
+}
+
+const handleUserGesture = () => {
+  playDeveloperVoice();
+  if (hasSpoken) {
+    document.removeEventListener("click", handleUserGesture);
+    document.removeEventListener("touchstart", handleUserGesture);
+  }
+};
+
+document.addEventListener("click", handleUserGesture);
+document.addEventListener("touchstart", handleUserGesture);
+
+/* ============================================================
+   TOAST & ERROR HANDLING HELPERS
+   ============================================================ */
+const toastWrap = document.getElementById("toastWrap");
+function showToast(message, type = "success"){
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  const icon = type === "success" ? "fa-circle-check" : "fa-circle-exclamation";
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+  toastWrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("leaving");
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+function setFieldError(fieldEl, errorEl, message){
+  if(!fieldEl || !errorEl) return;
+  if(message){
+    fieldEl.classList.add("error");
+    errorEl.textContent = message;
+    errorEl.classList.add("show");
+  } else {
+    fieldEl.classList.remove("error");
+    errorEl.textContent = "";
+    errorEl.classList.remove("show");
+  }
+}
+
+document.querySelectorAll(".field").forEach(fieldEl => {
+  const input = fieldEl.querySelector("input");
+  if(!input) return;
+  input.addEventListener("focus", () => fieldEl.classList.add("focused"));
+  input.addEventListener("blur", () => fieldEl.classList.remove("focused"));
+});
+
+document.querySelectorAll(".toggle-pass").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.target);
+    const icon = btn.querySelector("i");
+    if(target.type === "password"){
+      target.type = "text";
+      icon.className = "fa-solid fa-eye-slash";
+    } else {
+      target.type = "password";
+      icon.className = "fa-solid fa-eye";
+    }
+  });
+});
+
+function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+/* ============================================================
+   AUTH SCREEN SWITCHING
+   ============================================================ */
+const loginView = document.getElementById("loginView");
+const signupView = document.getElementById("signupView");
+
+function switchAuthView(showSignup){
+  const active = showSignup ? signupView : loginView;
+  const inactive = showSignup ? loginView : signupView;
+  inactive.classList.remove("active");
+  void active.offsetWidth;
+  active.classList.add("active");
+}
+document.getElementById("goSignup").addEventListener("click", (e) => { e.preventDefault(); switchAuthView(true); });
+document.getElementById("goLogin").addEventListener("click", (e) => { e.preventDefault(); switchAuthView(false); });
+
+/* SIGN UP FORM */
+document.getElementById("signupForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("signupPassword").value;
+  const conf = document.getElementById("signupConfirm").value;
+
+  setFieldError(document.getElementById("signupNameField"), document.getElementById("signupNameError"), "");
+  setFieldError(document.getElementById("signupEmailField"), document.getElementById("signupEmailError"), "");
+  setFieldError(document.getElementById("signupPasswordField"), document.getElementById("signupPasswordError"), "");
+  setFieldError(document.getElementById("signupConfirmField"), document.getElementById("signupConfirmError"), "");
+
+  let valid = true;
+  if(!name) { setFieldError(document.getElementById("signupNameField"), document.getElementById("signupNameError"), "Name is required"); valid = false; }
+  if(!isValidEmail(email)) { setFieldError(document.getElementById("signupEmailField"), document.getElementById("signupEmailError"), "Invalid email address"); valid = false; }
+  if(pass.length < 6) { setFieldError(document.getElementById("signupPasswordField"), document.getElementById("signupPasswordError"), "Min 6 characters required"); valid = false; }
+  if(pass !== conf) { setFieldError(document.getElementById("signupConfirmField"), document.getElementById("signupConfirmError"), "Passwords do not match"); valid = false; }
+
+  if(!valid) return;
+
+  const btn = document.getElementById("signupSubmitBtn");
+  btn.classList.add("loading"); btn.disabled = true;
+
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await cred.user.updateProfile({ displayName: name });
+    await db.ref("users/" + cred.user.uid).set({ name: name, email: email, createdAt: Date.now() });
+
+    showToast("Account created successfully!", "success");
+    enterApp(cred.user.uid, { name, email });
+  } catch(err) {
+    showToast(err.message, "error");
+  } finally {
+    btn.classList.remove("loading"); btn.disabled = false;
+  }
+});
+
+/* LOGIN FORM */
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPassword").value;
+
+  setFieldError(document.getElementById("loginEmailField"), document.getElementById("loginEmailError"), "");
+  setFieldError(document.getElementById("loginPasswordField"), document.getElementById("loginPasswordError"), "");
+
+  let valid = true;
+  if(!isValidEmail(email)) { setFieldError(document.getElementById("loginEmailField"), document.getElementById("loginEmailError"), "Enter a valid email"); valid = false; }
+  if(!pass) { setFieldError(document.getElementById("loginPasswordField"), document.getElementById("loginPasswordError"), "Password is required"); valid = false; }
+
+  if(!valid) return;
+
+  const btn = document.getElementById("loginSubmitBtn");
+  btn.classList.add("loading"); btn.disabled = true;
+
+  try {
+    const cred = await auth.signInWithEmailAndPassword(email, pass);
+    showToast("Welcome back!", "success");
+    enterApp(cred.user.uid, { name: cred.user.displayName || email.split("@")[0], email: cred.user.email });
+  } catch(err) {
+    showToast(err.message, "error");
+  } finally {
+    btn.classList.remove("loading"); btn.disabled = false;
+  }
+});
+
+/* SESSION ROUTING & UI RENDER */
+const authScreen = document.getElementById("authScreen");
+const appShell = document.getElementById("appShell");
+
+function enterApp(uid, profile){
+  const userDispName = profile.name || (auth.currentUser ? auth.currentUser.displayName : '') || "User";
+  const userEmail = profile.email || (auth.currentUser ? auth.currentUser.email : '') || "";
+
+  document.getElementById("homeGreeting").textContent = "Hi, " + userDispName.split(" ")[0];
+  document.getElementById("profileName").textContent = userDispName;
+  document.getElementById("profileEmail").textContent = userEmail;
+  document.getElementById("infoName").textContent = userDispName;
+  document.getElementById("infoEmail").textContent = userEmail;
+  document.getElementById("drawerName").textContent = userDispName;
+  document.getElementById("drawerEmail").textContent = userEmail;
+
+  authScreen.classList.add("hidden");
+  appShell.classList.remove("hidden");
+  switchView("home");
+  renderDashboard(uid);
+}
+
+function exitApp(){
+  appShell.classList.add("hidden");
+  authScreen.classList.remove("hidden");
+  switchAuthView(false);
+}
+
+auth.onAuthStateChanged(user => {
+  if(user){
+    enterApp(user.uid, { name: user.displayName || user.email.split("@")[0], email: user.email });
+    db.ref("users/" + user.uid).once("value").then(snap => {
+      if(snap.exists()) {
+        enterApp(user.uid, snap.val());
+      }
+    }).catch(()=>{});
+  } else {
+    exitApp();
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  auth.signOut().then(() => {
+    showToast("Logged out", "success");
+  });
+});
+
+/* ============================================================
+   SUBMISSION HELPERS & HISTORY DELETE SYSTEM
+   ============================================================ */
+function getUserSubsOnce(uid){
+  return db.ref("submissions/" + uid).once("value").then(snap => {
+    const val = snap.val() || {};
+    return Object.keys(val).map(key => {
+      let item = val[key];
+      item.id = key;
+      return item;
+    }).sort((a,b) => b.ts - a.ts);
+  }).catch(() => []);
+}
+
+function addUserSub(uid, record){
+  return db.ref("submissions/" + uid).push(record);
+}
+
+window.deleteSingleHistory = function(key){
+  const user = auth.currentUser;
+  if(!user) return;
+  db.ref("submissions/" + user.uid + "/" + key).remove().then(() => {
+    showToast("History item deleted", "success");
+    renderDashboard(user.uid);
+  }).catch(() => showToast("Failed to delete", "error"));
+};
+
+document.getElementById("clearAllHistoryBtn").addEventListener("click", function(){
+  const user = auth.currentUser;
+  if(!user) return;
+  if(confirm("Are you sure you want to delete all history?")){
+    db.ref("submissions/" + user.uid).remove().then(() => {
+      showToast("All history cleared", "success");
+      renderDashboard(user.uid);
+    }).catch(() => showToast("Failed to clear history", "error"));
+  }
+});
+
+/* ============================================================
+   FIXED API ATTACK LOOP SYSTEM
+   ============================================================ */
+let isAttacking = false;
+
+async function executeAttackLoop(phone, limit, userUid) {
+  if (isAttacking) return;
+  isAttacking = true;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.querySelector("span").textContent = "ATTACK IN PROGRESS...";
+
+  appendLog(`[SERVICE STARTED] Sending ${limit} Hits to ${phone}...`, "info");
+
+  let successCount = 0;
+  let failCount = 0;
+
+  for (let i = 1; i <= limit; i++) {
+    // API Call (Hit per Request)
+    const targetUrl = `https://rx-smsapi.vercel.app/?phone=${phone}&limit=1`;
+    appendLog(`[Hit ${i}/${limit}] Triggering Request...`, "info");
+
+    try {
+      // mode: 'no-cors' অ্যাড করা হয়েছে যাতে CORS সমস্যা ব্লক না করে হিট নিশ্চিত পাঠাতে পারে
+      await fetch(targetUrl, { mode: 'no-cors' });
+      successCount++;
+      appendLog(`[Hit ${i}/${limit}] ✅ Request Sent Successfully`, "ok");
+    } catch (error) {
+      failCount++;
+      appendLog(`[Hit ${i}/${limit}] ❌ Failed to Connect API`, "err");
+    }
+
+    // হিট গুলোর মাঝে ৩০০ মিলি-সেকেন্ডের বিলম্ব যাতে API ব্লক না খায়
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+
+  appendLog(`🎉 Process Finished! Sent: ${successCount}, Failed: ${failCount}`, "ok");
+  showToast(`Completed ${limit} Requests!`, "success");
+
+  // Save Record
+  const record = { name: phone, message: `${limit} Hits Sent`, ts: Date.now() };
+  await addUserSub(userUid, record);
+  renderDashboard(userUid);
+
+  isAttacking = false;
+  btn.disabled = false;
+  btn.querySelector("span").textContent = "START ATTACK 💥";
+}
+
+function appendLog(text, className) {
+  const logBox = document.getElementById("logBox");
+  if(!logBox) return;
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${className}`;
+  entry.innerText = text;
+  logBox.appendChild(entry);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* SUBMIT FORM LISTENER */
+document.getElementById("submitForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const phone = document.getElementById("submitName").value.trim();
+  const limit = parseInt(document.getElementById("submitMessage").value.trim(), 10);
+  const user = auth.currentUser;
+
+  if(!phone) { setFieldError(document.getElementById("submitNameField"), document.getElementById("submitNameError"), "Please enter phone number"); return; }
+  if(!limit || limit < 1) { setFieldError(document.getElementById("submitMsgField"), document.getElementById("submitMsgError"), "Please enter a valid limit"); return; }
+
+  setFieldError(document.getElementById("submitNameField"), document.getElementById("submitNameError"), "");
+  setFieldError(document.getElementById("submitMsgField"), document.getElementById("submitMsgError"), "");
+
+  if(!user){ showToast("Please log in again", "error"); exitApp(); return; }
+
+  document.getElementById("logBox").innerHTML = '';
+  showToast("Attack Initiated!", "success");
+
+  executeAttackLoop(phone, limit, user.uid);
+});
+
+/* NAVIGATION VIEW SWITCH */
+const views = { home:"view-home", dashboard:"view-dashboard", profile:"view-profile" };
+const titles = { home:"Home", dashboard:"Dashboard", profile:"Profile" };
+
+function switchView(name){
+  Object.keys(views).forEach(key => {
+    document.getElementById(views[key]).classList.toggle("active", key === name);
+  });
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === name);
+  });
+  document.getElementById("headerTitle").textContent = titles[name];
+  const user = auth.currentUser;
+  if(name === "dashboard" && user) renderDashboard(user.uid);
+  if(name === "profile" && user){
+    getUserSubsOnce(user.uid).then(subs => document.getElementById("infoCount").textContent = subs.length);
+  }
+}
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => { switchView(btn.dataset.view); closeDrawer(); });
+});
+
+/* DRAWER & MODALS */
+const drawer = document.getElementById("drawer");
+const drawerOverlay = document.getElementById("drawerOverlay");
+function openDrawer(){ drawer.classList.add("open"); drawerOverlay.classList.add("show"); }
+function closeDrawer(){ drawer.classList.remove("open"); drawerOverlay.classList.remove("show"); }
+document.getElementById("menuBtn").addEventListener("click", openDrawer);
+document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+drawerOverlay.addEventListener("click", closeDrawer);
+
+document.getElementById("drawerHome").addEventListener("click", () => { switchView("home"); closeDrawer(); });
+document.getElementById("drawerDashboard").addEventListener("click", () => { switchView("dashboard"); closeDrawer(); });
+document.getElementById("drawerProfile").addEventListener("click", () => { switchView("profile"); closeDrawer(); });
+document.getElementById("drawerContact").addEventListener("click", () => { closeDrawer(); openContactModal(); });
+
+const contactModal = document.getElementById("contactModal");
+function openContactModal(){ contactModal.classList.add("show"); }
+function closeContactModal(){ contactModal.classList.remove("show"); }
+document.getElementById("contactClose").addEventListener("click", closeContactModal);
+document.getElementById("contactBackdrop").addEventListener("click", closeContactModal);
+document.querySelectorAll(".contact-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const url = CONFIG.contactAdmin[item.dataset.key];
+    if(url) window.open(url, "_blank");
+  });
+});
+
+/* DASHBOARD RENDER */
+function timeAgo(ts){
+  const mins = Math.floor(Math.max(0, Date.now() - ts) / 60000);
+  if(mins < 1) return "just now";
+  if(mins < 60) return mins + "m ago";
+  const hrs = Math.floor(mins / 60);
+  if(hrs < 24) return hrs + "h ago";
+  return new Date(ts).toLocaleDateString();
+}
+
+function initials(name){
+  return (name || "U").split(" ").filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join("");
+}
+
+function renderDashboard(uid){
+  getUserSubsOnce(uid).then(subs => {
+    document.getElementById("statTotal").textContent = subs.length;
+    const todayStart = new Date().setHours(0,0,0,0);
+    document.getElementById("statToday").textContent = subs.filter(s => s.ts >= todayStart).length;
+
+    const list = document.getElementById("historyList");
+    if(!list) return;
+    list.innerHTML = "";
+
+    if(subs.length === 0){
+      list.innerHTML = `
+        <div class="empty-state">
+          <i class="fa-regular fa-comment-dots"></i>
+          <p>No submissions yet — send your first request from Home</p>
+        </div>`;
+      return;
+    }
+
+    subs.forEach(sub => {
+      const card = document.createElement("div");
+      card.className = "sub-card";
+      card.innerHTML = `
+        <div class="sub-avatar">${initials(sub.name)}</div>
+        <div class="sub-body">
+          <div class="sub-name">Phone: ${escapeHtml(sub.name)}</div>
+          <div class="sub-msg">Limit: ${escapeHtml(sub.message)}</div>
+          <div class="sub-time"><i class="fa-regular fa-clock"></i> ${timeAgo(sub.ts)}</div>
+        </div>
+        <button class="delete-btn" onclick="deleteSingleHistory('${sub.id}')" title="Delete">
+          <i class="fa-solid fa-trash"></i>
+        </button>`;
+      list.appendChild(card);
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+})();
+</script>
+</body>
+</html>
