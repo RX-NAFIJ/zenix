@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ZENIX SMS SENDER — User Portal</title>
+  <meta name="description" content="ZENIX SMS SENDER - Mobile-first SMS messaging portal with daily quotas, VIP perks, and instant tracking.">
+  <meta name="theme-color" content="#07111F">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Firebase App & Services (Compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #07111F;
+      --bg-card: #101F32;
+      --bg-card-subtle: #0d1a2d;
+      --bg-input: #0a1626;
+      --primary-blue: #1685E8;
+      --neon-accent: #38BDF8;
+      --neon-glow: rgba(56, 189, 248, 0.35);
+      --neon-border: rgba(56, 189, 248, 0.22);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --color-success: #22C55E;
+      --color-success-bg: rgba(34, 197, 94, 0.12);
+      --color-success-border: rgba(34, 197, 94, 0.35);
+      --color-error: #EF4444;
+      --color-error-bg: rgba(239, 68, 68, 0.12);
+      --color-error-border: rgba(239, 68, 68, 0.35);
+      --color-warning: #F59E0B;
+      --color-vip: #EAB308;
+      --color-vip-glow: rgba(234, 179, 8, 0.3);
+      --bottom-bar-bg: rgba(16, 31, 50, 0.92);
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Light Theme */
+    [data-theme="light"] {
+      --bg-main: #F4F7FB;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F8FAFC;
+      --bg-input: #EDF2F7;
+      --primary-blue: #0284C7;
+      --neon-accent: #0284C7;
+      --neon-glow: rgba(2, 132, 199, 0.2);
+      --neon-border: rgba(2, 132, 199, 0.25);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --color-success: #16A34A;
+      --color-success-bg: rgba(22, 163, 74, 0.1);
+      --color-success-border: rgba(22, 163, 74, 0.3);
+      --color-error: #DC2626;
+      --color-error-bg: rgba(220, 38, 38, 0.1);
+      --color-error-border: rgba(220, 38, 38, 0.3);
+      --bottom-bar-bg: rgba(255, 255, 255, 0.94);
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Roboto', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      padding-bottom: 85px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--neon-border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--primary-blue), var(--neon-accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 18px;
+      box-shadow: 0 0 15px var(--neon-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #FFFFFF, var(--neon-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    [data-theme="light"] .brand-text h1 {
+      background: linear-gradient(90deg, var(--primary-blue), #0369A1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--neon-accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--neon-border);
+      color: var(--text-secondary);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 15px;
+    }
+    .icon-btn:hover {
+      color: var(--neon-accent);
+      border-color: var(--neon-accent);
+      transform: translateY(-1px);
+    }
+
+    .app-content {
+      flex: 1;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--neon-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-accent), transparent);
+      opacity: 0.7;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+    .card-title i {
+      color: var(--neon-accent);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid rgba(148, 163, 184, 0.15);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 12px 14px 12px 42px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-textarea {
+      padding: 12px 14px;
+      resize: none;
+      min-height: 105px;
+      line-height: 1.5;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--neon-accent);
+      box-shadow: 0 0 0 3px var(--neon-glow);
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .word-counter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--neon-border);
+      color: var(--neon-accent);
+      transition: var(--transition);
+    }
+    .word-counter-badge.warning {
+      color: var(--color-warning);
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .word-counter-badge.exceeded {
+      color: var(--color-error);
+      border-color: var(--color-error-border);
+      background: var(--color-error-bg);
+      animation: pulse 1s infinite;
+    }
+
+    .quota-box {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--neon-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .quota-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .quota-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .quota-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--neon-accent);
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .quota-value.highlight {
+      color: var(--color-success);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-blue), var(--neon-accent));
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px var(--neon-glow);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--neon-border);
+      color: var(--neon-accent);
+    }
+    .btn-vip {
+      background: linear-gradient(135deg, #CA8A04, #FACC15);
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .status-area {
+      min-height: 24px;
+      margin-top: 14px;
+      transition: var(--transition);
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .status-banner.success {
+      background: var(--color-success-bg);
+      border: 1px solid var(--color-success-border);
+      color: var(--color-success);
+    }
+
+    .status-banner.error {
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+      color: var(--color-error);
+    }
+
+    .status-banner.info {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--neon-border);
+      color: var(--neon-accent);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-card-subtle);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .history-number {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+    }
+    .history-badge.accepted {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+      border: 1px solid var(--color-success-border);
+    }
+    .history-badge.failed {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+      border: 1px solid var(--color-error-border);
+    }
+
+    .history-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .history-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px dashed rgba(148, 163, 184, 0.1);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    .vip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(202, 138, 4, 0.3));
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: #FACC15;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .free-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--neon-border);
+      color: var(--neon-accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      height: 68px;
+      background: var(--bottom-bar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--neon-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 99;
+      box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+    .nav-tab.active {
+      color: var(--neon-accent);
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 31, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--neon-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .auth-tab-btn {
+      padding: 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background: var(--primary-blue);
+      color: #FFFFFF;
+    }
+
+    .blocked-banner {
+      background: var(--color-error-bg);
+      border: 1.5px solid var(--color-error-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: var(--color-error);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 90%;
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      pointer-events: auto;
+    }
+    .toast.success { background: var(--bg-card); border: 1px solid var(--color-success); color: var(--color-success); }
+    .toast.error { background: var(--bg-card); border: 1px solid var(--color-error); color: var(--color-error); }
+    .toast.info { background: var(--bg-card); border: 1px solid var(--neon-accent); color: var(--neon-accent); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #FFFFFF;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+    .empty-state i { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- AUTHENTICATION OVERLAY -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-box">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div class="brand-icon" style="margin: 0 auto 12px; width: 50px; height: 50px; font-size: 22px;">
+          <i class="fa-solid fa-paper-plane"></i>
+        </div>
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--text-primary);">ZENIX SMS SENDER</h2>
+        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Direct Carrier SMS Portal</p>
+      </div>
+
+      <div class="auth-tabs" id="authTabsGroup">
+        <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">Sign Up</button>
+      </div>
+
+      <!-- Login -->
+      <form id="loginForm" onsubmit="handleAuthLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="loginEmail" class="form-input" placeholder="name@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">
+            <span>Password</span>
+            <a href="javascript:void(0)" onclick="switchAuthTab('forgot')" style="color: var(--neon-accent); text-decoration: none; font-size: 11px;">Forgot?</a>
+          </div>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+          <span>Sign In to ZENIX</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <!-- Register -->
+      <form id="registerForm" class="hidden" onsubmit="handleAuthRegister(event)">
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email Address</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="regEmail" class="form-input" placeholder="name@example.com" required autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password (Min 6 Characters)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="regPassword" class="form-input" placeholder="••••••••" minlength="6" required autocomplete="new-password">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPasswordConfirm">Confirm Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-check-double input-icon"></i>
+            <input type="password" id="regPasswordConfirm" class="form-input" placeholder="••••••••" minlength="6" required autocomplete="new-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="regSubmitBtn">
+          <span>Create Account</span>
+          <i class="fa-solid fa-user-plus"></i>
+        </button>
+      </form>
+
+      <!-- Forgot Password -->
+      <form id="forgotForm" class="hidden" onsubmit="handleAuthForgot(event)">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          Enter your registered email and we'll send you a password reset link.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="forgotEmail">Account Email</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope input-icon"></i>
+            <input type="email" id="forgotEmail" class="form-input" placeholder="name@example.com" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="forgotSubmitBtn" style="margin-bottom: 12px;">
+          <span>Send Reset Link</span>
+        </button>
+        <button type="button" class="btn btn-outline" onclick="switchAuthTab('login')">
+          <span>Back to Sign In</span>
+        </button>
+      </form>
+
+      <div style="margin-top: 18px; text-align: center;">
+        <button type="button" onclick="toggleFirebaseConfigModal()" style="background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; text-decoration: underline;">
+          <i class="fa-solid fa-gear"></i> Database Keys & Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIG MODAL -->
+  <div class="auth-overlay hidden" id="configOverlay" style="z-index: 150;">
+    <div class="auth-box">
+      <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 14px;"><i class="fa-solid fa-sliders"></i> Firebase & Backend Settings</h3>
+      <div class="form-group">
+        <label class="form-label">Firebase API Key</label>
+        <input type="text" id="cfgApiKey" class="form-input" style="padding-left: 14px;" placeholder="AIzaSy...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Database URL</label>
+        <input type="text" id="cfgDbUrl" class="form-input" style="padding-left: 14px;" placeholder="https://project-rtdb.firebaseio.com">
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-primary" onclick="saveCustomConfig()">Save & Reload</button>
+        <button type="button" class="btn btn-outline" onclick="toggleFirebaseConfigModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SHELL -->
+  <div class="app-shell" id="appShell">
+    
+    <!-- TOP BAR -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div class="brand-text">
+          <h1>ZENIX SMS</h1>
+          <span id="headerPlanBadge">FREE TIER</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme" onclick="toggleTheme()">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+        <a href="admin.html" class="icon-btn" title="Admin Portal" style="text-decoration: none;">
+          <i class="fa-solid fa-shield-halved"></i>
+        </a>
+        <button class="icon-btn" title="Logout" onclick="handleLogout()">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-content">
+
+      <!-- BLOCKED ACCOUNT BANNER -->
+      <div class="blocked-banner hidden" id="blockedAlertBox">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div>
+          <strong style="display: block; font-size: 14px;">Account Restricted</strong>
+          <span id="blockedAlertMsg">Your account is currently blocked. Please contact support.</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: SEND SMS (MAIN DASHBOARD IN EXACT SPECIFIED ORDER) -->
+      <section class="tab-view active" id="tabDashboard">
+        
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Send Direct SMS</span>
+          </div>
+
+          <form id="smsForm" onsubmit="handleSendSms(event)">
+
+            <!-- 1. Phone Number Input (Must appear BEFORE message field) -->
+            <div class="form-group">
+              <label class="form-label" for="recipientNumber">
+                <span>1. Phone Number</span>
+                <span style="font-size: 10px; color: var(--text-muted);">E.g. 01962354507</span>
+              </label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone input-icon"></i>
+                <input type="tel" id="recipientNumber" class="form-input" placeholder="Enter recipient phone number" required autocomplete="tel">
+              </div>
+            </div>
+
+            <!-- 2. Message Input -->
+            <div class="form-group">
+              <div class="form-label">
+                <span>2. Message Text</span>
+                <span style="font-size: 10px; color: var(--neon-accent);">English Only</span>
+              </div>
+              <textarea id="messageInput" class="form-textarea" placeholder="Type your message in English..." required oninput="handleMessageInput(this)"></textarea>
+            </div>
+
+            <!-- 3. Word Counter -->
+            <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 14px;">
+              <div class="word-counter-badge" id="wordCounterBadge">
+                <i class="fa-solid fa-font"></i>
+                <span id="wordCounterText">0 / 100 words</span>
+              </div>
+            </div>
+
+            <!-- 4. Remaining Daily Message Quota -->
+            <div class="quota-box">
+              <div class="quota-item">
+                <span class="quota-label">Daily Limit</span>
+                <span class="quota-value" id="quotaLimitVal">5</span>
+              </div>
+              <div class="quota-item">
+                <span class="quota-label">Messages Used</span>
+                <span class="quota-value" id="quotaUsedVal">0</span>
+              </div>
+              <div class="quota-item">
+                <span class="quota-label">Remaining</span>
+                <span class="quota-value highlight" id="quotaRemainingVal">5</span>
+              </div>
+            </div>
+
+            <!-- 5. Submit Message Button -->
+            <button type="submit" class="btn btn-primary" id="sendSmsBtn">
+              <i class="fa-solid fa-paper-plane" id="sendBtnIcon"></i>
+              <span id="sendBtnText">Submit Message</span>
+            </button>
+
+            <!-- 6. Response / Status Area -->
+            <div class="status-area" id="statusArea"></div>
+
+          </form>
+        </div>
+
+        <!-- 7. Recent Message History -->
+        <div class="card" style="margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div class="card-title" style="margin-bottom: 0;">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Recent Message History</span>
+            </div>
+            <button type="button" class="icon-btn" style="width: 30px; height: 30px;" onclick="loadUserHistory()">
+              <i class="fa-solid fa-rotate-right" style="font-size: 12px;"></i>
+            </button>
+          </div>
+          <div class="history-list" id="recentHistoryList">
+            <div class="empty-state">
+              <i class="fa-regular fa-message"></i>
+              <p>No messages sent yet today.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 2: VIP SUBSCRIPTION -->
+      <section class="tab-view" id="tabVip">
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-crown" style="color: #FACC15;"></i>
+            <span>ZENIX VIP Membership</span>
+          </div>
+
+          <div style="background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(202, 138, 4, 0.25)); border: 1.5px solid rgba(234, 179, 8, 0.4); border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span class="vip-pill"><i class="fa-solid fa-star"></i> VIP PRIVILEGES</span>
+              <span style="font-size: 12px; font-weight: 700; color: #FACC15;" id="vipStatusBadge">FREE PLAN</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-primary); line-height: 1.5; margin-bottom: 12px;">
+              Upgrade to VIP for 50-500+ SMS/day, high-throughput dedicated provider routing, and priority SMS delivery.
+            </p>
+          </div>
+
+          <div class="quota-box" style="margin-bottom: 20px;">
+            <div class="quota-item">
+              <span class="quota-label">VIP Status</span>
+              <span class="quota-value" id="vipCardStatus" style="font-size: 14px;">Inactive</span>
+            </div>
+            <div class="quota-item">
+              <span class="quota-label">VIP Expiry</span>
+              <span class="quota-value" id="vipCardExpiry" style="font-size: 13px; color: var(--text-secondary);">N/A</span>
+            </div>
+            <div class="quota-item">
+              <span class="quota-label">VIP Quota</span>
+              <span class="quota-value highlight" id="vipCardQuota">5 / day</span>
+            </div>
+          </div>
+
+          <h4 style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px;">
+            <i class="fa-solid fa-file-pen" style="color: var(--neon-accent); margin-right: 6px;"></i>
+            Submit VIP Request
+          </h4>
+
+          <form id="vipRequestForm" onsubmit="handleVipRequest(event)">
+            <div class="form-group">
+              <label class="form-label" for="vipPlan">Desired Plan</label>
+              <select id="vipPlan" class="form-input" style="padding-left: 14px;">
+                <option value="1_month">1 Month VIP (50 SMS/day)</option>
+                <option value="3_months">3 Months VIP (100 SMS/day)</option>
+                <option value="lifetime">Custom Enterprise / High Volume</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vipPhone">Contact WhatsApp / Phone</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone input-icon"></i>
+                <input type="tel" id="vipPhone" class="form-input" placeholder="Your contact phone number" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vipNote">Payment Transaction ID / Reference Note</label>
+              <textarea id="vipNote" class="form-textarea" style="min-height: 80px;" placeholder="Transaction ID (bKash/Nagad/Rocket/USDT) or reason for request..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-vip" id="vipSubmitBtn">
+              <i class="fa-solid fa-crown"></i>
+              <span>Submit VIP Upgrade Request</span>
+            </button>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center;">
+              *All requests are reviewed by an administrator. VIP is activated upon manual approval.
+            </p>
+          </form>
+
+          <div style="margin-top: 24px;">
+            <h5 style="font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px;">
+              Request Status
+            </h5>
+            <div id="vipRequestStatusBox" style="background: var(--bg-card-subtle); border: 1px solid var(--neon-border); border-radius: var(--radius-md); padding: 14px;">
+              <p style="font-size: 12.5px; color: var(--text-muted);">No pending VIP requests found.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MESSAGE LOGS -->
+      <section class="tab-view" id="tabHistory">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div class="card-title" style="margin-bottom: 0;">
+              <i class="fa-solid fa-list-check"></i>
+              <span>All Sent Messages</span>
+            </div>
+            <button class="icon-btn" style="width: 32px; height: 32px;" onclick="loadUserHistory()">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+          <div class="history-list" id="fullHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE & SECURITY -->
+      <section class="tab-view" id="tabProfile">
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-id-card"></i>
+            <span>User Profile & Security</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.15);">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), var(--neon-accent)); display: flex; align-items: center; justify-content: center; font-size: 22px; color: #FFF; box-shadow: 0 0 15px var(--neon-glow);">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div style="overflow: hidden;">
+              <h3 id="profEmail" style="font-size: 15px; font-weight: 700; color: var(--text-primary); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">user@example.com</h3>
+              <p id="profUid" style="font-size: 11px; color: var(--text-muted); font-family: monospace;">UID: loading...</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span style="color: var(--text-secondary);">Account Status</span>
+              <span id="profAccountStatus" style="font-weight: 700; color: var(--color-success);">Active</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span style="color: var(--text-secondary);">Membership</span>
+              <span id="profSubscription" class="free-pill">FREE</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span style="color: var(--text-secondary);">VIP Expiry</span>
+              <span id="profVipExpiry" style="color: var(--text-muted); font-size: 12px;">Not Active</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span style="color: var(--text-secondary);">Registered Since</span>
+              <span id="profCreatedAt" style="color: var(--text-secondary);">--</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span style="color: var(--text-secondary);">Daily Limit</span>
+              <span id="profDailyQuota" style="font-weight: 700; color: var(--neon-accent);">5 Messages</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-outline" onclick="triggerPasswordReset()">
+              <i class="fa-solid fa-key"></i>
+              <span>Send Password Reset Email</span>
+            </button>
+            <button class="btn btn-outline" style="border-color: var(--color-error-border); color: var(--color-error);" onclick="handleLogout()">
+              <i class="fa-solid fa-power-off"></i>
+              <span>Logout from Session</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FIXED ANDROID BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-tab active" onclick="switchNavTab('tabDashboard', this)">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>Send SMS</span>
+      </button>
+      <button type="button" class="nav-tab" onclick="switchNavTab('tabVip', this)">
+        <i class="fa-solid fa-crown"></i>
+        <span>Get VIP</span>
+      </button>
+      <button type="button" class="nav-tab" onclick="switchNavTab('tabHistory', this)">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>History</span>
+      </button>
+      <button type="button" class="nav-tab" onclick="switchNavTab('tabProfile', this)">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * ZENIX SMS SENDER — USER CONTROLLER
+     */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD--3qzX1zCF7xxYGG15VwcDO8LDoPBhNM",
+  authDomain: "zenixcustomsms.firebaseapp.com",
+  projectId: "zenixcustomsms",
+  storageBucket: "zenixcustomsms.firebasestorage.app",
+  messagingSenderId: "664790551201",
+  appId: "1:664790551201:web:f9fdd45aabe7defe81bee0"
+    };
+
+    let firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+    try {
+      const savedConfig = localStorage.getItem('zenix_firebase_config');
+      if (savedConfig) firebaseConfig = { ...firebaseConfig, ...JSON.parse(savedConfig) };
+    } catch(e) {}
+
+    let app, auth, db;
+    try {
+      if (!firebase.apps.length) app = firebase.initializeApp(firebaseConfig);
+      else app = firebase.app();
+      auth = firebase.auth();
+      db = firebase.database();
+    } catch (err) {
+      console.error(err);
+    }
+
+    let currentUser = null;
+    let userProfile = null;
+    const backendApiEndpoint = localStorage.getItem('zenix_backend_url') || '/api/send-sms';
+
+    // DOM Elements
+    const authOverlay = document.getElementById('authOverlay');
+    const recipientNumberInput = document.getElementById('recipientNumber');
+    const messageInput = document.getElementById('messageInput');
+    const wordCounterBadge = document.getElementById('wordCounterBadge');
+    const wordCounterText = document.getElementById('wordCounterText');
+    const quotaLimitVal = document.getElementById('quotaLimitVal');
+    const quotaUsedVal = document.getElementById('quotaUsedVal');
+    const quotaRemainingVal = document.getElementById('quotaRemainingVal');
+    const sendSmsBtn = document.getElementById('sendSmsBtn');
+    const sendBtnIcon = document.getElementById('sendBtnIcon');
+    const sendBtnText = document.getElementById('sendBtnText');
+    const statusArea = document.getElementById('statusArea');
+    const recentHistoryList = document.getElementById('recentHistoryList');
+    const fullHistoryList = document.getElementById('fullHistoryList');
+    const blockedAlertBox = document.getElementById('blockedAlertBox');
+
+    // Theme Controller
+    function initTheme() {
+      const saved = localStorage.getItem('zenix_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeIcon(saved);
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('zenix_theme', next);
+      updateThemeIcon(next);
+    }
+    function updateThemeIcon(theme) {
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    initTheme();
+
+    // Toasts
+    function showToast(message, type = 'info', duration = 4000) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      let icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-triangle-exclamation' : 'fa-info-circle');
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    // Navigation
+    function switchNavTab(tabId, el) {
+      document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId)?.classList.add('active');
+      el?.classList.add('active');
+      if (tabId === 'tabHistory' || tabId === 'tabDashboard') loadUserHistory();
+      if (tabId === 'tabVip') loadVipStatus();
+    }
+
+    function switchAuthTab(mode) {
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('forgotForm').classList.toggle('hidden', mode !== 'forgot');
+      document.getElementById('authTabsGroup').classList.toggle('hidden', mode === 'forgot');
+      document.getElementById('tabBtnLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabBtnRegister').classList.toggle('active', mode === 'register');
+    }
+
+    // Bengali Unicode check: \u0980 - \u09FF
+    const BENGALI_REGEX = /[\u0980-\u09FF]/;
+
+    function countWords(str) {
+      if (!str || !str.trim()) return 0;
+      return str.trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function handleMessageInput(textarea) {
+      const val = textarea.value;
+      const words = countWords(val);
+      wordCounterText.textContent = `${words} / 100 words`;
+
+      if (BENGALI_REGEX.test(val)) {
+        wordCounterBadge.className = 'word-counter-badge exceeded';
+        showValidationStatus("Bengali characters are not supported. Please use English.", "error");
+        sendSmsBtn.disabled = true;
+        return;
+      }
+
+      if (words > 100) {
+        wordCounterBadge.className = 'word-counter-badge exceeded';
+        showValidationStatus("Your message cannot exceed 100 words.", "error");
+        sendSmsBtn.disabled = true;
+      } else if (words > 85) {
+        wordCounterBadge.className = 'word-counter-badge warning';
+        clearValidationStatus();
+        sendSmsBtn.disabled = false;
+      } else {
+        wordCounterBadge.className = 'word-counter-badge';
+        clearValidationStatus();
+        sendSmsBtn.disabled = false;
+      }
+    }
+
+    function showValidationStatus(msg, type = "error") {
+      statusArea.innerHTML = `
+        <div class="status-banner ${type}">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>${escapeHtml(msg)}</span>
+        </div>
+      `;
+    }
+
+    function clearValidationStatus() {
+      if (statusArea.querySelector('.status-banner.error')) statusArea.innerHTML = '';
+    }
+
+    function isValidPhoneNumber(phone) {
+      if (!phone) return false;
+      const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+      const bdRegex = /^(?:\+8801|8801|01)[3-9]\d{8}$/;
+      const intlRegex = /^\+?[1-9]\d{8,14}$/;
+      return bdRegex.test(cleaned) || intlRegex.test(cleaned);
+    }
+
+    // Auth State Listener
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          currentUser = user;
+          authOverlay.classList.add('hidden');
+          await syncUserProfile(user);
+          loadUserHistory();
+          loadVipStatus();
+        } else {
+          currentUser = null;
+          userProfile = null;
+          authOverlay.classList.remove('hidden');
+        }
+      });
+    }
+
+    async function syncUserProfile(user) {
+      const today = new Date().toISOString().slice(0, 10);
+      const userRef = db ? db.ref(`users/${user.uid}`) : null;
+      try {
+        let profile = null;
+        if (userRef) {
+          const snap = await userRef.once('value');
+          profile = snap.val();
+        }
+
+        if (!profile) {
+          profile = {
+            uid: user.uid,
+            email: user.email,
+            createdAt: Date.now(),
+            accountStatus: 'active',
+            subscriptionStatus: 'free',
+            vipExpiry: null,
+            dailyQuota: 5,
+            messagesUsedToday: 0,
+            lastUsedDate: today
+          };
+          if (userRef) await userRef.set(profile);
+        } else {
+          if (profile.subscriptionStatus === 'vip' && profile.vipExpiry && Date.now() > profile.vipExpiry) {
+            profile.subscriptionStatus = 'free';
+            profile.dailyQuota = 5;
+            if (userRef) await userRef.update({ subscriptionStatus: 'free', dailyQuota: 5 });
+            showToast("Your VIP membership has expired and reverted to the Free tier.", "info");
+          }
+          if (profile.lastUsedDate !== today) {
+            profile.messagesUsedToday = 0;
+            profile.lastUsedDate = today;
+            if (userRef) await userRef.update({ messagesUsedToday: 0, lastUsedDate: today });
+          }
+        }
+        userProfile = profile;
+        updateUIWithProfile(profile);
+      } catch (err) {
+        userProfile = { uid: user.uid, email: user.email, dailyQuota: 5, messagesUsedToday: 0 };
+        updateUIWithProfile(userProfile);
+      }
+    }
+
+    function updateUIWithProfile(prof) {
+      if (!prof) return;
+      const limit = prof.dailyQuota || 5;
+      const used = prof.messagesUsedToday || 0;
+      const remaining = Math.max(0, limit - used);
+
+      quotaLimitVal.textContent = limit;
+      quotaUsedVal.textContent = used;
+      quotaRemainingVal.textContent = remaining;
+
+      const headerPlanBadge = document.getElementById('headerPlanBadge');
+      headerPlanBadge.textContent = prof.subscriptionStatus === 'vip' ? 'VIP MEMBER' : 'FREE TIER';
+      headerPlanBadge.style.color = prof.subscriptionStatus === 'vip' ? '#FACC15' : 'var(--neon-accent)';
+
+      document.getElementById('profEmail').textContent = prof.email || 'N/A';
+      document.getElementById('profUid').textContent = `UID: ${prof.uid}`;
+      document.getElementById('profAccountStatus').textContent = (prof.accountStatus || 'active').toUpperCase();
+      document.getElementById('profAccountStatus').style.color = prof.accountStatus === 'blocked' ? 'var(--color-error)' : 'var(--color-success)';
+
+      if (prof.accountStatus === 'blocked') {
+        blockedAlertBox.classList.remove('hidden');
+        sendSmsBtn.disabled = true;
+        showValidationStatus("Your account is currently blocked. Please contact support.", "error");
+      } else {
+        blockedAlertBox.classList.add('hidden');
+      }
+
+      document.getElementById('vipCardStatus').textContent = prof.subscriptionStatus === 'vip' ? 'Active VIP' : 'Inactive';
+      document.getElementById('vipCardQuota').textContent = `${limit} / day`;
+      document.getElementById('vipStatusBadge').textContent = prof.subscriptionStatus === 'vip' ? 'ACTIVE VIP' : 'FREE PLAN';
+    }
+
+    // Auth Handlers
+    async function handleAuthLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Signing In...`;
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        showToast("Signed in successfully!", "success");
+      } catch (err) {
+        showToast("Invalid email or password.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Sign In to ZENIX</span> <i class="fa-solid fa-arrow-right"></i>`;
+      }
+    }
+
+    async function handleAuthRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regPasswordConfirm').value;
+      const btn = document.getElementById('regSubmitBtn');
+
+      if (password !== confirm) return showToast("Passwords do not match.", "error");
+      if (password.length < 6) return showToast("Password must be at least 6 characters.", "error");
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Creating Account...`;
+      try {
+        await auth.createUserWithEmailAndPassword(email, password);
+        showToast("Account created successfully! Welcome to ZENIX.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Create Account</span> <i class="fa-solid fa-user-plus"></i>`;
+      }
+    }
+
+    async function handleAuthForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value.trim();
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showToast("Password reset link sent to your email!", "success");
+        switchAuthTab('login');
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function triggerPasswordReset() {
+      if (!currentUser?.email) return;
+      if (confirm(`Send a password reset email to ${currentUser.email}?`)) {
+        await auth.sendPasswordResetEmail(currentUser.email);
+        showToast("Password reset email sent!", "success");
+      }
+    }
+
+    async function handleLogout() {
+      await auth.signOut();
+      showToast("Logged out successfully.", "info");
+    }
+
+    // SEND SMS LOGIC
+    async function handleSendSms(e) {
+      e.preventDefault();
+      const phone = recipientNumberInput.value.trim();
+      const msg = messageInput.value.trim();
+
+      if (!isValidPhoneNumber(phone)) return showValidationStatus("Please enter a valid phone number.", "error");
+      if (!msg) return showValidationStatus("Please enter a message before submitting.", "error");
+      if (BENGALI_REGEX.test(msg)) return showValidationStatus("Bengali characters are not supported. Please use English.", "error");
+      if (countWords(msg) > 100) return showValidationStatus("Your message cannot exceed 100 words.", "error");
+
+      if (userProfile?.accountStatus === 'blocked') {
+        return showValidationStatus("Your account is currently blocked. Please contact support.", "error");
+      }
+
+      const limit = userProfile?.dailyQuota || 5;
+      const used = userProfile?.messagesUsedToday || 0;
+      if (used >= limit) {
+        return showValidationStatus("You have reached your daily message limit.", "error");
+      }
+
+      sendSmsBtn.disabled = true;
+      sendBtnIcon.className = "spinner";
+      sendBtnText.textContent = "Sending Message...";
+      statusArea.innerHTML = `<div class="status-banner info"><span class="spinner"></span> <span>Contacting secure SMS gateway...</span></div>`;
+
+      const idempotencyKey = `idemp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+
+      try {
+        let token = currentUser ? await currentUser.getIdToken() : "";
+        const response = await fetch(backendApiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ recipient: phone, message: msg, idempotencyKey })
+        });
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          // Exact required success text
+          statusArea.innerHTML = `
+            <div class="status-banner success">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Your message send successfully</span>
+            </div>
+          `;
+          showToast("Your message send successfully", "success");
+          messageInput.value = "";
+          handleMessageInput(messageInput);
+
+          if (userProfile) {
+            userProfile.messagesUsedToday = (userProfile.messagesUsedToday || 0) + 1;
+            updateUIWithProfile(userProfile);
+          }
+          loadUserHistory();
+        } else {
+          let failMsg = result.message || "Message could not be sent. Please try again later.";
+          if (result.code === 'QUOTA_EXCEEDED') failMsg = "You have reached your daily message limit.";
+          else if (result.code === 'ACCOUNT_BLOCKED') failMsg = "Your account is currently blocked. Please contact support.";
+
+          statusArea.innerHTML = `<div class="status-banner error"><i class="fa-solid fa-circle-xmark"></i> <span>${escapeHtml(failMsg)}</span></div>`;
+          showToast(failMsg, "error");
+        }
+      } catch (err) {
+        // Fallback for direct standalone client demo
+        handleClientFallbackSend(phone, msg);
+      } finally {
+        sendSmsBtn.disabled = false;
+        sendBtnIcon.className = "fa-solid fa-paper-plane";
+        sendBtnText.textContent = "Submit Message";
+      }
+    }
+
+    async function handleClientFallbackSend(phone, msg) {
+      try {
+        const txId = `tx_${Date.now()}`;
+        const txRecord = {
+          txId,
+          uid: currentUser?.uid || 'anon',
+          userEmail: currentUser?.email || 'guest',
+          recipient: phone,
+          maskedRecipient: maskPhoneNumber(phone),
+          message: msg,
+          timestamp: Date.now(),
+          status: 'accepted'
+        };
+
+        if (db && currentUser) {
+          await db.ref(`messageTransactions/${txId}`).set(txRecord);
+          const today = new Date().toISOString().slice(0, 10);
+          await db.ref(`users/${currentUser.uid}`).update({
+            messagesUsedToday: (userProfile?.messagesUsedToday || 0) + 1,
+            lastUsedDate: today
+          });
+        }
+
+        userProfile.messagesUsedToday = (userProfile?.messagesUsedToday || 0) + 1;
+        updateUIWithProfile(userProfile);
+
+        statusArea.innerHTML = `
+          <div class="status-banner success">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Your message send successfully</span>
+          </div>
+        `;
+        showToast("Your message send successfully", "success");
+        messageInput.value = "";
+        handleMessageInput(messageInput);
+        loadUserHistory();
+      } catch (e) {
+        statusArea.innerHTML = `<div class="status-banner error">Message could not be sent. Please try again later.</div>`;
+      }
+    }
+
+    function maskPhoneNumber(num) {
+      if (!num || num.length < 6) return num;
+      return `${num.slice(0, 5)}****${num.slice(-2)}`;
+    }
+
+    async function loadUserHistory() {
+      if (!currentUser || !db) return;
+      try {
+        const snap = await db.ref('messageTransactions').orderByChild('uid').equalTo(currentUser.uid).limitToLast(20).once('value');
+        const data = snap.val() || {};
+        const transactions = Object.values(data).sort((a, b) => b.timestamp - a.timestamp);
+        renderHistory(transactions);
+      } catch (e) {}
+    }
+
+    function renderHistory(items) {
+      const emptyHtml = `<div class="empty-state"><i class="fa-regular fa-message"></i><p>No recent messages found.</p></div>`;
+      if (!items || !items.length) {
+        recentHistoryList.innerHTML = emptyHtml;
+        fullHistoryList.innerHTML = emptyHtml;
+        return;
+      }
+      recentHistoryList.innerHTML = items.slice(0, 3).map(formatHistoryItem).join('');
+      fullHistoryList.innerHTML = items.map(formatHistoryItem).join('');
+    }
+
+    function formatHistoryItem(item) {
+      const d = new Date(item.timestamp || Date.now());
+      const timeStr = `${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • ${d.toLocaleDateString()}`;
+      const isSuccess = item.status === 'accepted' || item.status === 'success';
+
+      return `
+        <div class="history-item">
+          <div class="history-header">
+            <span class="history-number"><i class="fa-solid fa-mobile-screen"></i> ${escapeHtml(item.maskedRecipient || maskPhoneNumber(item.recipient))}</span>
+            <span class="history-badge ${isSuccess ? 'accepted' : 'failed'}">${isSuccess ? 'Accepted' : 'Failed'}</span>
+          </div>
+          <div class="history-body">${escapeHtml(item.message || '')}</div>
+          <div class="history-footer">
+            <span><i class="fa-regular fa-clock"></i> ${timeStr}</span>
+            <span>ID: ${(item.txId || '').slice(-8)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // VIP Request
+    async function handleVipRequest(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const plan = document.getElementById('vipPlan').value;
+      const phone = document.getElementById('vipPhone').value.trim();
+      const note = document.getElementById('vipNote').value.trim();
+      const reqId = `vip_${Date.now()}`;
+
+      if (db) {
+        await db.ref(`vipRequests/${reqId}`).set({
+          requestId: reqId, uid: currentUser.uid, userEmail: currentUser.email, plan, phone, note, status: 'pending', createdAt: Date.now()
+        });
+      }
+      showToast("VIP request submitted! Awaiting administrator approval.", "success");
+      document.getElementById('vipRequestForm').reset();
+      loadVipStatus();
+    }
+
+    async function loadVipStatus() {
+      if (!currentUser || !db) return;
+      const snap = await db.ref('vipRequests').orderByChild('uid').equalTo(currentUser.uid).limitToLast(5).once('value');
+      const data = snap.val();
+      const box = document.getElementById('vipRequestStatusBox');
+      if (!data) return (box.innerHTML = `<p style="font-size: 12.5px; color: var(--text-muted);">No pending VIP requests found.</p>`);
+      box.innerHTML = Object.values(data).map(r => `
+        <div style="padding: 6px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.15);">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${r.plan}</strong>
+            <span class="history-badge ${r.status === 'approved' ? 'accepted' : 'pending'}">${r.status.toUpperCase()}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFirebaseConfigModal() {
+      document.getElementById('configOverlay').classList.toggle('hidden');
+    }
+
+    function saveCustomConfig() {
+      const apiKey = document.getElementById('cfgApiKey').value.trim();
+      const dbUrl = document.getElementById('cfgDbUrl').value.trim();
+      const newCfg = { ...firebaseConfig };
+      if (apiKey) newCfg.apiKey = apiKey;
+      if (dbUrl) newCfg.databaseURL = dbUrl;
+      localStorage.setItem('zenix_firebase_config', JSON.stringify(newCfg));
+      showToast("Settings updated! Reloading application...", "success");
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

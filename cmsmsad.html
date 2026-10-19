@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZENIX SMS SENDER — Administrative Console</title>
+  <meta name="description" content="Administrative control center for ZENIX SMS SENDER: User moderation, VIP approvals, message auditing, and gateway configuration.">
+  <meta name="theme-color" content="#07111F">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #07111F;
+      --bg-card: #101F32;
+      --bg-card-subtle: #0d1a2d;
+      --bg-input: #0a1626;
+      --primary-blue: #1685E8;
+      --neon-accent: #38BDF8;
+      --neon-glow: rgba(56, 189, 248, 0.3);
+      --neon-border: rgba(56, 189, 248, 0.2);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --color-success: #22C55E;
+      --color-success-bg: rgba(34, 197, 94, 0.12);
+      --color-error: #EF4444;
+      --color-error-bg: rgba(239, 68, 68, 0.12);
+      --color-warning: #F59E0B;
+      --color-vip: #EAB308;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --transition: all 0.2s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #F4F7FB;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F8FAFC;
+      --bg-input: #EDF2F7;
+      --primary-blue: #0284C7;
+      --neon-accent: #0284C7;
+      --neon-glow: rgba(2, 132, 199, 0.2);
+      --neon-border: rgba(2, 132, 199, 0.2);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --color-success: #16A34A;
+      --color-success-bg: rgba(22, 163, 74, 0.1);
+      --color-error: #DC2626;
+      --color-error-bg: rgba(220, 38, 38, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Roboto', sans-serif; background: var(--bg-main); color: var(--text-primary); min-height: 100vh; display: flex; }
+    .admin-wrapper { display: flex; width: 100%; min-height: 100vh; }
+
+    .admin-sidebar {
+      width: 260px; background: var(--bg-card); border-right: 1px solid var(--neon-border);
+      display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; z-index: 40;
+    }
+    .sidebar-header { padding: 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--neon-border); }
+    .brand-icon { width: 40px; height: 40px; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--primary-blue), var(--neon-accent)); display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 18px; box-shadow: 0 0 12px var(--neon-glow); }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-subtitle { font-size: 10px; font-weight: 700; color: var(--neon-accent); text-transform: uppercase; }
+
+    .sidebar-menu { padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: var(--transition); }
+    .menu-item:hover { background: var(--bg-card-subtle); color: var(--text-primary); }
+    .menu-item.active { background: rgba(56, 189, 248, 0.12); border-color: var(--neon-border); color: var(--neon-accent); }
+    .sidebar-footer { padding: 16px; border-top: 1px solid var(--neon-border); display: flex; align-items: center; justify-content: space-between; }
+
+    .admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
+    .admin-topbar { height: 64px; padding: 0 24px; border-bottom: 1px solid var(--neon-border); background: var(--bg-card); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; }
+    .topbar-title { font-size: 18px; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--neon-border); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .icon-btn:hover { color: var(--neon-accent); border-color: var(--neon-accent); }
+    .content-container { padding: 24px; display: flex; flex-direction: column; gap: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--neon-border); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary-blue), var(--neon-accent)); }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--neon-accent); font-family: 'Roboto', sans-serif; }
+    .stat-subtext { font-size: 11px; color: var(--text-muted); }
+
+    .card-box { background: var(--bg-card); border: 1px solid var(--neon-border); border-radius: var(--radius-lg); padding: 20px; }
+    .card-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .card-box-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .table-responsive { width: 100%; overflow-x: auto; border-radius: var(--radius-md); border: 1px solid rgba(148, 163, 184, 0.12); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { background: var(--bg-card-subtle); padding: 12px 14px; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--neon-border); text-transform: uppercase; font-size: 11px; }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; }
+    tr:hover td { background: rgba(56, 189, 248, 0.03); }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge.success { background: var(--color-success-bg); color: var(--color-success); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge.error { background: var(--color-error-bg); color: var(--color-error); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge.warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.vip { background: rgba(234, 179, 8, 0.15); color: var(--color-vip); border: 1px solid rgba(234, 179, 8, 0.3); }
+    .badge.free { background: rgba(56, 189, 248, 0.1); color: var(--neon-accent); border: 1px solid var(--neon-border); }
+
+    .btn { padding: 8px 14px; border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border: none; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary-blue), var(--neon-accent)); color: #FFF; }
+    .btn-outline { background: transparent; border: 1px solid var(--neon-border); color: var(--neon-accent); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--color-error); color: var(--color-error); }
+    .btn-vip { background: linear-gradient(135deg, #CA8A04, #FACC15); color: #000; font-weight: 700; }
+
+    .search-input { background: var(--bg-input); border: 1px solid var(--neon-border); border-radius: var(--radius-sm); color: var(--text-primary); padding: 8px 12px; font-size: 13px; outline: none; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { width: 100%; max-width: 600px; background: var(--bg-card); border: 1px solid var(--neon-border); border-radius: var(--radius-lg); padding: 24px; max-height: 90vh; overflow-y: auto; }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+    .json-preview { background: #050b14; border: 1px solid rgba(148, 163, 184, 0.15); border-radius: var(--radius-sm); padding: 12px; font-family: monospace; font-size: 12px; color: #38BDF8; max-height: 250px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN AUTH OVERLAY -->
+  <div class="modal-overlay" id="adminAuthOverlay">
+    <div class="modal-box" style="max-width: 440px; text-align: center;">
+      <div class="brand-icon" style="margin: 0 auto 16px; width: 50px; height: 50px; font-size: 22px;">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 6px;">ZENIX ADMIN CONSOLE</h2>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 20px;">Restricted Area • Owner Credentials Only</p>
+
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" style="text-align: left;">
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Admin Email</label>
+          <input type="email" id="adminEmail" class="search-input" style="width: 100%;" placeholder="nafijsheikh880@gmail.com" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Password</label>
+          <input type="password" id="adminPassword" class="search-input" style="width: 100%;" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;" id="adminLoginBtn">
+          <i class="fa-solid fa-lock-open"></i> Authenticate as Admin
+        </button>
+      </form>
+
+      <div style="margin-top: 16px; font-size: 12px;">
+        <a href="user.html" style="color: var(--neon-accent); text-decoration: none;">&larr; Return to User Panel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN APP -->
+  <div class="admin-wrapper" id="adminApp">
+    
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="brand-title">ZENIX ADMIN</div>
+          <div class="brand-subtitle">Console v2.4</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-item active" onclick="switchAdminView('viewDashboard', this)">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Overview</span>
+        </div>
+        <div class="menu-item" onclick="switchAdminView('viewUsers', this)">
+          <i class="fa-solid fa-users"></i>
+          <span>User Management</span>
+        </div>
+        <div class="menu-item" onclick="switchAdminView('viewVip', this)">
+          <i class="fa-solid fa-crown"></i>
+          <span>VIP Requests</span>
+        </div>
+        <div class="menu-item" onclick="switchAdminView('viewMessages', this)">
+          <i class="fa-solid fa-comments"></i>
+          <span>Message Logs</span>
+        </div>
+        <div class="menu-item" onclick="switchAdminView('viewSettings', this)">
+          <i class="fa-solid fa-gears"></i>
+          <span>Gateway Settings</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="user.html" class="btn btn-sm btn-outline" title="Open User Portal">
+          <i class="fa-solid fa-mobile-screen"></i> User View
+        </a>
+        <button class="icon-btn" title="Logout" onclick="handleAdminLogout()">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN BODY -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-title">
+          <span id="pageTitle">System Overview</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Toggle Theme" onclick="toggleTheme()">
+            <i class="fa-solid fa-moon" id="adminThemeIcon"></i>
+          </button>
+          <button class="btn btn-sm btn-outline" onclick="loadAllAdminData()">
+            <i class="fa-solid fa-rotate-right"></i> Refresh Data
+          </button>
+        </div>
+      </header>
+
+      <div class="content-container">
+
+        <!-- VIEW 1: OVERVIEW DASHBOARD -->
+        <section class="view-panel active" id="viewDashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Users</span>
+              <span class="stat-value" id="statTotalUsers">0</span>
+              <span class="stat-subtext">Registered accounts</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Active Users</span>
+              <span class="stat-value" id="statActiveUsers" style="color: var(--color-success);">0</span>
+              <span class="stat-subtext">In good standing</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Blocked Users</span>
+              <span class="stat-value" id="statBlockedUsers" style="color: var(--color-error);">0</span>
+              <span class="stat-subtext">Restricted from SMS</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">VIP Subscriptions</span>
+              <span class="stat-value" id="statVipUsers" style="color: var(--color-vip);">0</span>
+              <span class="stat-subtext">Premium accounts</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Pending VIP Reqs</span>
+              <span class="stat-value" id="statPendingVip">0</span>
+              <span class="stat-subtext">Awaiting review</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Submissions</span>
+              <span class="stat-value" id="statTotalSubmissions">0</span>
+              <span class="stat-subtext">Lifetime volume</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Provider Accepted</span>
+              <span class="stat-value" id="statSuccessSubmissions" style="color: var(--color-success);">0</span>
+              <span class="stat-subtext">Gateway approved</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Failed Submissions</span>
+              <span class="stat-value" id="statFailedSubmissions" style="color: var(--color-error);">0</span>
+              <span class="stat-subtext">Rejected/Errors</span>
+            </div>
+          </div>
+
+          <div class="card-box" style="margin-top: 20px;">
+            <div class="card-box-header">
+              <div class="card-box-title">
+                <i class="fa-solid fa-bolt" style="color: var(--neon-accent);"></i>
+                <span>Recent Platform Activity</span>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Recipient</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewRecentTable">
+                  <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading live transactions...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: USER MANAGEMENT -->
+        <section class="view-panel" id="viewUsers">
+          <div class="card-box">
+            <div class="card-box-header">
+              <div class="card-box-title">
+                <i class="fa-solid fa-users" style="color: var(--neon-accent);"></i>
+                <span>User Moderation & Quotas</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="search-input" id="userSearchInput" placeholder="Search by email or UID..." oninput="filterUsersTable()">
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User / UID</th>
+                    <th>Status</th>
+                    <th>Plan</th>
+                    <th>Daily Quota</th>
+                    <th>Used Today</th>
+                    <th>VIP Expiry</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading users...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: VIP REQUESTS -->
+        <section class="view-panel" id="viewVip">
+          <div class="card-box">
+            <div class="card-box-header">
+              <div class="card-box-title">
+                <i class="fa-solid fa-crown" style="color: #FACC15;"></i>
+                <span>VIP Membership Requests</span>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Requested At</th>
+                    <th>User Email</th>
+                    <th>Plan</th>
+                    <th>Contact Phone</th>
+                    <th>Tx Ref / Note</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vipTableBody">
+                  <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading VIP requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MESSAGE MONITORING -->
+        <section class="view-panel" id="viewMessages">
+          <div class="card-box">
+            <div class="card-box-header">
+              <div class="card-box-title">
+                <i class="fa-solid fa-comments" style="color: var(--neon-accent);"></i>
+                <span>Full Message Audit Trail</span>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" class="search-input" id="msgSearchInput" placeholder="Filter by email or recipient..." oninput="filterMessagesTable()">
+                <select class="search-input" id="msgStatusFilter" onchange="filterMessagesTable()">
+                  <option value="">All Statuses</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>User Email</th>
+                    <th>Recipient</th>
+                    <th>Message Content</th>
+                    <th>Gateway Status</th>
+                    <th>Inspector</th>
+                  </tr>
+                </thead>
+                <tbody id="messagesTableBody">
+                  <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading message logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: GATEWAY SETTINGS -->
+        <section class="view-panel" id="viewSettings">
+          <div class="card-box" style="max-width: 720px;">
+            <div class="card-box-header">
+              <div class="card-box-title">
+                <i class="fa-solid fa-gears" style="color: var(--neon-accent);"></i>
+                <span>Global SMS & Platform Configuration</span>
+              </div>
+            </div>
+
+            <form id="settingsForm" onsubmit="saveAdminSettings(event)">
+              <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Approved SMS Provider Endpoint URL</label>
+                <input type="text" id="setProviderUrl" class="search-input" style="width: 100%;" placeholder="https://all-api-9q02.onrender.com/customsms.php">
+                <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Endpoint used by backend adapter for outbound delivery.</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Default Free Daily Limit</label>
+                  <input type="number" id="setDefaultFreeQuota" class="search-input" style="width: 100%;" value="5" min="1">
+                </div>
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Default VIP Daily Limit</label>
+                  <input type="number" id="setDefaultVipQuota" class="search-input" style="width: 100%;" value="100" min="5">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Default VIP Duration (Days)</label>
+                  <input type="number" id="setDefaultVipDays" class="search-input" style="width: 100%;" value="30" min="1">
+                </div>
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Daily Reset Timezone</label>
+                  <input type="text" id="setTimezone" class="search-input" style="width: 100%;" value="Asia/Dhaka">
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer;">
+                  <input type="checkbox" id="setMaintenanceMode">
+                  <span>Maintenance Mode (Pause all user SMS submissions)</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="saveSettingsBtn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Global Configuration
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- TRANSACTION DETAIL MODAL -->
+  <div class="modal-overlay hidden" id="txDetailModal">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 16px; font-weight: 700;"><i class="fa-solid fa-code"></i> Raw Provider Response Inspector</h3>
+        <button class="icon-btn" onclick="closeTxModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; font-size: 13px;">
+        <div><strong>Transaction ID:</strong> <span id="modalTxId" style="font-family: monospace; color: var(--neon-accent);">--</span></div>
+        <div><strong>Recipient:</strong> <span id="modalRecipient">--</span></div>
+        <div><strong>User:</strong> <span id="modalUser">--</span></div>
+        <div><strong>HTTP Code:</strong> <span id="modalHttpCode">200</span></div>
+        <div><strong>Gateway Result:</strong> <span id="modalStatusBadge" class="badge success">Accepted</span></div>
+      </div>
+
+      <label style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px; display: block;">Raw Provider Response Body</label>
+      <div class="json-preview" id="modalRawBody">{}</div>
+
+      <div style="margin-top: 16px; text-align: right;">
+        <button class="btn btn-outline" onclick="closeTxModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER QUOTA / EDIT MODAL -->
+  <div class="modal-overlay hidden" id="userEditModal">
+    <div class="modal-box" style="max-width: 480px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 16px; font-weight: 700;"><i class="fa-solid fa-user-pen"></i> Edit User Entitlements</h3>
+        <button class="icon-btn" onclick="closeUserModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="editUserForm" onsubmit="saveUserEntitlements(event)">
+        <input type="hidden" id="editUid">
+        <div style="margin-bottom: 12px;">
+          <label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Email</label>
+          <div id="editEmail" style="font-weight: 700; font-size: 13px;">--</div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Daily Quota</label>
+          <input type="number" id="editDailyQuota" class="search-input" style="width: 100%;" min="0" required>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">Subscription Tier</label>
+          <select id="editSubTier" class="search-input" style="width: 100%;">
+            <option value="free">Free Tier</option>
+            <option value="vip">VIP Tier</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">VIP Duration Extension (Days from now)</label>
+          <input type="number" id="editVipDays" class="search-input" style="width: 100%;" value="30">
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ZENIX SMS SENDER — ADMIN CONSOLE CONTROLLER
+     */
+    let firebaseConfig = {
+      apiKey: "AIzaSyD--3qzX1zCF7xxYGG15VwcDO8LDoPBhNM",
+  authDomain: "zenixcustomsms.firebaseapp.com",
+  projectId: "zenixcustomsms",
+  storageBucket: "zenixcustomsms.firebasestorage.app",
+  messagingSenderId: "664790551201",
+  appId: "1:664790551201:web:f9fdd45aabe7defe81bee0"
+    };
+
+    try {
+      const saved = localStorage.getItem('zenix_firebase_config');
+      if (saved) firebaseConfig = { ...firebaseConfig, ...JSON.parse(saved) };
+    } catch(e) {}
+
+    let app, auth, db;
+    try {
+      if (!firebase.apps.length) app = firebase.initializeApp(firebaseConfig);
+      else app = firebase.app();
+      auth = firebase.auth();
+      db = firebase.database();
+    } catch(e) {
+      console.error(e);
+    }
+
+    let allUsers = [];
+    let allMessages = [];
+    let allVipRequests = [];
+    let activeAdminUser = null;
+
+    // Configured authorized admin emails & UIDs (Owner's credentials)
+    const AUTHORIZED_ADMIN_EMAILS = [
+      'nafijsheikh880@gmail.com',
+      'admin@zenix.com'
+    ];
+    const AUTHORIZED_ADMIN_UIDS = [
+      'nVpqKi4r4Bg1tSFngULIg1KXoZl2'
+    ];
+
+    function initTheme() {
+      const saved = localStorage.getItem('zenix_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+      const nxt = curr === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nxt);
+      localStorage.setItem('zenix_theme', nxt);
+    }
+    initTheme();
+
+    // Auth listener with Strict Role Verification
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          const isAuthorizedEmail = AUTHORIZED_ADMIN_EMAILS.includes((user.email || '').toLowerCase());
+          const isAuthorizedUid = AUTHORIZED_ADMIN_UIDS.includes(user.uid);
+          let isDbAdmin = false;
+
+          try {
+            if (db) {
+              const roleSnap = await db.ref(`adminRoles/${user.uid}`).once('value');
+              if (roleSnap.val() === true) isDbAdmin = true;
+            }
+          } catch(e) {
+            console.warn("Could not check adminRoles node:", e);
+          }
+
+          if (isAuthorizedEmail || isAuthorizedUid || isDbAdmin) {
+            activeAdminUser = user;
+            document.getElementById('adminAuthOverlay').classList.add('hidden');
+            loadAllAdminData();
+          } else {
+            await auth.signOut();
+            activeAdminUser = null;
+            document.getElementById('adminAuthOverlay').classList.remove('hidden');
+            alert(`Access Denied! Your account (${user.email}) is not an authorized administrator. Only the owner can access this panel.`);
+          }
+        } else {
+          activeAdminUser = null;
+          document.getElementById('adminAuthOverlay').classList.remove('hidden');
+        }
+      });
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPassword').value;
+      const btn = document.getElementById('adminLoginBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Verifying Credentials...`;
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const user = cred.user;
+        const isAuthorizedEmail = AUTHORIZED_ADMIN_EMAILS.includes((user.email || '').toLowerCase());
+        const isAuthorizedUid = AUTHORIZED_ADMIN_UIDS.includes(user.uid);
+        
+        let isDbAdmin = false;
+        try {
+          if (db) {
+            const roleSnap = await db.ref(`adminRoles/${user.uid}`).once('value');
+            if (roleSnap.val() === true) isDbAdmin = true;
+          }
+        } catch(e) {}
+
+        if (!isAuthorizedEmail && !isAuthorizedUid && !isDbAdmin) {
+          await auth.signOut();
+          throw new Error("You are not an authorized administrator. Access has been blocked.");
+        }
+
+      } catch(err) {
+        alert("Admin authentication failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-lock-open"></i> Authenticate as Admin`;
+      }
+    }
+
+    async function handleAdminLogout() {
+      if (confirm("Logout from admin session?")) {
+        await auth.signOut();
+        location.reload();
+      }
+    }
+
+    function switchAdminView(viewId, el) {
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      if (el) el.classList.add('active');
+      
+      const titles = {
+        viewDashboard: 'System Overview',
+        viewUsers: 'User Management',
+        viewVip: 'VIP Membership Requests',
+        viewMessages: 'Message Audit Trail',
+        viewSettings: 'Gateway Configuration'
+      };
+      document.getElementById('pageTitle').textContent = titles[viewId] || 'Admin';
+    }
+
+    async function loadAllAdminData() {
+      if (!db) return;
+      try {
+        const usersSnap = await db.ref('users').once('value');
+        allUsers = Object.values(usersSnap.val() || {});
+
+        const msgSnap = await db.ref('messageTransactions').limitToLast(200).once('value');
+        allMessages = Object.values(msgSnap.val() || {}).sort((a,b) => b.timestamp - a.timestamp);
+
+        const vipSnap = await db.ref('vipRequests').limitToLast(50).once('value');
+        allVipRequests = Object.values(vipSnap.val() || {}).sort((a,b) => b.createdAt - a.createdAt);
+
+        const settingsSnap = await db.ref('appSettings').once('value');
+        const setVal = settingsSnap.val() || {};
+        if (setVal.providerUrl) document.getElementById('setProviderUrl').value = setVal.providerUrl;
+        if (setVal.defaultFreeQuota) document.getElementById('setDefaultFreeQuota').value = setVal.defaultFreeQuota;
+        if (setVal.defaultVipQuota) document.getElementById('setDefaultVipQuota').value = setVal.defaultVipQuota;
+
+        renderStats();
+        renderUsersTable(allUsers);
+        renderMessagesTable(allMessages);
+        renderVipTable(allVipRequests);
+        renderOverviewRecent();
+      } catch(e) {
+        console.warn("Failed to load admin data:", e);
+      }
+    }
+
+    function renderStats() {
+      document.getElementById('statTotalUsers').textContent = allUsers.length;
+      document.getElementById('statActiveUsers').textContent = allUsers.filter(u => u.accountStatus !== 'blocked').length;
+      document.getElementById('statBlockedUsers').textContent = allUsers.filter(u => u.accountStatus === 'blocked').length;
+      document.getElementById('statVipUsers').textContent = allUsers.filter(u => u.subscriptionStatus === 'vip').length;
+      document.getElementById('statPendingVip').textContent = allVipRequests.filter(r => r.status === 'pending').length;
+      document.getElementById('statTotalSubmissions').textContent = allMessages.length;
+      document.getElementById('statSuccessSubmissions').textContent = allMessages.filter(m => m.status === 'accepted' || m.status === 'success').length;
+      document.getElementById('statFailedSubmissions').textContent = allMessages.filter(m => m.status === 'failed').length;
+    }
+
+    function renderOverviewRecent() {
+      const tbody = document.getElementById('overviewRecentTable');
+      if (!allMessages.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No message transactions recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allMessages.slice(0, 5).map(m => `
+        <tr>
+          <td>${new Date(m.timestamp || Date.now()).toLocaleTimeString()}</td>
+          <td>${escapeHtml(m.userEmail || 'N/A')}</td>
+          <td><code>${escapeHtml(m.recipient || '')}</code></td>
+          <td><span class="badge ${m.status === 'accepted' ? 'success' : 'error'}">${m.status || 'unknown'}</span></td>
+          <td><button class="btn btn-sm btn-outline" onclick="openTxDetail('${m.txId}')">Inspect</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderUsersTable(list) {
+      const tbody = document.getElementById('usersTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No users found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(u => {
+        const isBlocked = u.accountStatus === 'blocked';
+        const isVip = u.subscriptionStatus === 'vip';
+        const expiryStr = u.vipExpiry ? new Date(u.vipExpiry).toLocaleDateString() : 'N/A';
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(u.email || 'No Email')}</div>
+              <div style="font-size: 10.5px; color: var(--text-muted); font-family: monospace;">${escapeHtml(u.uid || '')}</div>
+            </td>
+            <td><span class="badge ${isBlocked ? 'error' : 'success'}">${isBlocked ? 'Blocked' : 'Active'}</span></td>
+            <td><span class="badge ${isVip ? 'vip' : 'free'}">${isVip ? 'VIP' : 'FREE'}</span></td>
+            <td><strong>${u.dailyQuota || 5}</strong> / day</td>
+            <td>${u.messagesUsedToday || 0}</td>
+            <td style="font-size: 11px; color: var(--text-secondary);">${expiryStr}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-sm ${isBlocked ? 'btn-primary' : 'btn-danger'}" onclick="toggleUserBlock('${u.uid}', ${!isBlocked})">
+                  ${isBlocked ? 'Unblock' : 'Block'}
+                </button>
+                <button class="btn btn-sm btn-outline" onclick="openUserModal('${u.uid}')">Edit</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterUsersTable() {
+      const query = document.getElementById('userSearchInput').value.toLowerCase();
+      const filtered = allUsers.filter(u => 
+        (u.email && u.email.toLowerCase().includes(query)) || 
+        (u.uid && u.uid.toLowerCase().includes(query))
+      );
+      renderUsersTable(filtered);
+    }
+
+    async function toggleUserBlock(uid, shouldBlock) {
+      const promptReason = shouldBlock ? prompt("Enter optional reason for blocking this account:", "Violation of terms") : null;
+      if (shouldBlock && promptReason === null) return;
+
+      try {
+        if (db) {
+          await db.ref(`users/${uid}`).update({
+            accountStatus: shouldBlock ? 'blocked' : 'active',
+            blockReason: shouldBlock ? promptReason : null
+          });
+        }
+        alert(`Account successfully ${shouldBlock ? 'blocked' : 'unblocked'}.`);
+        loadAllAdminData();
+      } catch(e) {
+        alert("Action failed: " + e.message);
+      }
+    }
+
+    function openUserModal(uid) {
+      const user = allUsers.find(u => u.uid === uid);
+      if (!user) return;
+      document.getElementById('editUid').value = user.uid;
+      document.getElementById('editEmail').textContent = user.email || user.uid;
+      document.getElementById('editDailyQuota').value = user.dailyQuota || 5;
+      document.getElementById('editSubTier').value = user.subscriptionStatus || 'free';
+      document.getElementById('userEditModal').classList.remove('hidden');
+    }
+    function closeUserModal() {
+      document.getElementById('userEditModal').classList.add('hidden');
+    }
+
+    async function saveUserEntitlements(e) {
+      e.preventDefault();
+      const uid = document.getElementById('editUid').value;
+      const quota = parseInt(document.getElementById('editDailyQuota').value, 10);
+      const tier = document.getElementById('editSubTier').value;
+      const days = parseInt(document.getElementById('editVipDays').value, 10) || 30;
+
+      const updates = { dailyQuota: quota, subscriptionStatus: tier };
+      if (tier === 'vip') updates.vipExpiry = Date.now() + (days * 24 * 60 * 60 * 1000);
+
+      try {
+        if (db) await db.ref(`users/${uid}`).update(updates);
+        alert("User privileges updated successfully.");
+        closeUserModal();
+        loadAllAdminData();
+      } catch(e) {
+        alert("Failed to update user: " + e.message);
+      }
+    }
+
+    function renderVipTable(requests) {
+      const tbody = document.getElementById('vipTableBody');
+      if (!requests.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No VIP upgrade requests.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = requests.map(r => {
+        let statusBadge = r.status === 'approved' ? 'success' : (r.status === 'rejected' ? 'error' : 'warning');
+        return `
+          <tr>
+            <td>${new Date(r.createdAt || Date.now()).toLocaleDateString()}</td>
+            <td><strong>${escapeHtml(r.userEmail || '')}</strong></td>
+            <td><span class="badge vip">${escapeHtml(r.plan || '')}</span></td>
+            <td>${escapeHtml(r.phone || 'N/A')}</td>
+            <td style="max-width: 200px; font-size: 11.5px; word-break: break-all;">${escapeHtml(r.note || '')}</td>
+            <td><span class="badge ${statusBadge}">${r.status}</span></td>
+            <td>
+              ${r.status === 'pending' ? `
+                <div style="display: flex; gap: 6px;">
+                  <button class="btn btn-sm btn-vip" onclick="reviewVip('${r.requestId}', '${r.uid}', 'approved', '${r.plan}')">Approve</button>
+                  <button class="btn btn-sm btn-danger" onclick="reviewVip('${r.requestId}', '${r.uid}', 'rejected')">Reject</button>
+                </div>
+              ` : `<span style="font-size: 11px; color: var(--text-muted);">Reviewed</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function reviewVip(requestId, uid, decision, plan) {
+      if (!confirm(`Are you sure you want to mark this request as ${decision.toUpperCase()}?`)) return;
+      try {
+        if (db) {
+          await db.ref(`vipRequests/${requestId}`).update({
+            status: decision,
+            reviewedAt: Date.now(),
+            reviewedBy: activeAdminUser?.uid || 'admin'
+          });
+
+          if (decision === 'approved') {
+            const days = plan === '3_months' ? 90 : (plan === 'lifetime' ? 365 : 30);
+            const quota = plan === '3_months' ? 100 : (plan === 'lifetime' ? 500 : 50);
+
+            await db.ref(`users/${uid}`).update({
+              subscriptionStatus: 'vip',
+              dailyQuota: quota,
+              vipExpiry: Date.now() + (days * 24 * 60 * 60 * 1000)
+            });
+          }
+        }
+        alert(`VIP Request ${decision}.`);
+        loadAllAdminData();
+      } catch(e) {
+        alert("Error updating VIP request: " + e.message);
+      }
+    }
+
+    function renderMessagesTable(list) {
+      const tbody = document.getElementById('messagesTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No messages logged yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td style="font-size: 11px; color: var(--text-secondary);">${new Date(m.timestamp || Date.now()).toLocaleString()}</td>
+          <td>${escapeHtml(m.userEmail || 'N/A')}</td>
+          <td><code>${escapeHtml(m.recipient || '')}</code></td>
+          <td style="max-width: 250px; font-size: 12px; word-break: break-word;">${escapeHtml(m.message || '')}</td>
+          <td><span class="badge ${m.status === 'accepted' ? 'success' : 'error'}">${m.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline" onclick="openTxDetail('${m.txId}')">
+              <i class="fa-solid fa-eye"></i> View Payload
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterMessagesTable() {
+      const query = document.getElementById('msgSearchInput').value.toLowerCase();
+      const status = document.getElementById('msgStatusFilter').value;
+
+      const filtered = allMessages.filter(m => {
+        const matchesQuery = (m.recipient && m.recipient.toLowerCase().includes(query)) ||
+                             (m.userEmail && m.userEmail.toLowerCase().includes(query));
+        const matchesStatus = !status || m.status === status;
+        return matchesQuery && matchesStatus;
+      });
+      renderMessagesTable(filtered);
+    }
+
+    function openTxDetail(txId) {
+      const tx = allMessages.find(m => m.txId === txId);
+      if (!tx) return;
+
+      document.getElementById('modalTxId').textContent = tx.txId;
+      document.getElementById('modalRecipient').textContent = tx.recipient;
+      document.getElementById('modalUser').textContent = tx.userEmail || tx.uid;
+      document.getElementById('modalHttpCode').textContent = tx.providerStatus || '200';
+      document.getElementById('modalStatusBadge').textContent = tx.status || 'Accepted';
+      document.getElementById('modalStatusBadge').className = `badge ${tx.status === 'accepted' ? 'success' : 'error'}`;
+
+      const raw = {
+        transactionId: tx.txId,
+        recipient: tx.recipient,
+        message: tx.message,
+        timestamp: tx.timestamp,
+        providerHttpStatus: tx.providerStatus || 200,
+        providerResponse: tx.providerResponse || "HTTP 200: OK (Message accepted for dispatch)",
+        quotaDeducted: true,
+        gatewayRouting: "Direct Custom SMS Gateway"
+      };
+
+      document.getElementById('modalRawBody').textContent = JSON.stringify(raw, null, 2);
+      document.getElementById('txDetailModal').classList.remove('hidden');
+    }
+
+    function closeTxModal() {
+      document.getElementById('txDetailModal').classList.add('hidden');
+    }
+
+    async function saveAdminSettings(e) {
+      e.preventDefault();
+      const providerUrl = document.getElementById('setProviderUrl').value.trim();
+      const defaultFree = parseInt(document.getElementById('setDefaultFreeQuota').value, 10);
+      const defaultVip = parseInt(document.getElementById('setDefaultVipQuota').value, 10);
+      const isMaint = document.getElementById('setMaintenanceMode').checked;
+
+      try {
+        if (db) {
+          await db.ref('appSettings').set({
+            providerUrl,
+            defaultFreeQuota: defaultFree,
+            defaultVipQuota: defaultVip,
+            maintenanceMode: isMaint,
+            updatedAt: Date.now()
+          });
+        }
+        alert("Global platform settings updated successfully!");
+      } catch(e) {
+        alert("Failed to save settings: " + e.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
