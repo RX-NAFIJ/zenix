@@ -492,9 +492,50 @@
     @keyframes uiDlgPop { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: none; } }
       .hist-del-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px 4px; }
     .hist-del-btn:active { color: var(--color-error); }
+
+    /* ===== APP DOWNLOAD BANNER ===== */
+    .app-banner {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10001;
+      display: flex; align-items: center; gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+      background: linear-gradient(135deg, #0d2a4a, #101F32);
+      border-bottom: 1px solid var(--neon-border);
+      box-shadow: 0 6px 20px rgba(0,0,0,.45), 0 0 14px var(--neon-glow);
+      transform: translateY(-110%);
+      transition: transform .45s cubic-bezier(.22,1,.36,1);
+    }
+    .app-banner.show { transform: translateY(0); }
+    .app-banner img { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; object-fit: cover; }
+    .app-banner-text { flex: 1; min-width: 0; line-height: 1.25; }
+    .app-banner-text b { display: block; font-size: 13px; color: #F1F5F9; }
+    .app-banner-text span { font-size: 11px; color: #94A3B8; }
+    .app-banner-btn {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 8px 14px; border-radius: 9999px; text-decoration: none;
+      font-size: 12px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #1685E8, #38BDF8);
+      box-shadow: 0 0 12px rgba(56,189,248,.45);
+    }
+    .app-banner-close {
+      flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%;
+      background: rgba(255,255,255,.08); color: #94A3B8; font-size: 14px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
+
+  <!-- APP DOWNLOAD BANNER -->
+  <div class="app-banner" id="appBanner" role="dialog" aria-label="Get our app">
+    <img src="https://i.ibb.co.com/HfjqVSQC/file-00000000cf5881fdaa96897d695c505c.png" alt="App">
+    <div class="app-banner-text">
+      <b>Get our app</b>
+      <span>Faster &amp; easier — install the Android app</span>
+    </div>
+    <a class="app-banner-btn" id="appBannerDownload" href="https://github.com/RX-NAFIJ/all-app-hosting/releases/download/v1/zenix_Custom.Sms.apk" download>
+      <i class="fa-solid fa-download"></i> Download
+    </a>
+    <button class="app-banner-close" type="button" id="appBannerClose" aria-label="Close">✕</button>
+  </div>
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -1730,5 +1771,33 @@
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var banner = document.getElementById('appBanner');
+      var KEY = 'appBannerDismissedAt';
+      var HIDE_MS = 24 * 60 * 60 * 1000; // dismiss হলে ২৪ ঘণ্টা আর দেখাবে না (0 দিলে প্রতিবার দেখাবে)
+
+      function dismissedRecently() {
+        try {
+          var t = parseInt(localStorage.getItem(KEY) || '0', 10);
+          return t && (Date.now() - t) < HIDE_MS;
+        } catch (e) { return false; }
+      }
+      function hide() {
+        banner.classList.remove('show');
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+      }
+
+      if (!dismissedRecently()) {
+        setTimeout(function () { banner.classList.add('show'); }, 1200);
+        setTimeout(function () { banner.classList.remove('show'); }, 12000); // ১২ সেকেন্ড পর নিজে থেকে চলে যাবে
+      }
+      document.getElementById('appBannerClose').addEventListener('click', hide);
+      document.getElementById('appBannerDownload').addEventListener('click', function () {
+        setTimeout(hide, 500);
+      });
+    })();
+  </script>
 </body>
 </html>
