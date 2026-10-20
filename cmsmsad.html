@@ -437,6 +437,42 @@
         left: 0;
       }
     }
+  
+    /* ===== CUSTOM DIALOG (replaces alert/confirm) ===== */
+    .ui-dlg-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(3, 8, 16, 0.72);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .ui-dlg-overlay.show { display: flex; animation: uiDlgFade 0.2s ease; }
+    .ui-dlg {
+      width: 100%; max-width: 360px; text-align: center;
+      background: var(--bg-card); color: var(--text-primary);
+      border: 1px solid var(--neon-border); border-radius: 18px;
+      padding: 26px 22px 20px; position: relative; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: uiDlgPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+    .ui-dlg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--ui-dlg-color, #38BDF8); }
+    .ui-dlg-icon {
+      width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      color: var(--ui-dlg-color, #38BDF8);
+      background: color-mix(in srgb, var(--ui-dlg-color, #38BDF8) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ui-dlg-color, #38BDF8) 35%, transparent);
+    }
+    .ui-dlg-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .ui-dlg-msg { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin-bottom: 20px; word-break: break-word; }
+    .ui-dlg-actions { display: flex; gap: 10px; }
+    .ui-dlg-btn {
+      flex: 1; padding: 11px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--neon-border); background: transparent; color: var(--text-secondary);
+    }
+    .ui-dlg-btn.primary { border: none; color: #fff; background: var(--ui-dlg-color, #1685E8); }
+    .ui-dlg-btn:active { transform: scale(0.97); }
+    @keyframes uiDlgFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes uiDlgPop { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
@@ -694,6 +730,7 @@
                 <button class="btn btn-sm btn-outline" onclick="filterMessages('all')">All</button>
                 <button class="btn btn-sm btn-outline" onclick="filterMessages('accepted')">Accepted</button>
                 <button class="btn btn-sm btn-outline" onclick="filterMessages('failed')">Failed</button>
+                <button class="btn btn-sm btn-danger" onclick="clearAllMessages()"><i class="fa-solid fa-trash-can"></i> Delete All</button>
               </div>
             </div>
             <div class="table-responsive">
@@ -926,7 +963,7 @@
             await auth.signOut();
             activeAdminUser = null;
             document.getElementById('adminAuthOverlay').classList.remove('hidden');
-            alert(`Access Denied! Your account (${user.email}) is not an authorized administrator. Only the owner can access this panel.`);
+            uiAlert(`Your account (${user.email}) is not an authorized administrator. Only the owner can access this panel.`, 'error', 'Access Denied');
           }
         } else {
           const cachedSession = localStorage.getItem('zenix_current_user_v2');
@@ -996,7 +1033,7 @@
         setupLiveListeners();
 
       } catch(err) {
-        alert("Admin authentication failed: " + err.message);
+        uiAlert("Admin authentication failed: " + err.message, 'error', 'Login Failed');
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-lock-open"></i> Authenticate as Admin`;
@@ -1004,7 +1041,7 @@
     }
 
     async function handleAdminLogout() {
-      if (confirm("Logout from admin session?")) {
+      if (await uiConfirm("Logout from admin session?", 'logout', 'Log Out', 'Admin Logout')) {
         localStorage.removeItem('zenix_current_user_v2');
         if (auth) await auth.signOut();
         location.reload();
@@ -1239,7 +1276,7 @@
 
     async function toggleUserBlock(uid, shouldBlock) {
       const action = shouldBlock ? "BLOCK" : "UNBLOCK";
-      if (!confirm(`Are you sure you want to ${action} user ${uid}?`)) return;
+      if (!(await uiConfirm(`Are you sure you want to ${action} user ${uid}?`, shouldBlock ? 'danger' : 'warning', action))) return;
 
       const user = allUsers.find(u => u.uid === uid);
       if (user) user.accountStatus = shouldBlock ? 'blocked' : 'active';
@@ -1255,7 +1292,7 @@
       persistUserLocally(user);
       renderStats();
       renderUsersTable(allUsers);
-      alert(`User ${action}ED successfully!`);
+      uiAlert(`User ${action}ED successfully!`, 'success');
     }
 
     function openUserEditModal(uid) {
@@ -1303,7 +1340,7 @@
       closeUserModal();
       renderStats();
       renderUsersTable(allUsers);
-      alert("User entitlements updated successfully!");
+      uiAlert("User entitlements updated successfully!", 'success');
     }
 
     function persistUserLocally(user) {
@@ -1353,7 +1390,7 @@
     }
 
     async function resolveVipRequest(requestId, newStatus) {
-      if (!confirm(`Are you sure you want to mark this request as ${newStatus.toUpperCase()}?`)) return;
+      if (!(await uiConfirm(`Are you sure you want to mark this request as ${newStatus.toUpperCase()}?`, newStatus === 'rejected' ? 'danger' : 'warning', newStatus.toUpperCase()))) return;
 
       const req = allVipRequests.find(r => r.requestId === requestId);
       if (!req) return;
@@ -1393,7 +1430,7 @@
       renderStats();
       renderVipTable(allVipRequests);
       renderUsersTable(allUsers);
-      alert(`VIP Request ${newStatus.toUpperCase()} successfully!`);
+      uiAlert(`VIP Request ${newStatus.toUpperCase()} successfully!`, 'success');
     }
 
     function renderMessagesTable(messages) {
@@ -1414,9 +1451,82 @@
             <button class="btn btn-sm btn-outline" onclick="inspectTx('${escapeHtml(m.txId)}')">
               <i class="fa-solid fa-code"></i> Payload
             </button>
+            <button class="btn btn-sm btn-danger" title="Delete" onclick="deleteAdminTx('${escapeHtml(m.txId)}')">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
           </td>
         </tr>
       `).join('');
+    }
+
+    // ===== CUSTOM DIALOGS (replace alert / confirm) =====
+    const UI_DLG_TYPES = {
+      info:    { color: '#38BDF8', icon: 'fa-circle-info',        title: 'Notice' },
+      success: { color: '#22C55E', icon: 'fa-circle-check',       title: 'Success' },
+      error:   { color: '#EF4444', icon: 'fa-circle-xmark',       title: 'Error' },
+      warning: { color: '#F59E0B', icon: 'fa-triangle-exclamation', title: 'Please Confirm' },
+      danger:  { color: '#EF4444', icon: 'fa-trash-can',          title: 'Are you sure?' },
+      logout:  { color: '#F59E0B', icon: 'fa-right-from-bracket', title: 'Log Out' }
+    };
+    let uiDlgDone = null;
+    function uiDialog(message, opts) {
+      opts = opts || {};
+      const t = UI_DLG_TYPES[opts.type] || UI_DLG_TYPES.info;
+      const ov = document.getElementById('uiDlgOverlay');
+      document.getElementById('uiDlg').style.setProperty('--ui-dlg-color', t.color);
+      document.getElementById('uiDlgIcon').className = 'fa-solid ' + t.icon;
+      document.getElementById('uiDlgTitle').textContent = opts.title || t.title;
+      document.getElementById('uiDlgMsg').textContent = message;
+      const ok = document.getElementById('uiDlgOk');
+      const cancel = document.getElementById('uiDlgCancel');
+      ok.textContent = opts.okText || (opts.confirm ? 'Yes' : 'OK');
+      cancel.textContent = opts.cancelText || 'Cancel';
+      cancel.style.display = opts.confirm ? '' : 'none';
+      ov.classList.add('show');
+      return new Promise(resolve => {
+        const close = v => {
+          ov.classList.remove('show');
+          ok.onclick = cancel.onclick = ov.onclick = null;
+          resolve(v);
+        };
+        ok.onclick = () => close(true);
+        cancel.onclick = () => close(false);
+        ov.onclick = e => { if (e.target === ov) close(false); };
+      });
+    }
+    function uiAlert(message, type, title) { return uiDialog(message, { type: type || 'info', title }); }
+    function uiConfirm(message, type, okText, title) { return uiDialog(message, { type: type || 'warning', confirm: true, okText, title }); }
+
+    async function removeTxFromStores(ids) {
+      try {
+        const local = JSON.parse(localStorage.getItem('zenix_txs_v2') || '[]').filter(t => !ids.includes(t.txId));
+        localStorage.setItem('zenix_txs_v2', JSON.stringify(local));
+      } catch(e) {}
+      const updates = {};
+      ids.forEach(i => { updates[`messageTransactions/${i}`] = null; });
+      let done = false;
+      if (db) { try { await db.ref().update(updates); done = true; } catch(e) {} }
+      if (!done) {
+        try {
+          const dbUrl = (firebaseConfig.databaseURL || "https://zenixcustomsms-default-rtdb.firebaseio.com").replace(/\/$/, "");
+          await fetch(`${dbUrl}/.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
+        } catch(e) {}
+      }
+      allMessages = allMessages.filter(m => !ids.includes(m.txId));
+      renderStats();
+      renderMessagesTable(allMessages);
+      renderOverviewRecent();
+    }
+    async function deleteAdminTx(txId) {
+      if (!(await uiConfirm('Delete this message log permanently? It will also disappear from the user history.', 'danger', 'Delete'))) return;
+      await removeTxFromStores([txId]);
+      uiAlert('Message log deleted.', 'success');
+    }
+    async function clearAllMessages() {
+      if (!allMessages.length) return uiAlert('There are no message logs to delete.', 'info');
+      if (!(await uiConfirm(`Delete all ${allMessages.length} message logs permanently? This cannot be undone.`, 'danger', 'Delete All'))) return;
+      await removeTxFromStores(allMessages.map(m => m.txId));
+      uiAlert('All message logs deleted.', 'success');
     }
 
     function handleMsgSearch(input) {
@@ -1471,9 +1581,9 @@
       try {
         if (db) await db.ref('appSettings').set(settings);
         localStorage.setItem('zenix_gateway_settings', JSON.stringify(settings));
-        alert("Gateway configurations saved successfully!");
+        uiAlert("Gateway configurations saved successfully!", 'success');
       } catch(e) {
-        alert("Failed to save settings: " + e.message);
+        uiAlert("Failed to save settings: " + e.message, 'error');
       }
     }
 
@@ -1487,5 +1597,18 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+
+  <!-- CUSTOM DIALOG -->
+  <div class="ui-dlg-overlay" id="uiDlgOverlay">
+    <div class="ui-dlg" id="uiDlg">
+      <div class="ui-dlg-icon"><i id="uiDlgIcon" class="fa-solid fa-circle-info"></i></div>
+      <div class="ui-dlg-title" id="uiDlgTitle"></div>
+      <div class="ui-dlg-msg" id="uiDlgMsg"></div>
+      <div class="ui-dlg-actions">
+        <button type="button" class="ui-dlg-btn" id="uiDlgCancel">Cancel</button>
+        <button type="button" class="ui-dlg-btn primary" id="uiDlgOk">OK</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

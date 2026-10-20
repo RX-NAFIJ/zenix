@@ -454,6 +454,44 @@
   
     .brand-icon { overflow: hidden; }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+  
+    /* ===== CUSTOM DIALOG (replaces alert/confirm) ===== */
+    .ui-dlg-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(3, 8, 16, 0.72);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .ui-dlg-overlay.show { display: flex; animation: uiDlgFade 0.2s ease; }
+    .ui-dlg {
+      width: 100%; max-width: 360px; text-align: center;
+      background: var(--bg-card); color: var(--text-primary);
+      border: 1px solid var(--neon-border); border-radius: 18px;
+      padding: 26px 22px 20px; position: relative; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: uiDlgPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+    }
+    .ui-dlg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--ui-dlg-color, #38BDF8); }
+    .ui-dlg-icon {
+      width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+      color: var(--ui-dlg-color, #38BDF8);
+      background: color-mix(in srgb, var(--ui-dlg-color, #38BDF8) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ui-dlg-color, #38BDF8) 35%, transparent);
+    }
+    .ui-dlg-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .ui-dlg-msg { font-size: 13px; line-height: 1.55; color: var(--text-secondary); margin-bottom: 20px; word-break: break-word; }
+    .ui-dlg-actions { display: flex; gap: 10px; }
+    .ui-dlg-btn {
+      flex: 1; padding: 11px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--neon-border); background: transparent; color: var(--text-secondary);
+    }
+    .ui-dlg-btn.primary { border: none; color: #fff; background: var(--ui-dlg-color, #1685E8); }
+    .ui-dlg-btn:active { transform: scale(0.97); }
+    @keyframes uiDlgFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes uiDlgPop { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: none; } }
+      .hist-del-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px 4px; }
+    .hist-del-btn:active { color: var(--color-error); }
   </style>
 </head>
 <body>
@@ -653,9 +691,12 @@
               <i class="fa-solid fa-clock-rotate-left"></i>
               <span>Recent Message History</span>
             </div>
-            <button type="button" class="icon-btn" style="width: 28px; height: 28px;" onclick="loadUserHistory()">
+            <div style="display:flex;gap:6px;"><button type="button" class="icon-btn" style="width: 28px; height: 28px;" onclick="loadUserHistory()">
               <i class="fa-solid fa-rotate-right" style="font-size: 11px;"></i>
             </button>
+            <button type="button" class="icon-btn" style="width: 28px; height: 28px; color: var(--color-error);" title="Clear history" onclick="clearUserHistory()">
+              <i class="fa-regular fa-trash-can" style="font-size: 11px;"></i>
+            </button></div>
           </div>
           <div class="history-list" id="recentHistoryList">
             <div class="empty-state">
@@ -733,9 +774,12 @@
               <i class="fa-solid fa-list-check"></i>
               <span>All Sent Messages</span>
             </div>
-            <button class="icon-btn" style="width: 28px; height: 28px;" onclick="loadUserHistory()">
+            <div style="display:flex;gap:6px;"><button class="icon-btn" style="width: 28px; height: 28px;" onclick="loadUserHistory()">
               <i class="fa-solid fa-rotate"></i>
             </button>
+            <button class="icon-btn" style="width: 28px; height: 28px; color: var(--color-error);" title="Clear history" onclick="clearUserHistory()">
+              <i class="fa-regular fa-trash-can"></i>
+            </button></div>
           </div>
           <div class="history-list" id="fullHistoryList"></div>
         </div>
@@ -1272,7 +1316,7 @@
 
     async function triggerPasswordReset() {
       if (!currentUser?.email) return;
-      if (confirm(`Send a password reset email to ${currentUser.email}?`)) {
+      if (await uiConfirm(`Send a password reset email to ${currentUser.email}?`, 'info', 'Send', 'Reset Password')) {
         try {
           if (auth) await auth.sendPasswordResetEmail(currentUser.email);
           showToast("Password reset email sent!", "success");
@@ -1283,7 +1327,7 @@
     }
 
     async function handleLogout() {
-      if (confirm("Are you sure you want to log out?")) {
+      if (await uiConfirm("Are you sure you want to log out?", 'logout', 'Log Out')) {
         localStorage.removeItem('zenix_current_user_v2');
         if (auth) await auth.signOut();
         currentUser = null;
@@ -1438,6 +1482,83 @@
       } catch(e) {}
     }
 
+    // ===== CUSTOM DIALOGS (replace alert / confirm) =====
+    const UI_DLG_TYPES = {
+      info:    { color: '#38BDF8', icon: 'fa-circle-info',        title: 'Notice' },
+      success: { color: '#22C55E', icon: 'fa-circle-check',       title: 'Success' },
+      error:   { color: '#EF4444', icon: 'fa-circle-xmark',       title: 'Error' },
+      warning: { color: '#F59E0B', icon: 'fa-triangle-exclamation', title: 'Please Confirm' },
+      danger:  { color: '#EF4444', icon: 'fa-trash-can',          title: 'Are you sure?' },
+      logout:  { color: '#F59E0B', icon: 'fa-right-from-bracket', title: 'Log Out' }
+    };
+    let uiDlgDone = null;
+    function uiDialog(message, opts) {
+      opts = opts || {};
+      const t = UI_DLG_TYPES[opts.type] || UI_DLG_TYPES.info;
+      const ov = document.getElementById('uiDlgOverlay');
+      document.getElementById('uiDlg').style.setProperty('--ui-dlg-color', t.color);
+      document.getElementById('uiDlgIcon').className = 'fa-solid ' + t.icon;
+      document.getElementById('uiDlgTitle').textContent = opts.title || t.title;
+      document.getElementById('uiDlgMsg').textContent = message;
+      const ok = document.getElementById('uiDlgOk');
+      const cancel = document.getElementById('uiDlgCancel');
+      ok.textContent = opts.okText || (opts.confirm ? 'Yes' : 'OK');
+      cancel.textContent = opts.cancelText || 'Cancel';
+      cancel.style.display = opts.confirm ? '' : 'none';
+      ov.classList.add('show');
+      return new Promise(resolve => {
+        const close = v => {
+          ov.classList.remove('show');
+          ok.onclick = cancel.onclick = ov.onclick = null;
+          resolve(v);
+        };
+        ok.onclick = () => close(true);
+        cancel.onclick = () => close(false);
+        ov.onclick = e => { if (e.target === ov) close(false); };
+      });
+    }
+    function uiAlert(message, type, title) { return uiDialog(message, { type: type || 'info', title }); }
+    function uiConfirm(message, type, okText, title) { return uiDialog(message, { type: type || 'warning', confirm: true, okText, title }); }
+
+    let lastUserTxs = [];
+    function getHiddenTxIds() {
+      try { return new Set(JSON.parse(localStorage.getItem('zenix_hidden_txs') || '[]')); } catch(e) { return new Set(); }
+    }
+    async function hideTransactions(ids) {
+      if (!ids.length) return;
+      // remember locally
+      try {
+        const set = getHiddenTxIds(); ids.forEach(i => set.add(i));
+        localStorage.setItem('zenix_hidden_txs', JSON.stringify(Array.from(set).slice(-500)));
+        const local = JSON.parse(localStorage.getItem('zenix_txs_v2') || '[]').filter(t => !ids.includes(t.txId));
+        localStorage.setItem('zenix_txs_v2', JSON.stringify(local));
+      } catch(e) {}
+      // hide for user in database (admin keeps the record)
+      const updates = {};
+      ids.forEach(i => { updates[`messageTransactions/${i}/hiddenByUser`] = true; });
+      let done = false;
+      if (db) { try { await db.ref().update(updates); done = true; } catch(e) {} }
+      if (!done) {
+        try {
+          const dbUrl = (firebaseConfig.databaseURL || "https://zenixcustomsms-default-rtdb.firebaseio.com").replace(/\/$/, "");
+          await fetch(`${dbUrl}/.json`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
+        } catch(e) {}
+      }
+    }
+    async function deleteUserTx(txId) {
+      if (!(await uiConfirm('Delete this message from your history?', 'danger', 'Delete'))) return;
+      await hideTransactions([txId]);
+      await loadUserHistory();
+      showToast('Message deleted from history.', 'success');
+    }
+    async function clearUserHistory() {
+      if (!lastUserTxs.length) return showToast('History is already empty.', 'info');
+      if (!(await uiConfirm(`Delete all ${lastUserTxs.length} messages from your history? This cannot be undone.`, 'danger', 'Delete All'))) return;
+      await hideTransactions(lastUserTxs.map(t => t.txId));
+      await loadUserHistory();
+      showToast('History cleared.', 'success');
+    }
+
     async function loadUserHistory() {
       let txs = [];
       if (currentUser && db) {
@@ -1447,6 +1568,7 @@
           if (val) txs = Object.values(val);
         } catch(e) {}
       }
+      txs = txs.filter(t => !t.hiddenByUser);
 
       if (!txs.length) {
         try {
@@ -1455,7 +1577,10 @@
         } catch(e) {}
       }
 
+      const hiddenSet = getHiddenTxIds();
+      txs = txs.filter(t => !t.hiddenByUser && !hiddenSet.has(t.txId));
       txs.sort((a,b) => b.timestamp - a.timestamp);
+      lastUserTxs = txs;
       renderHistoryItems(txs.slice(0, 5), recentHistoryList);
       renderHistoryItems(txs, fullHistoryList);
     }
@@ -1470,7 +1595,10 @@
         <div class="history-item">
           <div class="history-header">
             <span class="history-number"><i class="fa-solid fa-phone" style="font-size: 10px; color: var(--neon-accent);"></i> ${escapeHtml(item.recipient)}</span>
-            <span class="history-badge ${item.status === 'accepted' ? 'accepted' : 'failed'}">${escapeHtml(item.status)}</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="history-badge ${item.status === 'accepted' ? 'accepted' : 'failed'}">${escapeHtml(item.status)}</span>
+              <button type="button" class="hist-del-btn" title="Delete" onclick="deleteUserTx('${escapeHtml(item.txId)}')"><i class="fa-regular fa-trash-can"></i></button>
+            </span>
           </div>
           <div class="history-body">${escapeHtml(item.message)}</div>
           <div class="history-footer">
@@ -1583,10 +1711,23 @@
       <div class="blocked-tag">ACCESS RESTRICTED</div>
       <div class="blocked-title">YOUR ACCOUNT IS <span>BLOCKED</span><br>PLEASE CONTACT ADMIN</div>
       <div class="blocked-text">Your account has been suspended by the administrator. You cannot send SMS until it is unblocked.</div>
-      <a class="blocked-contact-btn" href="https://t.me/VAMOS_001" target="_blank" rel="noopener">
+      <a class="blocked-contact-btn" href="https://t.me/VAMO_01" target="_blank" rel="noopener">
         <i class="fa-brands fa-telegram"></i><span>CONTACT ADMIN</span>
       </a>
       <button class="blocked-logout-btn" type="button" onclick="handleLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM DIALOG -->
+  <div class="ui-dlg-overlay" id="uiDlgOverlay">
+    <div class="ui-dlg" id="uiDlg">
+      <div class="ui-dlg-icon"><i id="uiDlgIcon" class="fa-solid fa-circle-info"></i></div>
+      <div class="ui-dlg-title" id="uiDlgTitle"></div>
+      <div class="ui-dlg-msg" id="uiDlgMsg"></div>
+      <div class="ui-dlg-actions">
+        <button type="button" class="ui-dlg-btn" id="uiDlgCancel">Cancel</button>
+        <button type="button" class="ui-dlg-btn primary" id="uiDlgOk">OK</button>
+      </div>
     </div>
   </div>
 </body>
