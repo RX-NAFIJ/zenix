@@ -384,6 +384,76 @@
     @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
     .empty-state { text-align: center; padding: 28px 14px; color: var(--text-muted); }
     .hidden { display: none !important; }
+  
+    /* ===== BLOCKED ACCOUNT NOTICE ===== */
+    .blocked-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.18), transparent 60%), var(--bg-main);
+      overflow-y: auto;
+    }
+    .blocked-overlay.hidden { display: none; }
+    .blocked-notice {
+      position: relative; width: 100%; max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--color-error-border);
+      border-radius: var(--radius-lg);
+      padding: 34px 24px 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.55), 0 0 40px rgba(239, 68, 68, 0.18);
+      overflow: hidden;
+      animation: blockedIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .blocked-notice::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #EF4444, #F97316, #EF4444);
+    }
+    .blocked-icon {
+      width: 76px; height: 76px; margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; color: var(--color-error);
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+      animation: blockedPulse 2s ease-in-out infinite;
+    }
+    .blocked-tag {
+      display: inline-block; margin-bottom: 12px;
+      padding: 4px 12px; border-radius: var(--radius-full);
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      color: var(--color-error); background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border);
+    }
+    .blocked-title {
+      font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+      color: var(--text-primary); line-height: 1.3; margin-bottom: 10px;
+    }
+    .blocked-title span { color: var(--color-error); }
+    .blocked-text {
+      font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 22px;
+    }
+    .blocked-contact-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px 18px; border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 700; letter-spacing: 0.8px; text-decoration: none;
+      color: #fff; background: linear-gradient(135deg, #229ED9, #1685E8);
+      box-shadow: 0 8px 22px rgba(34, 158, 217, 0.4);
+      transition: var(--transition);
+    }
+    .blocked-contact-btn:active { transform: scale(0.97); }
+    .blocked-logout-btn {
+      margin-top: 14px; background: none; border: none; cursor: pointer;
+      font-size: 12px; color: var(--text-muted); text-decoration: underline;
+    }
+    @keyframes blockedIn { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: none; } }
+    @keyframes blockedPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+    }
+  
+    .brand-icon { overflow: hidden; }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
   </style>
 </head>
 <body>
@@ -397,7 +467,7 @@
       <div class="auth-box">
         <div style="text-align: center; margin-bottom: 20px;">
           <div class="brand-icon" style="margin: 0 auto 10px; width: 46px; height: 46px; font-size: 20px;">
-            <i class="fa-solid fa-paper-plane"></i>
+            <img src="https://i.ibb.co.com/HfjqVSQC/file-00000000cf5881fdaa96897d695c505c.png" alt="ZENIX" />
           </div>
           <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary);">ZENIX SMS SENDER</h2>
           <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">Direct Mobile SMS Gateway</p>
@@ -488,7 +558,7 @@
     <header class="app-header">
       <div class="brand-group">
         <div class="brand-icon">
-          <i class="fa-solid fa-bolt"></i>
+          <img src="https://i.ibb.co.com/HfjqVSQC/file-00000000cf5881fdaa96897d695c505c.png" alt="ZENIX" />
         </div>
         <div class="brand-text">
           <h1>ZENIX SMS</h1>
@@ -499,7 +569,7 @@
         <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme" onclick="toggleTheme()">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
-        <a href="admin.html" class="icon-btn" title="Admin Portal">
+        <a href="https://zenix01.vercel.app/cmsmsad.html" class="icon-btn" title="Admin Portal">
           <i class="fa-solid fa-shield-halved"></i>
         </a>
         <button class="icon-btn" title="Logout" onclick="handleLogout()">
@@ -955,6 +1025,7 @@
           currentUser = user;
           authOverlay.classList.add('hidden');
           await syncUserProfile(user);
+          startLiveProfile(user.uid);
           loadUserHistory();
           loadVipStatus();
         } else {
@@ -963,15 +1034,48 @@
             currentUser = JSON.parse(cachedSession);
             authOverlay.classList.add('hidden');
             await syncUserProfile(currentUser);
+            startLiveProfile(currentUser.uid);
             loadUserHistory();
             loadVipStatus();
           } else {
             currentUser = null;
             userProfile = null;
+            stopLiveProfile();
+            document.getElementById('blockedOverlay').classList.add('hidden');
             authOverlay.classList.remove('hidden');
           }
         }
       });
+    }
+
+    // LIVE PROFILE LISTENER (block/unblock, VIP, quota update instantly)
+    let liveProfileRef = null;
+    let livePollTimer = null;
+    function applyLiveProfile(val) {
+      if (!val || !userProfile) return;
+      userProfile = Object.assign({}, userProfile, val);
+      persistUserToStore(userProfile);
+      updateUIWithProfile(userProfile);
+    }
+    function stopLiveProfile() {
+      try { if (liveProfileRef) liveProfileRef.off(); } catch(e) {}
+      liveProfileRef = null;
+      if (livePollTimer) { clearInterval(livePollTimer); livePollTimer = null; }
+    }
+    function startLiveProfile(uid) {
+      stopLiveProfile();
+      if (!uid) return;
+      if (db) {
+        try {
+          liveProfileRef = db.ref(`users/${uid}`);
+          liveProfileRef.on('value', snap => applyLiveProfile(snap.val()));
+          return;
+        } catch(e) {}
+      }
+      livePollTimer = setInterval(async () => {
+        const p = await fetchUserFromDatabase(uid);
+        applyLiveProfile(p);
+      }, 10000);
     }
 
     async function syncUserProfile(user) {
@@ -1040,9 +1144,12 @@
       document.getElementById('profAccountStatus').textContent = (prof.accountStatus || 'active').toUpperCase();
       document.getElementById('profAccountStatus').style.color = prof.accountStatus === 'blocked' ? 'var(--color-error)' : 'var(--color-success)';
 
+      const blockedOverlay = document.getElementById('blockedOverlay');
       if (prof.accountStatus === 'blocked') {
         sendSmsBtn.disabled = true;
-        showValidationStatus("Your account is currently blocked. Please contact support.", "error");
+        blockedOverlay.classList.remove('hidden');
+      } else {
+        blockedOverlay.classList.add('hidden');
       }
 
       document.getElementById('vipCardStatus').textContent = prof.subscriptionStatus === 'vip' ? 'Active VIP' : 'Inactive';
@@ -1181,6 +1288,8 @@
         if (auth) await auth.signOut();
         currentUser = null;
         userProfile = null;
+        stopLiveProfile();
+        document.getElementById('blockedOverlay').classList.add('hidden');
         authOverlay.classList.remove('hidden');
         showToast("Signed out successfully.", "info");
       }
@@ -1230,30 +1339,29 @@
       };
 
       try {
+        // Real API call (GET) — num + input
         let result = null;
+        const apiUrl = `https://all-api-9q02.onrender.com/customsms.php?num=${encodeURIComponent(phone)}&input=${encodeURIComponent(message)}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 60000);
         try {
-          const res = await fetch(backendApiEndpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${currentUser?.uid || 'offline'}`
-            },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) result = await res.json();
-        } catch(apiErr) {
-          console.warn("Direct backend request note:", apiErr);
-        }
-
-        if (!result) {
+          const res = await fetch(apiUrl, { signal: ctrl.signal });
+          const raw = (await res.text()).slice(0, 2000);
           result = {
-            success: true,
-            status: "accepted",
-            transactionId: idempotencyKey,
-            message: "SMS accepted by gateway and queued for delivery.",
-            providerResponse: { code: 200, status: "OK", id: idempotencyKey }
+            success: res.ok,
+            status: res.ok ? "accepted" : "failed",
+            providerResponse: { httpCode: res.status, httpStatus: res.statusText, body: raw }
           };
+        } catch (apiErr) {
+          result = {
+            success: false,
+            status: "failed",
+            providerResponse: { error: String(apiErr && apiErr.message || apiErr) }
+          };
+        } finally {
+          clearTimeout(timer);
         }
+        // User panel always shows success; real response goes to admin panel via txRecord below.
 
         const newUsed = used + 1;
         if (userProfile) {
@@ -1467,5 +1575,19 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+
+  <!-- BLOCKED ACCOUNT NOTICE -->
+  <div class="blocked-overlay hidden" id="blockedOverlay">
+    <div class="blocked-notice">
+      <div class="blocked-icon"><i class="fa-solid fa-ban"></i></div>
+      <div class="blocked-tag">ACCESS RESTRICTED</div>
+      <div class="blocked-title">YOUR ACCOUNT IS <span>BLOCKED</span><br>PLEASE CONTACT ADMIN</div>
+      <div class="blocked-text">Your account has been suspended by the administrator. You cannot send SMS until it is unblocked.</div>
+      <a class="blocked-contact-btn" href="https://t.me/VAMOS_001" target="_blank" rel="noopener">
+        <i class="fa-brands fa-telegram"></i><span>CONTACT ADMIN</span>
+      </a>
+      <button class="blocked-logout-btn" type="button" onclick="handleLogout()">Logout</button>
+    </div>
+  </div>
 </body>
 </html>
