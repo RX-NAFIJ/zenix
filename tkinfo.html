@@ -1,285 +1,868 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050b1f">
+<html lang="en" data-theme="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a1a">
 <title>ZENIX Daily Income Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
-:root{--bg:#050b1f;--card:rgba(14,30,72,.55);--line:rgba(56,140,255,.35);--blue:#2f8bff;--cy:#22d3ee;--tx:#fff;--mut:#9fb0cf;--ok:#34d399;--er:#ff6b81;--wa:#fbbf24}
+:root{--bg:#050a1a;--bg2:#0a1330;--card:rgba(16,28,64,.55);--card2:rgba(24,40,88,.55);--bd:rgba(80,140,255,.22);--acc:#2f7bff;--cy:#22e0ff;--tx:#fff;--mu:#93a4c4;--ok:#22d39a;--er:#ff5d73;--wa:#ffb84d;--r:18px}
+[data-theme=cyan]{--acc:#12c4e8;--cy:#7df3ff}
+[data-theme=violet]{--acc:#7a5cff;--cy:#b69cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:radial-gradient(circle at 20% -10%,#12307a 0,transparent 45%),radial-gradient(circle at 100% 10%,#0a4a63 0,transparent 35%),var(--bg);color:var(--tx);font:400 15px Inter,sans-serif;min-height:100%}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{font-family:Inter,Roboto,system-ui,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#12306e55,transparent),radial-gradient(900px 500px at 100% 0,#0b6a8a33,transparent),var(--bg);color:var(--tx);min-height:100vh;font-size:15px;line-height:1.45}
+.num{font-family:Roboto,Inter,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.num,.amt{font-family:Roboto,sans-serif;font-weight:700}
-#app{max-width:980px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(96px + env(safe-area-inset-bottom))}
-.glass{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 0 22px rgba(47,139,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:14px}
-h1,h2,h3{margin:0}h2{font-size:20px;margin:6px 0 12px}h3{font-size:15px;margin-bottom:8px}
-.mut{color:var(--mut);font-size:13px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.brand{font-weight:800;font-size:18px}.brand i{color:var(--cy)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
-.card .ic{color:var(--cy);font-size:18px}.card .amt{font-size:20px;margin:4px 0}
-.up{color:var(--ok)}.dn{color:var(--er)}
-.btn{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cy));color:#02101f;font-weight:700;cursor:pointer}
-.btn.sec{background:transparent;border:1px solid var(--line);color:var(--tx)}.btn.dg{background:var(--er);color:#fff}
-.btn:disabled{opacity:.5}.sm{min-height:44px;min-width:44px;padding:0 12px}
-input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(5,11,31,.7);margin:4px 0 10px}
-label{font-size:13px;color:var(--mut)}textarea{min-height:80px}
-.row{padding:12px;border-bottom:1px solid rgba(56,140,255,.18)}.row:last-child{border:0}
-.rt{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bd{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid}
-.sent{color:var(--ok)}.failed{color:var(--er)}.pending{color:var(--wa)}.not_required{color:var(--mut)}
-.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(5,11,31,.92);border-top:1px solid var(--line);backdrop-filter:blur(14px);z-index:5}
-nav button{background:none;border:0;color:var(--mut);min-width:56px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
-nav button.on{color:var(--cy)}nav button.on i{text-shadow:0 0 10px var(--cy)}
-nav .fab{background:linear-gradient(135deg,var(--blue),var(--cy));color:#02101f;border-radius:50%;width:58px;height:58px;margin-top:-26px;box-shadow:0 0 20px var(--blue);justify-content:center}
-nav .fab i{font-size:22px}
-.view{display:none}.view.on{display:block}
-#login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}#login .glass{width:100%;max-width:380px;text-align:center}
-.pw{position:relative}.pw button{position:absolute;right:4px;top:8px;background:none;border:0;min-height:44px;min-width:44px}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.t{padding:12px 14px;border-radius:14px;background:#0b1b45;border:1px solid var(--line)}.t.ok{border-color:var(--ok)}.t.err{border-color:var(--er)}
-#off{display:none;background:var(--wa);color:#111;text-align:center;padding:6px;border-radius:10px;margin-bottom:8px}
-dialog{background:#0a1740;color:var(--tx);border:1px solid var(--line);border-radius:20px;max-width:92vw;width:420px}dialog::backdrop{background:rgba(0,0,0,.6)}
-.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.bar>*{flex:1 1 90px;margin:0}
-.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(56,140,255,.2)}
-canvas{max-height:260px}.empty{text-align:center;color:var(--mut);padding:24px}
-#prt{display:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{body{background:#fff;color:#000}#app>*:not(#v-reports),nav,#toast,.noprint{display:none!important}#v-reports{display:block!important}.glass{background:#fff;border:1px solid #999;box-shadow:none;color:#000}.mut{color:#444}#prt{display:block}canvas{display:none}}
-</style></head><body>
+[hidden]{display:none!important}
+/* login */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:30px 24px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px #000a,0 0 40px #2f7bff22}
+.brand{text-align:center;margin-bottom:22px}
+.brand .lg{width:68px;height:68px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--acc),var(--cy));box-shadow:0 0 26px #22e0ff55}
+.brand h1{margin:0;font-size:28px;letter-spacing:4px;font-weight:800}
+.brand p{margin:4px 0 0;color:var(--mu);font-size:13px}
+/* layout */
+#app{max-width:900px;margin:0 auto;padding:0 14px calc(104px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:14px 2px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.top .t{font-weight:800;letter-spacing:3px;font-size:18px;flex:1}
+.top .t i{color:var(--cy);margin-right:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--er);box-shadow:0 0 8px currentColor;color:var(--er)}
+.dot.on{background:var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px #0006}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 i{color:var(--cy)}
+h2.pt{margin:6px 2px 14px;font-size:22px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g2d{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card2);border:1px solid var(--bd);border-radius:16px;padding:14px;min-width:0}
+.stat .l{color:var(--mu);font-size:12px;display:flex;gap:6px;align-items:center}
+.stat .l i{color:var(--cy)}
+.stat .v{font-size:20px;font-weight:700;margin-top:6px;word-break:break-word}
+.stat.big{grid-column:1/-1;background:linear-gradient(135deg,#1e4fd0aa,#0e8fb0aa);border-color:#5aa0ff66}
+.stat.big .v{font-size:30px}
+.btn{border:0;cursor:pointer;border-radius:14px;padding:12px 18px;font-weight:600;background:linear-gradient(135deg,var(--acc),var(--cy));color:#00122e;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:46px;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
+.btn.dan{background:linear-gradient(135deg,#ff3b5c,#ff7a59);color:#fff}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:13px;border-radius:11px}
+.btn.blk{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.sp{flex:1}
+label.f{display:block;font-size:12px;color:var(--mu);margin:12px 0 6px;font-weight:500}
+.in,select.in,textarea.in{width:100%;background:#0a1534cc;border:1px solid var(--bd);border-radius:13px;padding:12px 14px;outline:none;min-height:46px;color:var(--tx)}
+.in:focus{border-color:var(--cy);box-shadow:0 0 0 3px #22e0ff22}
+select.in option{background:#0a1534}
+textarea.in{min-height:84px;resize:vertical}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:6px;height:34px;width:40px;border:0;background:none;color:var(--mu);cursor:pointer;font-size:16px}
+.err{color:var(--er);font-size:13px;margin-top:10px;min-height:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--mu);font-weight:600}
+.chip.on{background:linear-gradient(135deg,var(--acc),var(--cy));color:#00122e;border-color:transparent}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600;border:1px solid currentColor}
+.badge.ok{color:var(--ok)}.badge.er{color:var(--er)}.badge.wa{color:var(--wa)}.badge.mu{color:var(--mu)}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--bd);margin-bottom:9px;cursor:pointer}
+.item .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#2f7bff33;color:var(--cy);flex:0 0 auto}
+.item .m{flex:1;min-width:0}
+.item .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m small{color:var(--mu);font-size:12px}
+.item .a{text-align:right;font-weight:700;white-space:nowrap}
+.empty{text-align:center;color:var(--mu);padding:26px 10px}
+.empty i{font-size:34px;color:var(--cy);opacity:.7;display:block;margin-bottom:10px}
+.skel{height:64px;border-radius:14px;background:linear-gradient(90deg,#16286055,#2a458a55,#16286055);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:10px}
+@keyframes sk{to{background-position:-200% 0}}
+.cols{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:6px}
+.cols .c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.cols .c div{width:100%;background:linear-gradient(var(--cy),var(--acc));border-radius:5px 5px 2px 2px;min-height:2px}
+.cols .c span{font-size:9px;color:var(--mu);margin-top:4px;white-space:nowrap}
+.brow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.brow .n{width:92px;flex:0 0 auto;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .b{flex:1;height:9px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.brow .b i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--cy));border-radius:6px}
+.brow .x{flex:0 0 auto;font-weight:600}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th,table.tb td{padding:8px 6px;text-align:left;border-bottom:1px solid #ffffff14}
+table.tb td.r,table.tb th.r{text-align:right}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.nav .in2{pointer-events:auto;width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-around;background:rgba(10,20,50,.88);border:1px solid var(--bd);border-radius:26px;padding:8px 6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 40px #000a}
+.nav button{background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 10px;cursor:pointer;min-width:56px;font-weight:500}
+.nav button i{font-size:18px}
+.nav button.on{color:var(--cy)}
+.nav button.fab{margin-top:-30px;width:62px;height:62px;min-width:62px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--cy));color:#00122e;justify-content:center;box-shadow:0 0 26px #22e0ff66,0 8px 20px #0008;border:4px solid var(--bg)}
+.nav button.fab i{font-size:22px}
+.ov{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:#0b1636;border:1px solid var(--bd);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:14px}
+.kv span:first-child{color:var(--mu)}.kv span:last-child{text-align:right;word-break:break-word}
+#toasts{position:fixed;top:12px;left:0;right:0;z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{pointer-events:auto;max-width:460px;width:100%;padding:12px 14px;border-radius:14px;background:#0b1636;border:1px solid var(--bd);box-shadow:0 8px 30px #000a;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.toast.ok{border-color:var(--ok)}.toast.er{border-color:var(--er)}.toast.wa{border-color:var(--wa)}
+.toast.ok i{color:var(--ok)}.toast.er i{color:var(--er)}.toast.wa i{color:var(--wa)}
+.banner{background:#ff5d7322;border:1px solid var(--er);color:#ffc2cb;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.prev{position:relative;display:inline-block;margin-top:10px}
+.prev img{max-width:100%;max-height:240px;border-radius:14px;border:1px solid var(--bd);display:block}
+.prev button{position:absolute;top:8px;right:8px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.sw input{width:44px;height:24px;accent-color:var(--cy)}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+.warn{border:1px solid var(--wa);background:#ffb84d14;border-radius:14px;padding:12px;font-size:13px;color:#ffe2b3}
+canvas{max-width:100%}
+#printArea{display:none}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;color:#000;background:#fff;padding:16px;font-family:Inter,Arial,sans-serif}
+ body{background:#fff!important}
+ #printArea table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+ #printArea th,#printArea td{border:1px solid #999;padding:5px 7px;text-align:left}
+ #printArea td.r,#printArea th.r{text-align:right}
+ #printArea h1,#printArea h2{margin:4px 0}
+}
+</style>
+</head>
+<body>
 
-<div id="login"><div class="glass">
-<h1 class="brand"><i class="fa-solid fa-bolt"></i> ZENIX</h1><p class="mut">Daily Income Tracker</p>
-<div class="pw"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><button type="button" id="eye" aria-label="Show password"><i class="fa-solid fa-eye"></i></button></div>
-<p id="lerr" class="dn" role="alert"></p>
-<button class="btn" id="lbtn" style="width:100%">Log in</button>
-</div></div>
+<!--
+ ZENIX Daily Income Tracker — single-file app.
+ SECURITY NOTE: Anything written in this file (Telegram bot token, Firebase config) is visible
+ to anyone who can open or download this page. Firebase data is protected by Firebase Auth + Rules,
+ but the Telegram token CANNOT be kept secret in a server-less page. Use a newly rotated token,
+ keep the page link private, and revoke the token via BotFather if you suspect exposure.
+-->
 
-<div id="app" hidden>
-<div class="top"><span class="brand"><i class="fa-solid fa-bolt"></i> ZENIX Income</span><span class="mut" id="load">Loading…</span></div>
-<div id="off">You are offline. Changes will sync when you reconnect.</div>
-
-<section class="view on" id="v-home"><div class="grid" id="cards"></div>
-<h2>Recent income</h2><div class="glass" id="recent"></div></section>
-
-<section class="view" id="v-reports">
-<div class="glass noprint"><div class="bar">
-<select id="rmode" aria-label="Period"><option value="day">Day</option><option value="week">Week</option><option value="month" selected>Month</option><option value="year">Year</option><option value="range">Custom</option><option value="all">All time</option></select>
-<button class="btn sec sm" id="rprev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-<button class="btn sec sm" id="rnext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button></div>
-<div class="bar"><div><label for="rfrom">From</label><input type="date" id="rfrom"></div><div><label for="rto">To</label><input type="date" id="rto"></div></div>
-<div class="bar"><button class="btn sec" id="rcsv"><i class="fa-solid fa-file-csv"></i> CSV</button><button class="btn sec" id="rprint"><i class="fa-solid fa-print"></i> Print</button></div></div>
-<div id="prt"><h2>ZENIX Daily Income Tracker</h2></div>
-<div id="rout"></div></section>
-
-<section class="view" id="v-add"><h2 id="addt">Add income</h2><form class="glass" id="form" novalidate>
-<label for="fd">Date</label><input type="date" id="fd" required>
-<label for="fa">Amount (BDT)</label><input id="fa" inputmode="decimal" placeholder="0.00" required>
-<label for="fc">Category</label><select id="fc"></select>
-<label for="fr">Reason</label><input id="fr" maxlength="200" required>
-<label for="fn">Note</label><textarea id="fn" maxlength="1000"></textarea>
-<div id="imgbox"><label for="ff">Photo (sent to Telegram only)</label><input type="file" id="ff" accept="image/jpeg,image/png,image/webp">
-<img id="prev" alt="Preview" hidden style="max-width:100%;max-height:200px;border-radius:12px"><button type="button" class="btn sec" id="rmimg" hidden>Remove image</button></div>
-<p id="ferr" class="dn" role="alert"></p>
-<div class="bar"><button class="btn" id="save" type="submit">Save income</button><button class="btn sec" type="button" id="cancel">Cancel</button></div></form></section>
-
-<section class="view" id="v-history"><h2>History</h2><div class="glass noprint"><div class="bar" id="flt">
-<input id="hs" placeholder="Search reason / note" aria-label="Search"><select id="hc" aria-label="Category"></select>
-<select id="ht" aria-label="Telegram status"><option value="">Any status</option><option>pending</option><option>sent</option><option>failed</option><option>not_required</option></select>
-<input type="date" id="hf" aria-label="From date"><input type="date" id="hto" aria-label="To date">
-<input id="hmin" inputmode="decimal" placeholder="Min ৳" aria-label="Min"><input id="hmax" inputmode="decimal" placeholder="Max ৳" aria-label="Max"></div></div>
-<div class="glass" id="hl" style="margin-top:10px"></div></section>
-
-<section class="view" id="v-settings"><h2>Settings</h2><div class="two">
-<div class="glass"><h3>Preferences</h3><label for="scur">Currency symbol</label><input id="scur" maxlength="3">
-<label for="sws">Week starts on</label><select id="sws"><option value="1">Monday</option><option value="0">Sunday</option><option value="6">Saturday</option></select>
-<button class="btn" id="sprefs">Save preferences</button></div>
-<div class="glass"><h3>Categories</h3><div id="cl"></div><input id="cn" placeholder="New category" maxlength="40"><button class="btn" id="cadd">Add category</button></div>
-<div class="glass"><h3>Backup</h3><div class="bar"><button class="btn sec" id="ecsv">Export CSV</button><button class="btn sec" id="ejson">Backup JSON</button></div>
-<label for="rj">Restore from JSON</label><input type="file" id="rj" accept="application/json"></div>
-<div class="glass"><h3>Account</h3><button class="btn dg" id="out"><i class="fa-solid fa-right-from-bracket"></i> Log out</button></div></div></section>
+<div id="loginScreen" hidden>
+  <form class="lcard" id="loginForm" autocomplete="off">
+    <div class="brand">
+      <div class="lg"><i class="fa-solid fa-bolt"></i></div>
+      <h1>ZENIX</h1>
+      <p>Daily Income Tracker</p>
+    </div>
+    <label class="f" for="pw">Password</label>
+    <div class="pw">
+      <input class="in" id="pw" type="password" placeholder="Enter password" autocomplete="current-password">
+      <button type="button" id="pwToggle" aria-label="Show or hide password"><i class="fa-solid fa-eye"></i></button>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn blk" id="loginBtn" type="submit"><i class="fa-solid fa-lock-open"></i> Login</button>
+    <p class="note" style="text-align:center">Private app • No sign-up</p>
+  </form>
 </div>
 
-<nav id="nav" hidden>
-<button data-v="home" class="on"><i class="fa-solid fa-house"></i>Home</button>
-<button data-v="reports"><i class="fa-solid fa-chart-column"></i>Reports</button>
-<button data-v="add" class="fab" aria-label="Add income"><i class="fa-solid fa-plus"></i></button>
-<button data-v="history"><i class="fa-solid fa-list"></i>History</button>
-<button data-v="settings"><i class="fa-solid fa-gear"></i>Settings</button></nav>
-<div id="toast" aria-live="polite"></div>
-<dialog id="dlg"><div id="dbody"></div><div class="bar" style="margin-top:12px" id="dbtn"></div></dialog>
+<div id="app" hidden>
+  <header class="top">
+    <div class="t"><i class="fa-solid fa-bolt"></i>ZENIX</div>
+    <span class="dot" id="conn" title="Database connection"></span>
+    <button class="btn sec sm" id="topLogout"><i class="fa-solid fa-right-from-bracket"></i></button>
+  </header>
+  <div id="banner"></div>
+  <main id="view"></main>
+  <nav class="nav"><div class="in2">
+    <button data-go="home"><i class="fa-solid fa-house"></i>Home</button>
+    <button data-go="reports"><i class="fa-solid fa-chart-column"></i>Reports</button>
+    <button data-go="add" class="fab" aria-label="Add Income"><i class="fa-solid fa-plus"></i></button>
+    <button data-go="history"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+    <button data-go="settings"><i class="fa-solid fa-gear"></i>Settings</button>
+  </div></nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+<div id="printArea"></div>
+<input type="file" id="retryFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 <script>
-/* ====== CONFIG: fill these in ====== */
-const firebaseConfig={apiKey:"AIzaSyAzCup-_BSXPdty1Xm_3SrC13bUD-sIjxk",authDomain:"tkinfo-88efc.firebaseapp.com",databaseURL:"https://tkinfo-88efc-default-rtdb.firebaseio.com",projectId:"tkinfo-88efc",storageBucket:"tkinfo-88efc.firebasestorage.app",messagingSenderId:"257033408803",appId:"1:257033408803:web:614b851d3766c21e4a7c96"};
-const ADMIN_EMAIL="nafijsheikh880@gmail.com";            // the one Firebase user you create
-const TG_TOKEN="8054581346:AAH9WoYuHVnSEc0Ls0edW6UFOVK5MRvlasI";          // Telegram bot token (visible in this file!)
-const TG_CHAT="7827994918";             // your Telegram chat ID
-/* =================================== */
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.database(),TS=firebase.database.ServerValue.TIMESTAMP;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0'),ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
-const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&ds(pd(s))===s;
-const today=()=>ds(new Date());
-const S={r:{},c:{},p:{cur:'৳',ws:1}};let EDIT=null,busy=false,chart=null,loaded=false;
-const cur=()=>S.p.cur||'৳';
-const money=p=>cur()+(p/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ST={pending:'Pending',sent:'Sent',failed:'Failed',not_required:'No image'};
-const L=()=>Object.entries(S.r).map(([id,r])=>({id,...r})).filter(r=>r&&okDate(r.date)&&Number.isInteger(r.amount)&&r.amount>0).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
-const rng=(a,b)=>L().filter(r=>r.date>=a&&r.date<=b);
-const sum=l=>l.reduce((t,r)=>t+r.amount,0);
-const wk=s=>addD(s,-((pd(s).getDay()-(+S.p.ws)+7)%7));
-const mEnd=s=>{const d=pd(s);return ds(new Date(d.getFullYear(),d.getMonth()+1,0))};
-function toast(m,k=''){const e=document.createElement('div');e.className='t '+k;e.textContent=m;$('toast').append(e);setTimeout(()=>e.remove(),4500)}
-function ask(html,btns){return new Promise(res=>{$('dbody').innerHTML=html;const b=$('dbtn');b.innerHTML='';btns.forEach(([t,v,c])=>{const x=document.createElement('button');x.className='btn '+(c||'sec');x.textContent=t;x.onclick=()=>{$('dlg').close();res(v)};b.append(x)});$('dlg').onclose=()=>res(false);$('dlg').showModal()})}
-const confirmD=m=>ask(`<p>${esc(m)}</p>`,[['Cancel',false],['Confirm',true,'dg']]);
+"use strict";
+/* ============================ CONFIG — EDIT THIS ============================ */
+const FB_CONFIG = {
+  apiKey: "AIzaSyAzCup-_BSXPdty1Xm_3SrC13bUD-sIjxk",
+  authDomain: "tkinfo-88efc.firebaseapp.com",
+  databaseURL: "https://tkinfo-88efc-default-rtdb.firebaseio.com",
+  projectId: "tkinfo-88efc",
+  storageBucket: "tkinfo-88efc.firebasestorage.app",
+  messagingSenderId: "257033408803",
+  appId: "1:257033408803:web:614b851d3766c21e4a7c96"
+};
+const AUTH_EMAIL = "nafijsheikh880@gmail.com";          // the one Firebase user you create (you only type the password)
+const TG_TOKEN   = "8054581346:AAH9WoYuHVnSEc0Ls0edW6UFOVK5MRvlasI"; // PUBLIC in this file — see security note
+const TG_CHAT_ID = "7827994918";
+const MAX_IMG_MB = 10;
+const IDLE_MIN   = 30;                          // auto logout after inactivity
+/* =========================================================================== */
 
-/* ---------- auth ---------- */
-$('eye').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password'};
-async function login(){const b=$('lbtn');b.disabled=true;b.textContent='Logging in…';$('lerr').textContent='';
- try{await auth.signInWithEmailAndPassword(ADMIN_EMAIL,$('pw').value)}
- catch(e){$('lerr').textContent=['auth/network-request-failed'].includes(e.code)?'Network problem. Check your connection and try again.':'Invalid password.'}
- b.disabled=false;b.textContent='Log in';$('pw').value=''}
-$('lbtn').onclick=login;$('pw').onkeydown=e=>e.key==='Enter'&&login();
-$('out').onclick=()=>auth.signOut();
-let wasIn=false;
-auth.onAuthStateChanged(u=>{if(u){wasIn=true;$('login').style.display='none';$('app').hidden=false;$('nav').hidden=false;start()}
- else{$('app').hidden=true;$('nav').hidden=true;$('login').style.display='flex';if(wasIn)toast('Session ended. Please log in again.','err');detach()}});
-let refs=[];
-function detach(){refs.forEach(r=>r.off());refs=[];S.r={};S.c={};loaded=false}
-function start(){if(refs.length)return;
- const on=(p,fn)=>{const r=db.ref(p);refs.push(r);r.on('value',s=>fn(s.val()||{}),e=>toast(e.code==='PERMISSION_DENIED'?'Access denied by database rules.':'Database error. Try again.','err'))};
- on('incomeRecords',v=>{S.r=v;loaded=true;draw()});
- on('settings/categories',v=>{S.c=v;if(!Object.keys(v).length&&loaded!==null)seedCats();draw()});
- on('settings/preferences',v=>{S.p={cur:'৳',ws:1,...v};draw()});
- const c=db.ref('.info/connected');refs.push(c);c.on('value',s=>$('off').style.display=s.val()?'none':'block');
- setTimeout(()=>{if(!loaded)$('load').textContent='Still loading…'},6000)}
-let seeded=false;function seedCats(){if(seeded)return;seeded=true;['Online Income','Freelancing','Business','Salary','Gift','Content Creation','Other'].forEach(n=>db.ref('settings/categories').push({name:n,createdAt:TS}))}
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ = 'Asia/Dhaka';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const todayStr = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(new Date());
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const fdt = dt => dt.toISOString().slice(0,10);
+const addDays = (s,n) => { const d = pd(s); d.setUTCDate(d.getUTCDate()+n); return fdt(d); };
+const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && fdt(pd(s)) === s;
+const dim = (y,m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const r2 = n => Math.round(n*100)/100;
 
-/* ---------- nav ---------- */
-function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0);if(v==='add'&&!EDIT)resetForm();draw()}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.v!=='add')EDIT=null;go(b.dataset.v)}};
-const curView=()=>document.querySelector('.view.on').id.slice(2);
-function draw(){$('load').textContent=loaded?'':'Loading…';catOpts();const v=curView();({home:home,reports:report,history:hist,settings:setts,add:()=>{}})[v]()}
-const cats=()=>Object.entries(S.c).map(([id,c])=>({id,name:c.name})).sort((a,b)=>a.name.localeCompare(b.name));
-function catOpts(){const keep=$('fc').value,k2=$('hc').value;$('fc').innerHTML=cats().map(c=>`<option>${esc(c.name)}</option>`).join('');$('hc').innerHTML='<option value="">All categories</option>'+cats().map(c=>`<option>${esc(c.name)}</option>`).join('');if(keep)$('fc').value=keep;if(k2)$('hc').value=k2}
+const DEF = {
+  currency:'৳', dateFormat:'DD/MM/YYYY', weekStart:'mon', telegramEnabled:true, theme:'blue',
+  categories:['Online Income','Freelancing','Business','Salary','Gift','Content Creation','Other']
+};
+let S = {...DEF};
+let records = null;       // null = loading
+let user = null, wasIn = false, manualLogout = false, expired = '';
+let curView = 'home', editingId = null;
+const pendingFiles = {};  // recordId -> File (kept in memory only, for retry)
+const sendingNow = new Set();
+let saving = false;
+let refs = [];
 
-/* ---------- home ---------- */
-const rowH=r=>`<div class="row"><div class="rt"><b class="amt">${money(r.amount)}</b><span class="bd ${r.telegramStatus||'not_required'}">${ST[r.telegramStatus]||'No image'}</span></div><div>${esc(r.category)} · ${esc(r.date)}</div><div class="mut">${esc(r.reason)}${r.note?' — '+esc(r.note.slice(0,60)):''}</div>`;
-function home(){const t=today(),w=wk(t),m=t.slice(0,8)+'01',y=t.slice(0,4)+'-01-01',pm=ds(new Date(pd(t).getFullYear(),pd(t).getMonth()-1,1));
- const mt=sum(rng(m,mEnd(t))),pt=sum(rng(pm,mEnd(pm)));
- const cmp=pt?`<span class="${mt>=pt?'up':'dn'}">${mt>=pt?'▲':'▼'} ${Math.abs(Math.round((mt-pt)/pt*100))}% vs last month</span>`:'';
- const c=(i,l,v,x='')=>`<div class="glass card"><i class="fa-solid ${i} ic"></i><div class="mut">${l}</div><div class="amt">${v}</div><div class="mut">${x}</div></div>`;
- $('cards').innerHTML=c('fa-sun','Today',money(sum(rng(t,t))))+c('fa-calendar-week','This week',money(sum(rng(w,addD(w,6)))))+c('fa-calendar','This month',money(mt),cmp)+c('fa-calendar-days','This year',money(sum(rng(y,t.slice(0,4)+'-12-31'))))+c('fa-vault','All time',money(sum(L())))+c('fa-receipt','Entries',L().length);
- const l=L().slice(0,6);$('recent').innerHTML=l.length?l.map(r=>rowH(r)+'</div>').join(''):'<div class="empty">No income yet. Tap + to add your first entry.</div>'}
+/* ---------- formatting ---------- */
+function fmtDate(s){ const [y,m,d] = s.split('-'); if (S.dateFormat==='YYYY-MM-DD') return s; if (S.dateFormat==='DD MMM YYYY') return `${d} ${MON[m-1]} ${y}`; return `${d}/${m}/${y}`; }
+function money(v){ return esc(S.currency) + Number(v||0).toLocaleString('en-US', {maximumFractionDigits:2}); }
+function weekStartOf(s){ const idx = {sun:0, mon:1, sat:6}[S.weekStart] ?? 1; const dow = pd(s).getUTCDay(); return addDays(s, -((dow - idx + 7) % 7)); }
+function fmtTime(ts){ try { return new Intl.DateTimeFormat('en-GB',{timeZone:TZ,dateStyle:'medium',timeStyle:'short'}).format(new Date(ts)); } catch(e){ return ''; } }
 
-/* ---------- add / edit ---------- */
-let file=null;
-function resetForm(){EDIT=null;$('form').reset();$('fd').value=today();file=null;$('prev').hidden=$('rmimg').hidden=true;$('imgbox').hidden=false;$('ferr').textContent='';$('addt').textContent='Add income'}
-async function sig(f){const b=new Uint8Array(await f.slice(0,12).arrayBuffer());const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
- if(h.startsWith('ffd8ff'))return'image/jpeg';if(h.startsWith('89504e47'))return'image/png';if(h.startsWith('52494646')&&h.slice(16,24)==='57454250')return'image/webp';return null}
-async function checkImg(f){if(f.size>4*1024*1024)return'Image is larger than 4 MB. Choose a smaller photo.';const t=await sig(f);if(!t||t!==f.type)return'Only JPEG, PNG or WebP photos are allowed.';return''}
-$('ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;const er=await checkImg(f);$('ferr').textContent=er;if(er){e.target.value='';return}
- file=f;if($('prev').src)URL.revokeObjectURL($('prev').src);$('prev').src=URL.createObjectURL(f);$('prev').hidden=$('rmimg').hidden=false};
-$('rmimg').onclick=()=>{file=null;$('ff').value='';URL.revokeObjectURL($('prev').src);$('prev').removeAttribute('src');$('prev').hidden=$('rmimg').hidden=true};
-$('cancel').onclick=()=>{EDIT=null;go('history')};
-$('form').onsubmit=async e=>{e.preventDefault();if(busy)return;
- const date=$('fd').value,a=$('fa').value.trim(),category=$('fc').value,reason=$('fr').value.trim(),note=$('fn').value.trim();let er='';
- if(!okDate(date))er='Choose a valid date.';else if(!/^\d+(\.\d{1,2})?$/.test(a)||+a<=0)er='Enter an amount greater than zero (up to 2 decimals).';else if(!category)er='Choose a category.';else if(!reason)er='Enter the reason for this income.';
- $('ferr').textContent=er;if(er)return;
- busy=true;$('save').disabled=true;$('save').textContent='Saving…';
- const rec={date,amount:Math.round(parseFloat(a)*100),category,reason,note,updatedAt:TS};
- try{if(EDIT){await db.ref('incomeRecords/'+EDIT).update(rec);toast('Income updated','ok')}
-  else{const ref=db.ref('incomeRecords').push();rec.createdAt=TS;rec.telegramStatus=file?'pending':'not_required';await ref.set(rec);toast('Income saved','ok');if(file){const f=file;await sendImg(ref.key,f)}}
-  EDIT=null;resetForm();go('history')}
- catch(x){$('ferr').textContent=x.code==='PERMISSION_DENIED'?'Access denied by database rules.':'Could not save. Check your connection and try again.'}
- busy=false;$('save').disabled=false;$('save').textContent='Save income'};
-async function sendImg(id,f){toast('Sending image to Telegram…');const ref=db.ref('incomeRecords/'+id);
- try{const fd=new FormData();fd.append('chat_id',TG_CHAT);fd.append('photo',f,'photo');const r=await fetch('https://api.telegram.org/bot'+TG_TOKEN+'/sendPhoto',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.ok)throw new Error('TG_'+(j.error_code||r.status));
-  await ref.update({telegramStatus:'sent',telegramMessageId:(j.result&&j.result.message_id)||null,telegramSentAt:TS,telegramErrorCode:null});toast('Image delivered to Telegram','ok')}
- catch(e){await ref.update({telegramStatus:'failed',telegramErrorCode:String(e.message).slice(0,40)}).catch(()=>{});toast('Income saved, but the Telegram delivery failed. Use Retry in History.','err')}}
-function retry(id){const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';i.onchange=async()=>{const f=i.files[0];if(!f)return;const er=await checkImg(f);if(er)return toast(er,'err');if(S.r[id]?.telegramStatus==='sent')return toast('Already sent.');await db.ref('incomeRecords/'+id).update({telegramStatus:'pending'});await sendImg(id,f)};i.click()}
+/* ---------- data helpers ---------- */
+function R(){
+  if (!records) return [];
+  return Object.entries(records).map(([id,v]) => ({id, ...v}))
+    .filter(r => r && validDate(r.date) && Number.isFinite(+r.amount) && +r.amount > 0)
+    .map(r => ({...r, amount:+r.amount}));
+}
+const inRange = (list,a,b) => list.filter(r => r.date >= a && r.date <= b);
+const sum = list => r2(list.reduce((t,r) => t + r.amount, 0));
+function groupSum(list, keyFn){ const m = {}; list.forEach(r => { const k = keyFn(r); m[k] = r2((m[k]||0) + r.amount); }); return m; }
+const byDateDesc = (a,b) => b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0);
+function allCats(){ const set = new Set(S.categories); R().forEach(r => set.add(r.category)); return [...set]; }
 
-/* ---------- history ---------- */
-function filtered(){const q=$('hs').value.trim().toLowerCase(),c=$('hc').value,t=$('ht').value,f=$('hf').value,to=$('hto').value,mn=parseFloat($('hmin').value),mx=parseFloat($('hmax').value);
- return L().filter(r=>(!q||(r.reason+' '+(r.note||'')).toLowerCase().includes(q))&&(!c||r.category===c)&&(!t||(r.telegramStatus||'not_required')===t)&&(!f||r.date>=f)&&(!to||r.date<=to)&&(isNaN(mn)||r.amount>=mn*100)&&(isNaN(mx)||r.amount<=mx*100))}
-function hist(){const l=filtered();$('hl').innerHTML=l.length?l.map(r=>rowH(r)+`<div class="act"><button class="btn sec sm" data-a="v" data-i="${r.id}" aria-label="Details"><i class="fa-solid fa-eye"></i></button><button class="btn sec sm" data-a="e" data-i="${r.id}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button class="btn sec sm" data-a="d" data-i="${r.id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>${r.telegramStatus==='failed'?`<button class="btn sm" data-a="r" data-i="${r.id}"><i class="fa-solid fa-rotate"></i> Retry image</button>`:''}</div></div>`).join(''):`<div class="empty">${L().length?'No entries match these filters.':'No income yet. Tap + to add one.'}</div>`}
-$('flt').oninput=hist;
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.i,r=S.r[id],a=b.dataset.a;
- if(a==='v'&&r)ask(`<h3>${money(r.amount)}</h3><div class="kv"><span>Date</span><span>${esc(r.date)}</span></div><div class="kv"><span>Category</span><span>${esc(r.category)}</span></div><div class="kv"><span>Reason</span><span>${esc(r.reason)}</span></div><p>${esc(r.note||'No note')}</p><div class="kv"><span>Telegram</span><span>${ST[r.telegramStatus]||'No image'}</span></div>`,[['Close',true]]);
- if(a==='e'&&r){EDIT=id;go('add');$('addt').textContent='Edit income';$('fd').value=r.date;$('fa').value=(r.amount/100).toFixed(2);$('fc').value=r.category;$('fr').value=r.reason;$('fn').value=r.note||'';$('imgbox').hidden=true;file=null}
- if(a==='d'&&await confirmD('Delete this income entry? Any image already sent to Telegram will stay in Telegram.'))db.ref('incomeRecords/'+id).remove().then(()=>toast('Entry deleted','ok')).catch(()=>toast('Could not delete.','err'));
- if(a==='r')retry(id)});
+/* ---------- UI helpers ---------- */
+function toast(msg, type='ok', ms=4200){
+  const el = document.createElement('div'); el.className = 'toast ' + type;
+  const ic = {ok:'circle-check', er:'circle-xmark', wa:'triangle-exclamation'}[type] || 'circle-info';
+  el.innerHTML = `<i class="fa-solid fa-${ic}"></i><div>${esc(msg)}</div>`;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), ms);
+}
+function modal(html){
+  const el = document.createElement('div'); el.className = 'ov'; el.innerHTML = `<div class="sheet">${html}</div>`;
+  $('#modalRoot').appendChild(el);
+  const close = () => el.remove();
+  el.addEventListener('mousedown', e => { if (e.target === el) close(); });
+  return {el, close};
+}
+function confirmDlg(title, msg, okLabel='Confirm', danger=false){
+  return new Promise(res => {
+    const m = modal(`<h3>${esc(title)}</h3><p style="color:var(--mu)">${esc(msg)}</p>
+      <div class="row" style="margin-top:16px"><button class="btn sec sp" data-r="0">Cancel</button><button class="btn ${danger?'dan':''} sp" data-r="1">${esc(okLabel)}</button></div>`);
+    m.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b){ m.close(); res(b.dataset.r === '1'); } });
+    m.el.addEventListener('mousedown', e => { if (e.target === m.el) res(false); });
+  });
+}
+function promptDlg(title, value=''){
+  return new Promise(res => {
+    const m = modal(`<h3>${esc(title)}</h3><input class="in" id="pdIn" maxlength="40" value="${esc(value)}">
+      <div class="row" style="margin-top:16px"><button class="btn sec sp" data-r="0">Cancel</button><button class="btn sp" data-r="1">Save</button></div>`);
+    const inp = $('#pdIn', m.el); setTimeout(() => inp.focus(), 50);
+    m.el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b){ const v = inp.value.trim(); m.close(); res(b.dataset.r === '1' ? v : null); } });
+    m.el.addEventListener('mousedown', e => { if (e.target === m.el) res(null); });
+  });
+}
+function dbErr(e, ctx=''){
+  const code = e && (e.code || e.message) || '';
+  if (/permission/i.test(code)) return 'Database permission denied. Check your Firebase rules and that you are logged in with the correct user.';
+  if (/network|unavailable|offline/i.test(code)) return 'Network problem — could not reach Firebase. Check your connection and try again.';
+  return (ctx ? ctx + ': ' : '') + 'Database error. Please try again.';
+}
+function statusBadge(st){
+  const m = {sent:['Photo sent','ok','circle-check'], failed:['Photo failed','er','circle-xmark'], pending:['Sending…','wa','spinner'], skipped:['Photo skipped','mu','forward'], none:['No photo','mu','image']}[st] || ['No photo','mu','image'];
+  return `<span class="badge ${m[1]}"><i class="fa-solid fa-${m[2]}"></i>${m[0]}</span>`;
+}
+function recItem(r){
+  return `<div class="item" data-open="${esc(r.id)}"><div class="ic"><i class="fa-solid fa-coins"></i></div>
+    <div class="m"><b>${esc(r.reason)}</b><small>${esc(fmtDate(r.date))} • ${esc(r.category)}</small></div>
+    <div class="a num">${money(r.amount)}<div style="margin-top:3px">${statusBadge(r.telegramStatus)}</div></div></div>`;
+}
+const emptyBox = (t, ic='inbox') => `<div class="empty"><i class="fa-solid fa-${ic}"></i>${esc(t)}</div>`;
+const skeleton = () => '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+function colBars(items){
+  const max = Math.max(1, ...items.map(i => i.v));
+  return `<div class="cols">${items.map(i => `<div class="c" title="${esc(i.l)}: ${esc(S.currency)}${i.v}"><div style="height:${Math.max(2, i.v/max*100)}%"></div><span>${esc(i.l)}</span></div>`).join('')}</div>`;
+}
+function hBars(obj){
+  const e = Object.entries(obj).sort((a,b) => b[1]-a[1]); const max = Math.max(1, ...e.map(x => x[1]));
+  if (!e.length) return emptyBox('No data');
+  return e.map(([k,v]) => `<div class="brow"><span class="n">${esc(k)}</span><span class="b"><i style="width:${v/max*100}%"></i></span><span class="x num">${money(v)}</span></div>`).join('');
+}
 
-/* ---------- reports ---------- */
-const R={mode:'month',from:'',to:''};
-function period(mode,anchor){R.mode=mode;$('rmode').value=mode;if(mode==='day')R.from=R.to=anchor;if(mode==='week'){R.from=wk(anchor);R.to=addD(R.from,6)}
- if(mode==='month'){R.from=anchor.slice(0,8)+'01';R.to=mEnd(anchor)}if(mode==='year'){R.from=anchor.slice(0,4)+'-01-01';R.to=anchor.slice(0,4)+'-12-31'}
- if(mode==='all'){R.from='0001-01-01';R.to='9999-12-31'}$('rfrom').value=mode==='all'?'':R.from;$('rto').value=mode==='all'?'':R.to;report()}
-$('rmode').onchange=e=>period(e.target.value,R.from&&R.mode!=='all'?R.from:today());
-function shift(n){const m=R.mode,f=R.from;if(m==='day')period(m,addD(f,n));if(m==='week')period(m,addD(f,7*n));
- if(m==='month'){const d=pd(f);period(m,ds(new Date(d.getFullYear(),d.getMonth()+n,1)))}if(m==='year')period(m,(+f.slice(0,4)+n)+'-01-01');
- if(m==='range'){const s=Math.round((pd(R.to)-pd(R.from))/864e5)+1;R.from=addD(R.from,s*n);R.to=addD(R.to,s*n);$('rfrom').value=R.from;$('rto').value=R.to;report()}}
-$('rprev').onclick=()=>shift(-1);$('rnext').onclick=()=>shift(1);
-$('rfrom').onchange=$('rto').onchange=()=>{R.mode='range';$('rmode').value='range';R.from=$('rfrom').value;R.to=$('rto').value;report()};
-const group=(l,k)=>{const m={};l.forEach(r=>{const key=k(r);m[key]=(m[key]||0)+r.amount});return m};
-function report(){if(!R.from&&R.mode!=='all'){return period('month',today())}
- if(!okDate(R.from)&&R.mode!=='all'||!okDate(R.to)&&R.mode!=='all'||R.from>R.to){$('rout').innerHTML='<div class="glass dn">Choose a valid date range (start must not be after end).</div>';return}
- const l=rng(R.from,R.to),tot=sum(l),byD=group(l,r=>r.date),byC=group(l,r=>r.category);
- const days=Object.entries(byD).sort((a,b)=>a[0].localeCompare(b[0])),top=days.slice().sort((a,b)=>b[1]-a[1])[0];
- let cmp='';if(R.mode!=='all'){const n=Math.round((pd(R.to)-pd(R.from))/864e5)+1,pt=sum(rng(addD(R.from,-n),addD(R.from,-1)));cmp=`<div class="mut">Previous period: ${money(pt)} ${pt?`<span class="${tot>=pt?'up':'dn'}">(${tot>=pt?'▲':'▼'} ${Math.abs(Math.round((tot-pt)/pt*100))}%)</span>`:''}</div>`}
- const long=R.mode==='all'||(pd(R.to)-pd(R.from))/864e5>62,series=long?Object.entries(group(l,r=>r.date.slice(0,7))).sort((a,b)=>a[0].localeCompare(b[0])):days;
- $('rout').innerHTML=`<div class="glass" style="margin-top:10px"><div class="mut">${R.mode==='all'?'All time':esc(R.from)+' → '+esc(R.to)}</div><div class="amt" style="font-size:28px">${money(tot)}</div><div class="mut">${l.length} transactions${top?` · Best day ${esc(top[0])} (${money(top[1])})`:''}</div>${cmp}</div>
- <div class="glass" style="margin-top:10px"><canvas id="ch"></canvas><div id="chfb"></div></div>
- <div class="two" style="margin-top:10px"><div class="glass"><h3>${long?'Monthly':'Daily'} totals</h3>${series.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b class="num">${money(v)}</b></div>`).join('')||'<div class="empty">No data in this period.</div>'}</div>
- <div class="glass"><h3>By category</h3>${Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b class="num">${money(v)}</b></div>`).join('')||'<div class="empty">No data in this period.</div>'}</div></div>
- <div class="glass" style="margin-top:10px"><h3>Transactions</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${l.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.category)}</td><td>${esc(r.reason)}${r.note?'<br><span class="mut">'+esc(r.note)+'</span>':''}</td><td align="right" class="num">${money(r.amount)}</td></tr>`).join('')||'<tr><td class="empty">No transactions.</td></tr>'}</table></div>`;
- if(chart){chart.destroy();chart=null}
- if(typeof Chart==='undefined'){$('chfb').textContent='Chart unavailable. See totals below.';$('ch').remove();return}
- chart=new Chart($('ch'),{type:'bar',data:{labels:series.map(x=>x[0]),datasets:[{label:'Income',data:series.map(x=>x[1]/100),backgroundColor:'rgba(34,211,238,.7)',borderColor:'#2f8bff',borderWidth:1,borderRadius:6}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>cur()+c.parsed.y.toLocaleString('en-US')}}},scales:{x:{ticks:{color:'#9fb0cf'}},y:{ticks:{color:'#9fb0cf',callback:v=>cur()+v}}}}})}
-$('rprint').onclick=()=>print();$('rcsv').onclick=()=>csv(R.mode==='all'?L():rng(R.from,R.to));
+/* ---------- login / session ---------- */
+const cfgOk = !/PASTE/.test(FB_CONFIG.apiKey + FB_CONFIG.databaseURL);
+let auth, db;
+if (cfgOk && window.firebase){
+  firebase.initializeApp(FB_CONFIG);
+  auth = firebase.auth(); db = firebase.database();
+}
+function showLogin(){ $('#app').hidden = true; $('#loginScreen').hidden = false; $('#pw').value = ''; $('#loginErr').textContent = expired; expired = ''; }
+function showApp(){ $('#loginScreen').hidden = true; $('#app').hidden = false; go(curView); }
 
-/* ---------- export / backup ---------- */
-function dl(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-function csv(l){if(!l.length)return toast('Nothing to export for this period.','err');
- const rows=[['Date','Amount','Currency','Category','Reason','Note','Telegram status'],...l.map(r=>[r.date,(r.amount/100).toFixed(2),'BDT',r.category,r.reason,r.note||'',r.telegramStatus||'not_required'])];
- dl('zenix-income.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('CSV exported','ok')}
-$('ecsv').onclick=()=>csv(L());
-$('ejson').onclick=()=>{const records={};L().forEach(({id,...r})=>{records[id]={date:r.date,amount:r.amount,category:r.category,reason:r.reason,note:r.note||'',createdAt:r.createdAt||0,telegramStatus:r.telegramStatus||'not_required'}});
- dl('zenix-backup.json',JSON.stringify({app:'zenix-income',version:1,records,categories:cats().map(c=>c.name),preferences:{cur:S.p.cur,ws:S.p.ws}},null,1),'application/json');toast('Backup downloaded','ok')};
-$('rj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text());if(j.app!=='zenix-income'||typeof j.records!=='object')throw 0;
-  const ok={},bad=[];for(const[id,r]of Object.entries(j.records)){if(/^[\w-]{1,40}$/.test(id)&&okDate(r.date)&&Number.isInteger(r.amount)&&r.amount>0&&typeof r.category==='string'&&r.category&&typeof r.reason==='string'&&r.reason)ok[id]=r;else bad.push(id)}
-  const fresh=Object.keys(ok).filter(id=>!S.r[id]);
-  if(!await ask(`<h3>Restore preview</h3><p>${fresh.length} new records will be added.<br>${Object.keys(ok).length-fresh.length} already exist and will be skipped.<br>${bad.length} invalid records will be ignored.</p>`,[['Cancel',false],['Import',true,'']]))return;
-  const up={};fresh.forEach(id=>{const r=ok[id];up['incomeRecords/'+id]={date:r.date,amount:r.amount,category:String(r.category).slice(0,40),reason:String(r.reason).slice(0,200),note:String(r.note||'').slice(0,1000),createdAt:r.createdAt||TS,updatedAt:TS,telegramStatus:r.telegramStatus==='sent'?'sent':'not_required'}});
-  const have=new Set(cats().map(c=>c.name));[...new Set(fresh.map(id=>ok[id].category))].forEach(n=>{if(!have.has(n))up['settings/categories/'+db.ref().push().key]={name:String(n).slice(0,40),createdAt:TS}});
-  await db.ref().update(up);toast(`Imported ${fresh.length} records`,'ok')}catch(x){toast('Restore failed: not a valid ZENIX backup file.','err')}};
+$('#pwToggle').onclick = () => { const p = $('#pw'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#pwToggle i').className = 'fa-solid fa-eye' + (show ? '-slash' : ''); };
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('#loginErr'); err.textContent = '';
+  if (!auth){ err.textContent = 'Firebase is not configured. Add your Firebase config in index.html (see setup).'; return; }
+  const p = $('#pw').value; if (!p){ err.textContent = 'Please enter your password.'; return; }
+  const b = $('#loginBtn'); b.disabled = true; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking…';
+  try { await auth.signInWithEmailAndPassword(AUTH_EMAIL, p); }
+  catch(ex){
+    const c = ex.code || '';
+    err.textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(c) ? 'Invalid password. Please try again.'
+      : /too-many/.test(c) ? 'Too many attempts. Please wait a few minutes and try again.'
+      : /network/.test(c) ? 'Network error. Check your connection.'
+      : 'Login failed. Please try again.';
+  }
+  b.disabled = false; b.innerHTML = '<i class="fa-solid fa-lock-open"></i> Login';
+};
+async function logout(manual=true){ manualLogout = manual; if (auth) await auth.signOut(); }
+$('#topLogout').onclick = () => logout(true);
 
-/* ---------- settings ---------- */
-function setts(){$('scur').value=cur();$('sws').value=S.p.ws;
- $('cl').innerHTML=cats().map(c=>`<div class="bar"><input value="${esc(c.name)}" data-c="${c.id}" aria-label="Category name" maxlength="40"><button class="btn sec sm" data-k="s" data-i="${c.id}" aria-label="Rename"><i class="fa-solid fa-check"></i></button><button class="btn sec sm" data-k="d" data-i="${c.id}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div>`).join('')}
-$('sprefs').onclick=()=>db.ref('settings/preferences').update({currency:'BDT',cur:$('scur').value.trim().slice(0,3)||'৳',ws:+$('sws').value}).then(()=>toast('Preferences saved','ok'));
-$('cadd').onclick=()=>{const n=$('cn').value.trim();if(!n)return toast('Enter a category name.','err');if(cats().some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('That category already exists.','err');db.ref('settings/categories').push({name:n,createdAt:TS});$('cn').value=''};
-$('cl').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const id=b.dataset.i,old=S.c[id].name;
- if(b.dataset.k==='s'){const n=document.querySelector(`[data-c="${id}"]`).value.trim();if(!n||cats().some(c=>c.id!==id&&c.name.toLowerCase()===n.toLowerCase()))return toast('Enter a unique name.','err');
-  const up={['settings/categories/'+id+'/name']:n};Object.entries(S.r).forEach(([k,r])=>{if(r.category===old)up['incomeRecords/'+k+'/category']=n});await db.ref().update(up);toast('Category renamed','ok')}
- else{if(L().some(r=>r.category===old))return toast('This category is used by income entries. Rename it instead.','err');if(await confirmD('Delete this category?'))db.ref('settings/categories/'+id).remove()}};
+let idleT;
+function resetIdle(){ clearTimeout(idleT); if (user) idleT = setTimeout(() => { expired = 'Session expired due to inactivity. Please log in again.'; logout(false); }, IDLE_MIN*60000); }
+['click','keydown','touchstart'].forEach(ev => document.addEventListener(ev, resetIdle, {passive:true}));
 
-/* init */
-$('fd').value=today();period('month',today());
-</script></body></html>
+if (auth) auth.onAuthStateChanged(u => {
+  if (u){ user = u; wasIn = true; attach(); resetIdle(); showApp(); }
+  else {
+    detach(); user = null; clearTimeout(idleT);
+    if (wasIn && !manualLogout && !expired) expired = 'Session expired. Please log in again.';
+    wasIn = false; manualLogout = false; records = null; showLogin();
+  }
+});
+else { showLogin(); $('#loginErr').textContent = cfgOk ? 'Could not load Firebase (check internet).' : 'Firebase is not configured yet. Open index.html and fill the CONFIG block.'; }
+
+function attach(){
+  detach();
+  const rr = db.ref('incomeRecords'), sr = db.ref('settings'), cr = db.ref('.info/connected');
+  rr.on('value', s => { records = s.val() || {}; $('#banner').innerHTML = ''; onData(); }, e => { records = {}; $('#banner').innerHTML = `<div class="banner"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(dbErr(e))}</div>`; onData(); });
+  sr.on('value', s => { const v = s.val() || {}; S = {...DEF, ...v, categories: (Array.isArray(v.categories) && v.categories.length) ? v.categories.filter(x => typeof x === 'string') : DEF.categories}; document.documentElement.dataset.theme = S.theme || 'blue'; onData(); }, () => {});
+  cr.on('value', s => $('#conn').classList.toggle('on', s.val() === true));
+  refs = [rr, sr, cr];
+}
+function detach(){ refs.forEach(r => r.off()); refs = []; }
+function onData(){ const v = views[curView]; if (v && v.update && curView !== 'add') v.update(); }
+
+/* ---------- navigation ---------- */
+function go(v){
+  if (v === 'add' && curView !== 'add' && !editingId) { /* fresh form */ }
+  if (v !== 'add') editingId = v === 'add' ? editingId : null;
+  curView = v;
+  $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  views[v].build(); if (views[v].update) views[v].update();
+  window.scrollTo(0, 0);
+}
+$$('.nav button').forEach(b => b.onclick = () => { if (b.dataset.go === 'add') editingId = null; go(b.dataset.go); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-open]'); if (el) openDetail(el.dataset.open); });
+
+/* ============================== VIEWS ============================== */
+const views = {};
+
+/* ---------- HOME ---------- */
+views.home = {
+  build(){
+    $('#view').innerHTML = `<h2 class="pt">Dashboard</h2>
+      <div id="hStats"></div>
+      <button class="btn blk" style="margin-bottom:14px" data-gotoadd><i class="fa-solid fa-plus"></i> Add Income</button>
+      <div class="card"><h3><i class="fa-solid fa-chart-simple"></i> Last 7 days</h3><div id="hTrend"></div></div>
+      <div class="card"><h3><i class="fa-solid fa-bolt"></i> Recent income</h3><div id="hRecent"></div></div>`;
+    $('[data-gotoadd]').onclick = () => { editingId = null; go('add'); };
+  },
+  update(){
+    if (!records){ $('#hStats').innerHTML = skeleton(); $('#hRecent').innerHTML = skeleton(); return; }
+    const L = R(), t = todayStr(), ws = weekStartOf(t), we = addDays(ws, 6), ms = t.slice(0,7) + '-01', me = t.slice(0,7) + '-' + String(dim(+t.slice(0,4), +t.slice(5,7))).padStart(2,'0'), ys = t.slice(0,4) + '-01-01', ye = t.slice(0,4) + '-12-31';
+    const card = (l, v, ic, cls='') => `<div class="stat ${cls}"><div class="l"><i class="fa-solid fa-${ic}"></i>${l}</div><div class="v num">${v}</div></div>`;
+    $('#hStats').innerHTML = `<div class="grid" style="margin-bottom:14px">
+      ${card('All-time income', money(sum(L)), 'vault', 'big')}
+      ${card('Today', money(sum(inRange(L,t,t))), 'sun')}
+      ${card('This week', money(sum(inRange(L,ws,we))), 'calendar-week')}
+      ${card('This month', money(sum(inRange(L,ms,me))), 'calendar-days')}
+      ${card('This year', money(sum(inRange(L,ys,ye))), 'calendar')}
+      ${card('Records', L.length, 'receipt')}</div>`;
+    const days = []; for (let i = 6; i >= 0; i--){ const d = addDays(t, -i); days.push({l: d.slice(8), v: sum(inRange(L,d,d))}); }
+    $('#hTrend').innerHTML = colBars(days);
+    const rec = [...L].sort(byDateDesc).slice(0, 6);
+    $('#hRecent').innerHTML = rec.length ? rec.map(recItem).join('') : emptyBox('No income yet. Tap + to add your first record.', 'wallet');
+  }
+};
+
+/* ---------- ADD / EDIT ---------- */
+let imgFile = null, imgUrl = null;
+function clearImg(){ if (imgUrl) URL.revokeObjectURL(imgUrl); imgUrl = null; imgFile = null; }
+function checkImg(f){
+  if (!f) return 'No file selected.';
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return 'Invalid image type. Use JPG, PNG, WEBP or GIF.';
+  if (f.size > MAX_IMG_MB * 1048576) return `Image is too large. Maximum size is ${MAX_IMG_MB} MB.`;
+  if (f.size === 0) return 'Image file is empty.';
+  return '';
+}
+views.add = {
+  build(){
+    const ed = editingId && records && records[editingId] ? {id: editingId, ...records[editingId]} : null;
+    if (editingId && !ed){ editingId = null; }
+    clearImg();
+    const cats = allCats(), cur = ed ? ed.category : cats[0];
+    $('#view').innerHTML = `<h2 class="pt">${ed ? 'Edit Income' : 'Add Income'}</h2>
+    <form class="card" id="addForm" novalidate>
+      <label class="f">Income date</label><input class="in" type="date" id="fDate" value="${ed ? esc(ed.date) : todayStr()}">
+      <label class="f">Amount (${esc(S.currency)} BDT)</label><input class="in num" id="fAmt" inputmode="decimal" placeholder="0.00" value="${ed ? esc(ed.amount) : ''}">
+      <label class="f">Income source / category</label>
+      <select class="in" id="fCat">${cats.map(c => `<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ Custom category…</option></select>
+      <input class="in" id="fCatNew" maxlength="40" placeholder="New category name" style="margin-top:8px" hidden>
+      <label class="f">Reason for receiving the money</label><input class="in" id="fReason" maxlength="150" placeholder="e.g. Logo design for client" value="${ed ? esc(ed.reason) : ''}">
+      <label class="f">Detailed notes (optional)</label><textarea class="in" id="fNote" maxlength="1000" placeholder="More details…">${ed ? esc(ed.note || '') : ''}</textarea>
+      ${ed ? `<p class="note"><i class="fa-solid fa-circle-info"></i> Editing never re-sends the photo. Use “Retry Photo” from the record details if needed.</p>` : `
+      <label class="f">Photo (optional) — sent only to Telegram${S.telegramEnabled === false ? ' (currently disabled in Settings)' : ''}</label>
+      <input class="in" type="file" id="fImg" accept="image/jpeg,image/png,image/webp,image/gif">
+      <div id="prevBox"></div>`}
+      <div class="err" id="fErr"></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn sec sp" id="fCancel">Cancel</button><button type="submit" class="btn sp" id="fSave"><i class="fa-solid fa-floppy-disk"></i> ${ed ? 'Update' : 'Save Income'}</button></div>
+    </form>`;
+    $('#fCat').onchange = e => { $('#fCatNew').hidden = e.target.value !== '__new'; };
+    $('#fCancel').onclick = () => { const back = editingId ? 'history' : 'home'; editingId = null; go(back); };
+    const fi = $('#fImg');
+    if (fi) fi.onchange = () => {
+      const f = fi.files[0]; clearImg(); $('#prevBox').innerHTML = ''; $('#fErr').textContent = '';
+      if (!f) return;
+      const m = checkImg(f); if (m){ $('#fErr').textContent = m; fi.value = ''; return; }
+      imgFile = f; imgUrl = URL.createObjectURL(f);
+      $('#prevBox').innerHTML = `<div class="prev"><img src="${imgUrl}" alt="Preview"><button type="button" class="btn dan sm" id="rmImg"><i class="fa-solid fa-xmark"></i> Remove</button></div>`;
+      $('#rmImg').onclick = () => { clearImg(); fi.value = ''; $('#prevBox').innerHTML = ''; };
+    };
+    $('#addForm').onsubmit = e => { e.preventDefault(); saveIncome(); };
+  }
+};
+async function saveIncome(){
+  if (saving) return toast('Already saving — please wait.', 'wa');
+  const err = $('#fErr'); err.textContent = '';
+  const date = $('#fDate').value, amtRaw = $('#fAmt').value.replace(/,/g,'').trim(), reason = $('#fReason').value.trim(), note = $('#fNote').value.trim();
+  let cat = $('#fCat').value; if (cat === '__new') cat = $('#fCatNew').value.trim();
+  if (!validDate(date)) return err.textContent = 'Please choose a valid date.';
+  if (!/^\d+(\.\d{1,2})?$/.test(amtRaw)) return err.textContent = 'Enter a valid amount (numbers only, up to 2 decimals).';
+  const amount = parseFloat(amtRaw);
+  if (!(amount > 0)) return err.textContent = 'Amount must be greater than zero.';
+  if (amount > 1e12) return err.textContent = 'Amount is too large.';
+  if (!cat) return err.textContent = 'Please choose or enter a category.';
+  if (!reason) return err.textContent = 'Please enter the reason for this income.';
+  saving = true; const btn = $('#fSave'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+  try {
+    if (!S.categories.some(c => c.toLowerCase() === cat.toLowerCase())){
+      if (records && Object.values(records).every(r => r.category !== cat)) await db.ref('settings/categories').set([...S.categories, cat]);
+    }
+    const now = Date.now();
+    if (editingId){
+      await db.ref('incomeRecords/' + editingId).update({date, amount, category: cat, reason, note, updatedAt: now});
+      toast('Income updated.'); editingId = null; saving = false; go('history'); return;
+    }
+    const ref = db.ref('incomeRecords').push(), id = ref.key;
+    const file = imgFile, wantPhoto = !!file;
+    const sendIt = wantPhoto && S.telegramEnabled !== false;
+    await ref.set({date, amount, category: cat, reason, note, createdAt: now, updatedAt: now, telegramStatus: sendIt ? 'pending' : (wantPhoto ? 'skipped' : 'none')});
+    saving = false;
+    if (sendIt){ pendingFiles[id] = file; toast('Income saved. Sending photo to Telegram…', 'ok'); go('home'); await sendPhoto(id, file); }
+    else { toast(wantPhoto ? 'Income saved. Photo not sent (Telegram delivery is off in Settings).' : 'Income saved.', wantPhoto ? 'wa' : 'ok'); go('home'); }
+    clearImg();
+  } catch(e){ saving = false; err.textContent = dbErr(e); if ($('#fSave')){ btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Income'; } toast(dbErr(e), 'er'); }
+}
+
+/* ---------- Telegram ---------- */
+async function sendPhoto(id, file){
+  if (sendingNow.has(id)) return toast('Photo is already being sent.', 'wa');
+  sendingNow.add(id);
+  const fail = async msg => {
+    try { await db.ref('incomeRecords/' + id).update({telegramStatus: 'failed'}); } catch(e){}
+    toast('Income is saved, but the photo was NOT sent: ' + msg, 'er', 7000);
+  };
+  try {
+    if (!TG_TOKEN || /PASTE/.test(TG_TOKEN) || /PASTE/.test(TG_CHAT_ID)) return await fail('Telegram bot token / chat ID is not configured.');
+    const fd = new FormData(); fd.append('chat_id', TG_CHAT_ID); fd.append('photo', file, file.name || 'photo.jpg');
+    let j;
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {method: 'POST', body: fd});
+      j = await res.json();
+    } catch(e){ return await fail('network problem while contacting Telegram.'); }
+    if (j && j.ok){
+      await db.ref('incomeRecords/' + id).update({telegramStatus: 'sent', telegramMessageId: j.result && j.result.message_id || null, telegramSentAt: Date.now()});
+      delete pendingFiles[id];
+      toast('Photo delivered to Telegram.', 'ok');
+    } else {
+      const d = String(j && j.description || 'Telegram rejected the request.').split(TG_TOKEN).join('***');
+      await fail(d);
+    }
+  } catch(e){ toast(dbErr(e), 'er'); }
+  finally { sendingNow.delete(id); }
+}
+function retryPhoto(id){
+  if (pendingFiles[id]) return sendPhoto(id, pendingFiles[id]);
+  const inp = $('#retryFile'); inp.value = '';
+  inp.onchange = () => { const f = inp.files[0]; const m = checkImg(f); if (m) return toast(m, 'er'); pendingFiles[id] = f; sendPhoto(id, f); };
+  inp.click();
+}
+
+/* ---------- detail / delete ---------- */
+function openDetail(id){
+  const r = records && records[id]; if (!r) return;
+  const retry = ['failed','pending','skipped'].includes(r.telegramStatus);
+  const m = modal(`<h3>Income details</h3>
+    <div class="kv"><span>Amount</span><span class="num"><b>${money(r.amount)}</b></span></div>
+    <div class="kv"><span>Date</span><span>${esc(fmtDate(r.date))}</span></div>
+    <div class="kv"><span>Category</span><span>${esc(r.category)}</span></div>
+    <div class="kv"><span>Reason</span><span>${esc(r.reason)}</span></div>
+    <div class="kv"><span>Notes</span><span>${esc(r.note || '—')}</span></div>
+    <div class="kv"><span>Telegram</span><span>${statusBadge(r.telegramStatus)}</span></div>
+    ${r.telegramMessageId ? `<div class="kv"><span>Message ID</span><span class="num">${esc(r.telegramMessageId)}</span></div>` : ''}
+    ${r.telegramSentAt ? `<div class="kv"><span>Sent at</span><span>${esc(fmtTime(r.telegramSentAt))}</span></div>` : ''}
+    <div class="kv"><span>Created</span><span>${esc(fmtTime(r.createdAt))}</span></div>
+    ${r.updatedAt && r.updatedAt !== r.createdAt ? `<div class="kv"><span>Updated</span><span>${esc(fmtTime(r.updatedAt))}</span></div>` : ''}
+    <div class="row" style="margin-top:16px">
+      ${retry ? '<button class="btn sec sp" data-a="retry"><i class="fa-solid fa-rotate"></i> Retry Photo</button>' : ''}
+      <button class="btn sec sp" data-a="edit"><i class="fa-solid fa-pen"></i> Edit</button>
+      <button class="btn dan sp" data-a="del"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+    <button class="btn sec blk" style="margin-top:10px" data-a="close">Close</button>`);
+  m.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'close') m.close();
+    if (a === 'edit'){ m.close(); editingId = id; go('add'); }
+    if (a === 'retry'){ m.close(); retryPhoto(id); }
+    if (a === 'del'){
+      const ok = await confirmDlg('Delete this record?', 'This removes the income record from the database. A photo already delivered to Telegram will NOT be deleted from Telegram.', 'Delete', true);
+      if (!ok) return;
+      try { await db.ref('incomeRecords/' + id).remove(); delete pendingFiles[id]; m.close(); toast('Record deleted.'); } catch(ex){ toast(dbErr(ex), 'er'); }
+    }
+  });
+}
+
+/* ---------- HISTORY ---------- */
+const HF = {q:'', cat:'', st:'', date:'', from:'', to:'', min:'', max:''};
+function filterList(L, f){
+  const q = f.q.trim().toLowerCase(), mn = f.min === '' ? null : parseFloat(f.min), mx = f.max === '' ? null : parseFloat(f.max);
+  return L.filter(r =>
+    (!q || (r.reason||'').toLowerCase().includes(q) || (r.note||'').toLowerCase().includes(q) || (r.category||'').toLowerCase().includes(q)) &&
+    (!f.cat || r.category === f.cat) &&
+    (!f.st || (r.telegramStatus || 'none') === f.st) &&
+    (!f.date || r.date === f.date) &&
+    (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to) &&
+    (mn === null || isNaN(mn) || r.amount >= mn) && (mx === null || isNaN(mx) || r.amount <= mx));
+}
+views.history = {
+  build(){
+    $('#view').innerHTML = `<h2 class="pt">History</h2>
+    <div class="card">
+      <input class="in" id="hq" placeholder="Search reason, notes, category…" value="${esc(HF.q)}">
+      <div class="row" style="margin-top:10px"><button class="btn sec sm" id="hTog"><i class="fa-solid fa-filter"></i> Filters</button><button class="btn sec sm" id="hClr">Clear</button><span class="sp"></span><span class="note" id="hCnt"></span></div>
+      <div id="hFil" hidden>
+        <div class="grid g2d">
+          <div><label class="f">Date</label><input class="in" type="date" data-f="date" value="${esc(HF.date)}"></div>
+          <div><label class="f">Category</label><select class="in" data-f="cat"><option value="">All</option>${allCats().map(c => `<option ${HF.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+          <div><label class="f">From</label><input class="in" type="date" data-f="from" value="${esc(HF.from)}"></div>
+          <div><label class="f">To</label><input class="in" type="date" data-f="to" value="${esc(HF.to)}"></div>
+          <div><label class="f">Min amount</label><input class="in" inputmode="decimal" data-f="min" value="${esc(HF.min)}"></div>
+          <div><label class="f">Max amount</label><input class="in" inputmode="decimal" data-f="max" value="${esc(HF.max)}"></div>
+          <div style="grid-column:1/-1"><label class="f">Telegram status</label><select class="in" data-f="st"><option value="">All</option>${['sent','failed','pending','skipped','none'].map(s => `<option value="${s}" ${HF.st===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        </div>
+      </div>
+    </div>
+    <div id="hList"></div>`;
+    $('#hq').oninput = e => { HF.q = e.target.value; this.update(); };
+    $('#hTog').onclick = () => { $('#hFil').hidden = !$('#hFil').hidden; };
+    $$('[data-f]').forEach(el => el.oninput = el.onchange = () => { HF[el.dataset.f] = el.value; this.update(); });
+    $('#hClr').onclick = () => { Object.keys(HF).forEach(k => HF[k] = ''); this.build(); this.update(); };
+    if (Object.entries(HF).some(([k,v]) => k !== 'q' && v)) $('#hFil').hidden = false;
+  },
+  update(){
+    if (!$('#hList')) return;
+    if (!records){ $('#hList').innerHTML = skeleton(); return; }
+    const all = R(), list = filterList(all, HF).sort(byDateDesc);
+    $('#hCnt').textContent = `${list.length} of ${all.length} • ${S.currency}${sum(list).toLocaleString('en-US')}`;
+    $('#hList').innerHTML = list.length ? list.map(recItem).join('') : emptyBox(all.length ? 'No records match your search or filters.' : 'No income records yet.', 'magnifying-glass');
+  }
+};
+
+/* ---------- REPORTS ---------- */
+const t0 = todayStr();
+const rp = {tab:'daily', date:t0, month:t0.slice(0,7), year:+t0.slice(0,4), from:addDays(t0,-29), to:t0, print:null};
+const charts = {};
+const TABS = [['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly'],['all','All-time'],['custom','Custom'],['charts','Charts']];
+views.reports = {
+  build(){
+    $('#view').innerHTML = `<h2 class="pt">Reports</h2><div class="chips" id="rTabs">${TABS.map(([k,l]) => `<button class="chip ${rp.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div><div id="rBody"></div>`;
+    $('#rTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; rp.tab = b.dataset.tab; $$('#rTabs .chip').forEach(c => c.classList.toggle('on', c === b)); this.update(); };
+    $('#rBody').onchange = e => { const el = e.target.closest('[data-k]'); if (!el) return; const v = el.value; if (el.dataset.k === 'year'){ const y = parseInt(v,10); if (y >= 1970 && y <= 2200) rp.year = y; } else if (v) rp[el.dataset.k] = v; this.update(); };
+    $('#rBody').onclick = e => {
+      const n = e.target.closest('[data-nav]'); if (n){ const d = +n.dataset.nav;
+        if (rp.tab === 'daily') rp.date = addDays(rp.date, d);
+        if (rp.tab === 'weekly') rp.date = addDays(rp.date, 7*d);
+        if (rp.tab === 'monthly'){ let [y,m] = rp.month.split('-').map(Number); m += d; if (m < 1){ m = 12; y--; } if (m > 12){ m = 1; y++; } rp.month = y + '-' + String(m).padStart(2,'0'); }
+        if (rp.tab === 'yearly') rp.year += d;
+        this.update(); }
+      if (e.target.closest('[data-print]')) printReport();
+      if (e.target.closest('[data-csvp]')) exportCSV(rp.print ? rp.print.list : []);
+    };
+  },
+  update(){
+    if (!$('#rBody')) return;
+    if (!records){ $('#rBody').innerHTML = skeleton(); return; }
+    const L = R(); let ctl = '', body = '';
+    const nav = lbl => `<div class="row"><button class="btn sec sm" data-nav="-1"><i class="fa-solid fa-chevron-left"></i></button><div class="sp" style="text-align:center;font-weight:600">${lbl}</div><button class="btn sec sm" data-nav="1"><i class="fa-solid fa-chevron-right"></i></button></div>`;
+    const tx = list => list.length ? [...list].sort(byDateDesc).map(recItem).join('') : emptyBox('No income in this period.', 'chart-line');
+    const stats = (total, cnt) => `<div class="grid" style="margin:14px 0"><div class="stat big"><div class="l"><i class="fa-solid fa-sack-dollar"></i>Total income</div><div class="v num">${money(total)}</div></div><div class="stat"><div class="l"><i class="fa-solid fa-receipt"></i>Transactions</div><div class="v num">${cnt}</div></div><div class="stat"><div class="l"><i class="fa-solid fa-divide"></i>Average</div><div class="v num">${money(cnt ? total/cnt : 0)}</div></div></div>`;
+    rp.print = null;
+    if (rp.tab === 'daily'){
+      const list = inRange(L, rp.date, rp.date);
+      ctl = nav(`<input class="in" type="date" data-k="date" value="${rp.date}">`);
+      body = stats(sum(list), list.length) + `<div class="card"><h3><i class="fa-solid fa-list"></i> Records</h3>${tx(list)}</div>`;
+      rp.print = {title:'Daily Report', label:fmtDate(rp.date), list};
+    } else if (rp.tab === 'weekly'){
+      const ws = weekStartOf(rp.date), we = addDays(ws, 6), list = inRange(L, ws, we);
+      const days = Array.from({length:7}, (_,i) => { const d = addDays(ws,i); return {d, v:sum(inRange(L,d,d))}; });
+      const top = days.reduce((a,b) => b.v > a.v ? b : a, days[0]);
+      ctl = nav(`${esc(fmtDate(ws))} → ${esc(fmtDate(we))}`);
+      body = stats(sum(list), list.length) + `<div class="card"><h3><i class="fa-solid fa-calendar-week"></i> Daily totals</h3>${colBars(days.map(x => ({l: x.d.slice(5), v: x.v})))}
+        ${days.map(x => `<div class="kv"><span>${esc(fmtDate(x.d))}</span><span class="num">${money(x.v)}</span></div>`).join('')}
+        <p class="note">${top.v > 0 ? `Highest day: <b>${esc(fmtDate(top.d))}</b> (${money(top.v)})` : 'No income this week.'}</p></div>
+        <div class="card"><h3><i class="fa-solid fa-list"></i> Records</h3>${tx(list)}</div>`;
+      rp.print = {title:'Weekly Report', label:`${fmtDate(ws)} – ${fmtDate(we)}`, list};
+    } else if (rp.tab === 'monthly'){
+      const [y,m] = rp.month.split('-').map(Number), s = rp.month + '-01', e = rp.month + '-' + String(dim(y,m)).padStart(2,'0');
+      const list = inRange(L, s, e), total = sum(list);
+      let py = y, pm = m - 1; if (pm < 1){ pm = 12; py--; } const pk = py + '-' + String(pm).padStart(2,'0');
+      const ptotal = sum(inRange(L, pk + '-01', pk + '-' + String(dim(py,pm)).padStart(2,'0')));
+      const diff = r2(total - ptotal), pct = ptotal > 0 ? (diff/ptotal*100).toFixed(1) + '%' : 'n/a';
+      const dsum = groupSum(list, r => r.date), cols = Array.from({length:dim(y,m)}, (_,i) => ({l: String(i+1), v: dsum[rp.month + '-' + String(i+1).padStart(2,'0')] || 0}));
+      ctl = nav(`<input class="in" type="month" data-k="month" value="${rp.month}">`);
+      body = stats(total, list.length) + `<div class="card"><h3><i class="fa-solid fa-code-compare"></i> vs previous month</h3>
+        <div class="kv"><span>${MON[pm-1]} ${py}</span><span class="num">${money(ptotal)}</span></div>
+        <div class="kv"><span>Difference</span><span class="num" style="color:${diff>=0?'var(--ok)':'var(--er)'}">${diff>=0?'+':'−'}${money(Math.abs(diff))} (${pct})</span></div></div>
+        <div class="card"><h3><i class="fa-solid fa-chart-simple"></i> Daily breakdown</h3>${colBars(cols)}</div>
+        <div class="card"><h3><i class="fa-solid fa-tags"></i> By category</h3>${hBars(groupSum(list, r => r.category))}</div>
+        <div class="card"><h3><i class="fa-solid fa-list"></i> Records</h3>${tx(list)}</div>`;
+      rp.print = {title:'Monthly Report', label:`${MON[m-1]} ${y}`, list};
+    } else if (rp.tab === 'yearly'){
+      const list = inRange(L, rp.year + '-01-01', rp.year + '-12-31'), ms = groupSum(list, r => r.date.slice(5,7));
+      const arr = Array.from({length:12}, (_,i) => ({l: MON[i], v: ms[String(i+1).padStart(2,'0')] || 0}));
+      const top = arr.reduce((a,b) => b.v > a.v ? b : a, arr[0]);
+      ctl = nav(`<input class="in" type="number" data-k="year" min="1970" max="2200" value="${rp.year}" style="text-align:center">`);
+      body = stats(sum(list), list.length) + `<div class="card"><h3><i class="fa-solid fa-calendar"></i> Monthly totals</h3>${colBars(arr)}
+        ${arr.map(x => `<div class="kv"><span>${x.l}</span><span class="num">${money(x.v)}</span></div>`).join('')}
+        <p class="note">${top.v > 0 ? `Highest month: <b>${top.l}</b> (${money(top.v)})` : 'No income this year.'}</p></div>
+        <div class="card"><h3><i class="fa-solid fa-tags"></i> By category</h3>${hBars(groupSum(list, r => r.category))}</div>`;
+      rp.print = {title:'Yearly Report', label:String(rp.year), list};
+    } else if (rp.tab === 'all'){
+      body = stats(sum(L), L.length) + `<div class="card"><h3><i class="fa-solid fa-tags"></i> By category</h3>${hBars(groupSum(L, r => r.category))}</div><div class="card"><h3><i class="fa-solid fa-list"></i> Complete history</h3>${tx(L)}</div>`;
+      rp.print = {title:'All-time Report', label:'All records', list:L};
+    } else if (rp.tab === 'custom'){
+      const bad = rp.from > rp.to, list = bad ? [] : inRange(L, rp.from, rp.to);
+      ctl = `<div class="grid"><div><label class="f" style="margin-top:0">From</label><input class="in" type="date" data-k="from" value="${rp.from}"></div><div><label class="f" style="margin-top:0">To</label><input class="in" type="date" data-k="to" value="${rp.to}"></div></div>`;
+      body = (bad ? '<div class="banner" style="margin-top:12px">Start date must not be after the end date.</div>' : '') + stats(sum(list), list.length) + `<div class="card"><h3><i class="fa-solid fa-tags"></i> By category</h3>${hBars(groupSum(list, r => r.category))}</div><div class="card"><h3><i class="fa-solid fa-list"></i> Records</h3>${tx(list)}</div>`;
+      rp.print = bad ? null : {title:'Custom Range Report', label:`${fmtDate(rp.from)} – ${fmtDate(rp.to)}`, list};
+    } else {
+      this.charts(L); return;
+    }
+    const acts = rp.print ? `<div class="row" style="margin-top:12px"><button class="btn sec sm sp" data-print><i class="fa-solid fa-print"></i> Print / PDF</button><button class="btn sec sm sp" data-csvp><i class="fa-solid fa-file-csv"></i> CSV</button></div>` : '';
+    $('#rBody').innerHTML = `<div class="card">${ctl}${acts}</div>` + (rp.tab === 'all' ? '' : '') + body;
+  },
+  charts(L){
+    Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} }); for (const k in charts) delete charts[k];
+    const t = todayStr(), curM = t.slice(0,7);
+    const daily = Array.from({length:30}, (_,i) => { const d = addDays(t, i-29); return {l: d.slice(5), v: sum(inRange(L,d,d))}; });
+    const weekly = Array.from({length:12}, (_,i) => { const s = addDays(weekStartOf(t), (i-11)*7); return {l: s.slice(5), v: sum(inRange(L,s,addDays(s,6)))}; });
+    const monthly = Array.from({length:12}, (_,i) => { let y = +t.slice(0,4), m = +t.slice(5,7) + i - 11; while (m < 1){ m += 12; y--; } const k = y + '-' + String(m).padStart(2,'0'); return {l: MON[m-1] + ' ' + String(y).slice(2), v: sum(inRange(L, k+'-01', k+'-'+String(dim(y,m)).padStart(2,'0')))}; });
+    const cat = groupSum(L, r => r.category);
+    const dayN = +t.slice(8), pm = (() => { let y = +t.slice(0,4), m = +t.slice(5,7) - 1; if (m < 1){ m = 12; y--; } return y + '-' + String(m).padStart(2,'0'); })();
+    const curTot = sum(inRange(L, curM + '-01', t)), prevTot = sum(inRange(L, pm + '-01', pm + '-' + String(dayN).padStart(2,'0')));
+    const cmp = [{l:'Previous month (same days)', v: prevTot}, {l:'This month so far', v: curTot}];
+    const blocks = [['cDaily','Daily trend (30 days)', daily],['cWeekly','Weekly trend (12 weeks)', weekly],['cMonthly','Monthly trend (12 months)', monthly]];
+    const hasChart = !!window.Chart;
+    $('#rBody').innerHTML = `<div class="grid g3" style="margin-bottom:14px"><div class="stat"><div class="l">This month so far</div><div class="v num">${money(curTot)}</div></div><div class="stat"><div class="l">Previous (same days)</div><div class="v num">${money(prevTot)}</div></div><div class="stat"><div class="l">All-time</div><div class="v num">${money(sum(L))}</div></div></div>`
+      + blocks.map(([id,t2,data]) => `<div class="card"><h3><i class="fa-solid fa-chart-line"></i> ${t2}</h3>${hasChart ? `<canvas id="${id}" height="180"></canvas>` : colBars(data)}</div>`).join('')
+      + `<div class="card"><h3><i class="fa-solid fa-chart-pie"></i> Category-based income</h3>${hasChart && Object.keys(cat).length ? '<canvas id="cCat" height="220"></canvas>' : ''}${hBars(cat)}</div>`
+      + `<div class="card"><h3><i class="fa-solid fa-code-compare"></i> Current vs previous period</h3>${hasChart ? '<canvas id="cCmp" height="160"></canvas>' : ''}${cmp.map(x => `<div class="kv"><span>${x.l}</span><span class="num">${money(x.v)}</span></div>`).join('')}</div>`;
+    if (!hasChart) return;
+    const grid = {color:'rgba(255,255,255,.08)'}, tick = {color:'#93a4c4'};
+    const opt = {responsive:true, plugins:{legend:{display:false}}, scales:{x:{grid, ticks:tick}, y:{grid, ticks:tick, beginAtZero:true}}};
+    const mk = (id, type, labels, data, extra={}) => { const c = document.getElementById(id); if (!c) return; charts[id] = new Chart(c, {type, data:{labels, datasets:[{data, borderColor:'#22e0ff', backgroundColor: type === 'line' ? 'rgba(34,224,255,.15)' : '#2f7bff', fill:true, tension:.3, borderRadius:6, ...extra}]}, options: extra.opt || opt}); };
+    mk('cDaily','line',daily.map(x=>x.l),daily.map(x=>x.v)); mk('cWeekly','bar',weekly.map(x=>x.l),weekly.map(x=>x.v)); mk('cMonthly','bar',monthly.map(x=>x.l),monthly.map(x=>x.v));
+    mk('cCmp','bar',cmp.map(x=>x.l),cmp.map(x=>x.v),{backgroundColor:['#5b6b92','#22e0ff']});
+    if (Object.keys(cat).length) mk('cCat','doughnut',Object.keys(cat),Object.values(cat),{backgroundColor:['#2f7bff','#22e0ff','#7a5cff','#22d39a','#ffb84d','#ff5d73','#b69cff','#12c4e8'], borderColor:'#0b1636', fill:false, opt:{responsive:true, plugins:{legend:{position:'bottom', labels:{color:'#93a4c4'}}}}});
+  }
+};
+
+/* ---------- PRINT ---------- */
+function printReport(){
+  const p = rp.print; if (!p) return toast('Nothing to print.', 'wa');
+  const list = [...p.list].sort((a,b) => a.date.localeCompare(b.date));
+  const cats = groupSum(list, r => r.category);
+  $('#printArea').innerHTML = `<h1>ZENIX Daily Income Tracker</h1><h2>${esc(p.title)} — ${esc(p.label)}</h2>
+    <p><b>Total income:</b> ${money(sum(list))} &nbsp; <b>Transactions:</b> ${list.length}</p>
+    <h3>Transactions</h3><table><tr><th>Date</th><th>Category</th><th>Reason</th><th class="r">Amount</th></tr>
+    ${list.map(r => `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.category)}</td><td>${esc(r.reason)}</td><td class="r">${money(r.amount)}</td></tr>`).join('') || '<tr><td colspan="4">No records</td></tr>'}</table>
+    <h3>Category breakdown</h3><table><tr><th>Category</th><th class="r">Total</th></tr>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<tr><td>${esc(k)}</td><td class="r">${money(v)}</td></tr>`).join('')}</table>
+    <p style="font-size:11px">Generated ${esc(fmtTime(Date.now()))}</p>`;
+  window.print();
+}
+
+/* ---------- EXPORT / IMPORT ---------- */
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime}), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+function exportCSV(list){
+  if (!list.length) return toast('No records to export for this selection.', 'wa');
+  const head = ['Date','Amount','Currency','Category','Reason','Note','Telegram Status'];
+  const rows = [...list].sort((a,b) => a.date.localeCompare(b.date)).map(r => [r.date, r.amount, 'BDT', r.category, r.reason, r.note || '', r.telegramStatus || 'none'].map(csvCell).join(','));
+  download(`zenix-income-${todayStr()}.csv`, '\uFEFF' + [head.join(','), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+  toast('CSV exported.');
+}
+const cleanSettings = () => ({currency: S.currency, dateFormat: S.dateFormat, weekStart: S.weekStart, telegramEnabled: S.telegramEnabled !== false, theme: S.theme, categories: S.categories});
+function exportJSON(kind){
+  const out = {app:'ZENIX', version:1, exportedAt:new Date().toISOString()};
+  if (kind !== 'settings') out.records = records || {};
+  if (kind !== 'records') out.settings = cleanSettings();
+  download(`zenix-${kind}-${todayStr()}.json`, JSON.stringify(out, null, 2), 'application/json');
+  toast('Backup exported (no passwords or tokens included).');
+}
+function cleanRecord(id, v){
+  if (!/^[-\w]{1,64}$/.test(id) || !v || typeof v !== 'object') return null;
+  const amount = Number(v.amount);
+  if (!validDate(v.date) || !Number.isFinite(amount) || amount <= 0 || amount > 1e12) return null;
+  const category = String(v.category || '').trim().slice(0,40), reason = String(v.reason || '').trim().slice(0,150);
+  if (!category || !reason) return null;
+  const now = Date.now(), ts = x => Number.isFinite(+x) && +x > 0 ? +x : now;
+  const o = {date:v.date, amount:r2(amount), category, reason, note:String(v.note || '').slice(0,1000), createdAt:ts(v.createdAt), updatedAt:ts(v.updatedAt),
+    telegramStatus: ['sent','failed','pending','skipped','none'].includes(v.telegramStatus) ? v.telegramStatus : 'none'};
+  if (v.telegramMessageId != null && Number.isFinite(+v.telegramMessageId)) o.telegramMessageId = +v.telegramMessageId;
+  if (Number.isFinite(+v.telegramSentAt) && +v.telegramSentAt > 0) o.telegramSentAt = +v.telegramSentAt;
+  return o;
+}
+async function handleImport(file){
+  if (!file) return;
+  if (file.size > 20*1048576) return toast('Backup file is too large.', 'er');
+  let obj; try { obj = JSON.parse(await file.text()); } catch(e){ return toast('Invalid backup file: not valid JSON.', 'er'); }
+  if (!obj || typeof obj !== 'object' || obj.app !== 'ZENIX' || (!obj.records && !obj.settings)) return toast('Invalid backup file: not a ZENIX backup.', 'er');
+  let src = obj.records || {}; if (Array.isArray(src)) src = Object.fromEntries(src.map(r => [r && r.id, r]));
+  const fresh = {}, conflicts = {}; let invalid = 0, same = 0;
+  Object.entries(src).forEach(([id, v]) => {
+    const c = cleanRecord(id, v); if (!c){ invalid++; return; }
+    if (records && records[id]){ if (JSON.stringify(records[id]) === JSON.stringify(c)) same++; else conflicts[id] = c; } else fresh[id] = c;
+  });
+  const nf = Object.keys(fresh).length, nc = Object.keys(conflicts).length;
+  const hasSet = !!obj.settings && typeof obj.settings === 'object';
+  const m = modal(`<h3>Import preview</h3>
+    <div class="kv"><span>New records</span><span class="num">${nf}</span></div>
+    <div class="kv"><span>Conflicting IDs</span><span class="num">${nc}</span></div>
+    <div class="kv"><span>Identical (skipped)</span><span class="num">${same}</span></div>
+    <div class="kv"><span>Invalid (skipped)</span><span class="num">${invalid}</span></div>
+    ${nc ? `<label class="f">Conflicting records</label><select class="in" id="imMode"><option value="skip">Keep existing (skip conflicts)</option><option value="over">Overwrite existing with backup</option></select>
+    <label class="sw" id="imOvW" hidden><span>I understand existing data will be replaced</span><input type="checkbox" id="imOk"></label>` : ''}
+    ${hasSet ? `<label class="sw"><span>Also import settings (merges categories)</span><input type="checkbox" id="imSet"></label>` : ''}
+    <div class="row" style="margin-top:16px"><button class="btn sec sp" data-r="0">Cancel</button><button class="btn sp" data-r="1">Import</button></div>`);
+  const mode = $('#imMode', m.el); if (mode) mode.onchange = () => { $('#imOvW', m.el).hidden = mode.value !== 'over'; };
+  m.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    if (b.dataset.r === '0') return m.close();
+    const over = mode && mode.value === 'over';
+    if (over && !$('#imOk', m.el).checked) return toast('Please tick the confirmation to overwrite.', 'wa');
+    const up = {}; Object.entries(fresh).forEach(([id,c]) => up['incomeRecords/' + id] = c);
+    if (over) Object.entries(conflicts).forEach(([id,c]) => up['incomeRecords/' + id] = c);
+    if ($('#imSet', m.el) && $('#imSet', m.el).checked){
+      const s = obj.settings;
+      if (typeof s.currency === 'string' && s.currency.length <= 5) up['settings/currency'] = s.currency;
+      if (['DD/MM/YYYY','YYYY-MM-DD','DD MMM YYYY'].includes(s.dateFormat)) up['settings/dateFormat'] = s.dateFormat;
+      if (['mon','sun','sat'].includes(s.weekStart)) up['settings/weekStart'] = s.weekStart;
+      if (typeof s.telegramEnabled === 'boolean') up['settings/telegramEnabled'] = s.telegramEnabled;
+      if (['blue','cyan','violet'].includes(s.theme)) up['settings/theme'] = s.theme;
+      if (Array.isArray(s.categories)) up['settings/categories'] = [...new Set([...S.categories, ...s.categories.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0,40))])];
+    }
+    if (!Object.keys(up).length){ m.close(); return toast('Nothing to import.', 'wa'); }
+    try { await db.ref().update(up); m.close(); toast(`Import complete (${Object.keys(up).filter(k => k.startsWith('incomeRecords/')).length} records).`); } catch(ex){ toast(dbErr(ex), 'er'); }
+  });
+}
+$('#importFile').onchange = e => { handleImport(e.target.files[0]); e.target.value = ''; };
+
+/* ---------- SETTINGS ---------- */
+views.settings = {
+  build(){
+    const tgOk = !/PASTE/.test(TG_TOKEN + TG_CHAT_ID);
+    $('#view').innerHTML = `<h2 class="pt">Settings</h2>
+    <div class="card"><h3><i class="fa-solid fa-sliders"></i> Preferences</h3>
+      <label class="f" style="margin-top:0">Currency symbol</label><input class="in" id="sCur" maxlength="5" value="${esc(S.currency)}">
+      <label class="f">Date format</label><select class="in" id="sDf">${['DD/MM/YYYY','YYYY-MM-DD','DD MMM YYYY'].map(x => `<option ${S.dateFormat===x?'selected':''}>${x}</option>`).join('')}</select>
+      <label class="f">Week starts on</label><select class="in" id="sWs">${[['mon','Monday'],['sun','Sunday'],['sat','Saturday']].map(([k,l]) => `<option value="${k}" ${S.weekStart===k?'selected':''}>${l}</option>`).join('')}</select>
+      <label class="f">Theme accent</label><select class="in" id="sTh">${[['blue','Neon Blue'],['cyan','Cyan'],['violet','Violet']].map(([k,l]) => `<option value="${k}" ${S.theme===k?'selected':''}>${l}</option>`).join('')}</select>
+      <label class="sw"><span>Send photos to Telegram</span><input type="checkbox" id="sTg" ${S.telegramEnabled !== false ? 'checked' : ''}></label>
+      <p class="note">Telegram bot: ${tgOk ? '<span style="color:var(--ok)">configured</span>' : '<span style="color:var(--er)">not configured</span>'} (token is never shown here)</p>
+    </div>
+    <div class="card"><h3><i class="fa-solid fa-tags"></i> Categories</h3><div id="sCats"></div>
+      <div class="row" style="margin-top:10px"><input class="in sp" id="sNewCat" maxlength="40" placeholder="New category"><button class="btn sm" id="sAddCat"><i class="fa-solid fa-plus"></i> Add</button></div></div>
+    <div class="card"><h3><i class="fa-solid fa-file-export"></i> Export</h3>
+      <div class="grid"><div><label class="f" style="margin-top:0">From (optional)</label><input class="in" type="date" id="xFrom"></div><div><label class="f" style="margin-top:0">To (optional)</label><input class="in" type="date" id="xTo"></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn sec sm sp" id="xCsv"><i class="fa-solid fa-file-csv"></i> CSV</button><button class="btn sec sm sp" id="xRec"><i class="fa-solid fa-database"></i> Records JSON</button><button class="btn sec sm sp" id="xSet"><i class="fa-solid fa-gear"></i> Settings JSON</button></div></div>
+    <div class="card"><h3><i class="fa-solid fa-file-import"></i> Restore</h3><p class="note" style="margin-top:0">Import a ZENIX JSON backup. You will see a preview and conflicts are never overwritten without confirmation.</p>
+      <button class="btn sec blk" id="xImp"><i class="fa-solid fa-upload"></i> Choose backup file</button></div>
+    <div class="card"><h3><i class="fa-solid fa-shield-halved"></i> Security notes</h3>
+      <div class="warn">The Telegram bot token inside index.html is visible to anyone who can open or download this page. A server-less page cannot keep it secret. Use a freshly rotated token, keep this link private, and revoke the token in BotFather if it leaks. Income data is protected by Firebase Authentication + database rules.</div></div>
+    <button class="btn dan blk" id="sOut"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    <p class="note" style="text-align:center">ZENIX • Asia/Dhaka time</p>`;
+    const save = async patch => { try { await db.ref('settings').update(patch); toast('Settings saved.'); } catch(e){ toast(dbErr(e), 'er'); } };
+    $('#sCur').onchange = e => { const v = e.target.value.trim(); if (!v) { e.target.value = S.currency; return toast('Currency symbol cannot be empty.', 'wa'); } save({currency: v.slice(0,5)}); };
+    $('#sDf').onchange = e => save({dateFormat: e.target.value});
+    $('#sWs').onchange = e => save({weekStart: e.target.value});
+    $('#sTh').onchange = e => save({theme: e.target.value});
+    $('#sTg').onchange = e => save({telegramEnabled: e.target.checked});
+    $('#sAddCat').onclick = async () => {
+      const v = $('#sNewCat').value.trim(); if (!v) return toast('Enter a category name.', 'wa');
+      if (allCats().some(c => c.toLowerCase() === v.toLowerCase())) return toast('That category already exists.', 'wa');
+      try { await db.ref('settings/categories').set([...S.categories, v]); $('#sNewCat').value = ''; toast('Category added.'); } catch(e){ toast(dbErr(e), 'er'); }
+    };
+    $('#sCats').onclick = async e => {
+      const b = e.target.closest('[data-cat]'); if (!b) return; const name = b.dataset.cat, act = b.dataset.act;
+      const used = R().filter(r => r.category === name);
+      if (act === 'del'){
+        if (used.length) return toast(`“${name}” is used by ${used.length} record(s). Rename it or change those records first.`, 'wa', 6000);
+        if (S.categories.length <= 1) return toast('Keep at least one category.', 'wa');
+        if (!await confirmDlg('Delete category?', `Delete “${name}”? It is not used by any record.`, 'Delete', true)) return;
+        try { await db.ref('settings/categories').set(S.categories.filter(c => c !== name)); toast('Category deleted.'); } catch(ex){ toast(dbErr(ex), 'er'); }
+      } else {
+        const nn = await promptDlg('Rename category', name); if (nn === null || nn === name) return;
+        if (!nn) return toast('Name cannot be empty.', 'wa');
+        if (allCats().some(c => c.toLowerCase() === nn.toLowerCase() && c !== name)) return toast('That name already exists.', 'wa');
+        const up = {'settings/categories': S.categories.map(c => c === name ? nn : c)};
+        Object.entries(records || {}).forEach(([id, r]) => { if (r.category === name) up[`incomeRecords/${id}/category`] = nn; });
+        try { await db.ref().update(up); toast('Category renamed (records updated).'); } catch(ex){ toast(dbErr(ex), 'er'); }
+      }
+    };
+    $('#xCsv').onclick = () => { const a = $('#xFrom').value, b = $('#xTo').value; if (a && b && a > b) return toast('Start date is after end date.', 'er'); exportCSV(filterList(R(), {...HF, q:'', cat:'', st:'', date:'', min:'', max:'', from:a, to:b})); };
+    $('#xRec').onclick = () => exportJSON('records');
+    $('#xSet').onclick = () => exportJSON('settings');
+    $('#xImp').onclick = () => $('#importFile').click();
+    $('#sOut').onclick = () => logout(true);
+  },
+  update(){
+    const box = $('#sCats'); if (!box) return;
+    box.innerHTML = allCats().map(c => { const n = R().filter(r => r.category === c).length; return `<div class="kv" style="align-items:center"><span style="color:var(--tx)">${esc(c)} <small style="color:var(--mu)">(${n})</small></span><span><button class="btn sec sm" data-cat="${esc(c)}" data-act="ren"><i class="fa-solid fa-pen"></i></button> <button class="btn sec sm" data-cat="${esc(c)}" data-act="del"><i class="fa-solid fa-trash"></i></button></span></div>`; }).join('');
+  }
+};
+</script>
+</body>
+</html>
