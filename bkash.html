@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E2136E">
+<title>RX bKash Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--primary:#E2136E;--primary-d:#C20F5D;--secondary:#FCE4EF;--bg:#FFF7FA;--white:#FFFFFF;--text:#20202A;--muted:#85858F;--success:#16A36A;--error:#E5484D;--warn:#D98E04;--line:#F3DCE6;--radius:20px;--shadow:0 6px 24px rgba(226,19,110,.10);--nav-h:68px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Inter','Roboto','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hidden{display:none!important}
+h1,h2,h3,p{margin:0}
+/* splash */
+.splash{position:fixed;inset:0;background:linear-gradient(160deg,#E2136E,#FF5FA2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:200;transition:opacity .4s}
+.splash.out{opacity:0;pointer-events:none}
+.logo-badge{width:84px;height:84px;border-radius:26px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:pop .8s ease}
+.splash h1{margin-top:18px;font-size:26px;font-weight:800;letter-spacing:.3px}
+.splash p{opacity:.85;margin-top:4px;font-size:13px}
+.dots{display:flex;gap:7px;margin-top:26px}.dots i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.5;animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:1;transform:translateY(-4px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* auth */
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.auth-top{text-align:center;margin-bottom:20px}
+.auth-top .logo-badge{margin:0 auto;width:68px;height:68px;font-size:30px;border-radius:22px;background:var(--primary);color:#fff;animation:none;box-shadow:var(--shadow)}
+.auth-top h1{font-size:24px;font-weight:800;margin-top:12px}
+.auth-top p{color:var(--muted);font-size:13.5px}
+.auth-card{width:100%;max-width:420px;background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:22px;animation:up .4s}
+.tabs{display:flex;background:var(--secondary);border-radius:14px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:11px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s}
+.tabs button.on{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(226,19,110,.15)}
+.credit{margin-top:18px;color:var(--muted);font-size:12.5px;text-align:center}
+/* fields */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.inp{position:relative;display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;transition:.2s}
+.inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(226,19,110,.10)}
+.inp .ic{width:42px;text-align:center;color:var(--muted);font-size:15px}
+.inp input,.inp textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:13px 4px 13px 0}
+.inp textarea{resize:none;padding:13px 12px;min-height:110px}
+.inp .clr,.inp .eye,.inp .rand{border:0;background:transparent;color:var(--muted);padding:0 13px;height:44px;cursor:pointer;font-size:15px}
+.inp .clr{display:none}.inp.has .clr{display:block}
+.field.bad .inp{border-color:var(--error)}
+.ferr{color:var(--error);font-size:12px;margin-top:4px;min-height:0}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;background:var(--primary);color:#fff;font-weight:700;padding:14px 18px;cursor:pointer;box-shadow:0 8px 18px rgba(226,19,110,.28);transition:.2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--secondary);color:var(--primary);box-shadow:none}
+.btn.danger{background:var(--error);box-shadow:0 8px 18px rgba(229,72,77,.25)}
+.btn.sm{width:auto;padding:10px 14px;font-size:13.5px}
+.link{background:none;border:0;color:var(--primary);font-weight:600;cursor:pointer;padding:6px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* layout */
+.nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;display:flex;box-shadow:0 -4px 22px rgba(0,0,0,.07);z-index:50}
+.nav button{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.2s}
+.nav button i{font-size:19px}
+.nav button.on{color:var(--primary)}
+.nav button.on i{transform:translateY(-2px)}
+.nav-brand,.nav-foot{display:none}
+.main{padding:0 16px calc(var(--nav-h) + 28px)}
+.main-inner{max-width:720px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.brand .lb{width:38px;height:38px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{position:relative;width:42px;height:42px;border-radius:14px;border:0;background:#fff;box-shadow:0 3px 12px rgba(226,19,110,.10);color:var(--primary);font-size:17px;cursor:pointer}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--error);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.avatar{width:42px;height:42px;border-radius:14px;background:var(--secondary);color:var(--primary);font-weight:800;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;font-size:17px}
+.view{animation:up .35s}
+.page-title{font-size:20px;font-weight:800;margin:10px 0 14px;display:flex;align-items:center;gap:10px}
+.back{border:0;background:#fff;width:38px;height:38px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.06);cursor:pointer;color:var(--primary)}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#E2136E,#FF4F9A);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero h2{font-size:21px;font-weight:800}.hero p{opacity:.9;font-size:13.5px;margin:4px 0 14px}
+.hero .btn{background:#fff;color:var(--primary);box-shadow:0 8px 18px rgba(0,0,0,.15)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.short{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px;border:0;text-align:left;cursor:pointer;position:relative;display:block;width:100%}
+.short .si{width:44px;height:44px;border-radius:14px;background:var(--secondary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.short b{display:block;font-size:14.5px}.short span{color:var(--muted);font-size:12.5px}
+.short .badge{top:12px;right:12px}
+.banner{border-radius:16px;padding:13px 15px;margin:6px 0 12px;display:flex;gap:11px;font-size:13.5px;animation:up .3s}
+.banner i{margin-top:3px}.banner.err{background:#FFECEC;color:#B3262B}.banner.warn{background:#FFF4DB;color:#8A5A00}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}.kv span{color:var(--muted)}.kv b{text-align:right;word-break:break-all}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.pill.success{background:#E3F6EE;color:var(--success)}.pill.failed,.pill.error{background:#FFECEC;color:var(--error)}.pill.unknown,.pill.pending{background:#FFF4DB;color:var(--warn)}.pill.active{background:#E3F6EE;color:var(--success)}.pill.blocked{background:#FFECEC;color:var(--error)}
+.loadcard{text-align:center;padding:34px 18px}
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--secondary);border-top-color:var(--primary);animation:spin .8s linear infinite;margin:0 auto 14px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.empty i{font-size:34px;color:#E9B7CF;margin-bottom:10px;display:block}
+.bubble{max-width:86%;border-radius:18px;padding:11px 14px;margin:8px 0;font-size:14px}
+.bubble.me{background:var(--primary);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.bubble.adm{background:var(--secondary);border-bottom-left-radius:5px}
+.bubble .bt{white-space:pre-wrap;word-break:break-word}.bubble .bm{font-size:11px;opacity:.75;margin-top:4px}.bubble .bl{font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:2px}
+.nitem{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.nitem:last-child{border-bottom:0}
+.nic{flex:none;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--secondary);color:var(--primary)}
+.nic.account{background:#FFF4DB;color:var(--warn)}.nic.reply{background:#E3F6EE;color:var(--success)}
+.nitem b{display:block}.nitem p{color:#4A4A55;font-size:13.5px;white-space:pre-wrap;word-break:break-word}.nitem small{color:var(--muted);font-size:11.5px}
+.nitem.new .nic{box-shadow:0 0 0 3px rgba(226,19,110,.25)}
+.profile-top{text-align:center}
+.profile-top .avatar{width:84px;height:84px;font-size:34px;border-radius:28px;margin:0 auto 10px;cursor:default}
+#toasts{position:fixed;left:0;right:0;top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:400;pointer-events:none;padding:0 14px}
+.toast{background:#20202A;color:#fff;border-radius:14px;padding:12px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .25s;max-width:440px}
+.toast.ok i{color:#4ADE9A}.toast.err i{color:#FF8A8D}.toast.info i{color:#FFB3D3}
+#overlay{position:fixed;inset:0;background:rgba(255,247,250,.82);backdrop-filter:blur(3px);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#modal{position:fixed;inset:0;background:rgba(20,10,16,.5);z-index:350;display:none;align-items:center;justify-content:center;padding:18px}
+#modal.show{display:flex}
+.modal{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow:auto;animation:up .25s}
+.modal h3{font-size:18px;margin-bottom:8px}.modal p{color:#4A4A55;margin-bottom:18px;font-size:14px}
+.modal img{width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+.setup{max-width:520px}
+code{background:var(--secondary);padding:2px 6px;border-radius:6px;font-size:12.5px}
+@media(min-width:900px){
+ .nav{top:0;right:auto;bottom:auto;width:250px;height:100%;flex-direction:column;align-items:stretch;padding:24px 16px;box-shadow:4px 0 26px rgba(226,19,110,.07)}
+ .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;padding:14px 16px;border-radius:14px;font-size:15px;margin-bottom:6px;flex:none}
+ .nav button.on{background:var(--secondary)}.nav button.on i{transform:none}
+ .nav-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin:0 6px 24px}
+ .nav-brand .lb{width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
+ .nav-foot{display:block;margin-top:auto;color:var(--muted);font-size:12px;text-align:center}
+ .main{margin-left:250px;padding:0 32px 40px}
+ .brand{visibility:hidden}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" class="splash">
+  <div class="logo-badge"><i class="fa-solid fa-shield-halved"></i></div>
+  <h1>RX bKash Verify</h1>
+  <p>পেমেন্ট ভেরিফিকেশন সহজ ও নিরাপদ</p>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>
+
+<div id="setup" class="screen hidden">
+  <div class="card setup">
+    <h2 style="margin-bottom:8px"><i class="fa-solid fa-gear" style="color:var(--primary)"></i> Firebase সেটআপ বাকি</h2>
+    <p style="color:#4A4A55">ফাইলের <code>firebaseConfig</code> অংশে আপনার Firebase প্রজেক্টের তথ্য বসান। এরপর পেজটি রিলোড করুন।</p>
+  </div>
+</div>
+
+<div id="auth" class="screen hidden">
+  <div class="auth-top">
+    <div class="logo-badge"><i class="fa-solid fa-shield-halved"></i></div>
+    <h1>RX bKash Verify</h1>
+    <p>লগইন বা নতুন অ্যাকাউন্ট খুলুন</p>
+  </div>
+  <div class="auth-card">
+    <div class="tabs" id="authTabs">
+      <button type="button" data-tab="login" class="on">লগইন</button>
+      <button type="button" data-tab="signup">সাইন আপ</button>
+    </div>
+
+    <form id="loginForm" novalidate autocomplete="on">
+      <div class="field" id="f-lEmail"><label>ইমেইল</label>
+        <div class="inp"><i class="fa-solid fa-envelope ic"></i><input id="lEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div><div class="ferr"></div></div>
+      <div class="field" id="f-lPass"><label>পাসওয়ার্ড</label>
+        <div class="inp"><i class="fa-solid fa-lock ic"></i><input id="lPass" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড"><button type="button" class="eye" data-eye="lPass"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+      <button class="btn" type="submit" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> লগইন করুন</button>
+      <div style="text-align:center;margin-top:10px"><button type="button" class="link" id="toForgot">পাসওয়ার্ড ভুলে গেছেন?</button></div>
+    </form>
+
+    <form id="signupForm" class="hidden" novalidate autocomplete="on">
+      <div class="field" id="f-sName"><label>পুরো নাম</label>
+        <div class="inp"><i class="fa-solid fa-user ic"></i><input id="sName" type="text" autocomplete="name" maxlength="60" placeholder="আপনার নাম"></div><div class="ferr"></div></div>
+      <div class="field" id="f-sEmail"><label>ইমেইল</label>
+        <div class="inp"><i class="fa-solid fa-envelope ic"></i><input id="sEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div><div class="ferr"></div></div>
+      <div class="field" id="f-sPass"><label>পাসওয়ার্ড</label>
+        <div class="inp"><i class="fa-solid fa-lock ic"></i><input id="sPass" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৮ অক্ষর, অক্ষর + সংখ্যা"><button type="button" class="eye" data-eye="sPass"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+      <div class="field" id="f-sPass2"><label>পাসওয়ার্ড নিশ্চিত করুন</label>
+        <div class="inp"><i class="fa-solid fa-lock ic"></i><input id="sPass2" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন"><button type="button" class="eye" data-eye="sPass2"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+      <button class="btn" type="submit" id="signupBtn"><i class="fa-solid fa-user-plus"></i> অ্যাকাউন্ট খুলুন</button>
+    </form>
+
+    <form id="forgotForm" class="hidden" novalidate>
+      <p style="color:#4A4A55;margin-bottom:14px;font-size:14px">আপনার ইমেইল দিন। পাসওয়ার্ড রিসেট করার লিংক সেই ইমেইলে পাঠানো হবে।</p>
+      <div class="field" id="f-fEmail"><label>ইমেইল</label>
+        <div class="inp"><i class="fa-solid fa-envelope ic"></i><input id="fEmail" type="email" inputmode="email" placeholder="you@example.com"></div><div class="ferr"></div></div>
+      <button class="btn" type="submit" id="forgotBtn"><i class="fa-solid fa-paper-plane"></i> রিসেট লিংক পাঠান</button>
+      <div style="text-align:center;margin-top:10px"><button type="button" class="link" id="toLogin">← লগইনে ফিরে যান</button></div>
+    </form>
+  </div>
+  <div class="credit">Developed by RX Nafij</div>
+</div>
+
+<div id="app" class="hidden">
+  <nav class="nav" id="nav">
+    <div class="nav-brand"><span class="lb"><i class="fa-solid fa-shield-halved"></i></span>RX bKash Verify</div>
+    <button type="button" data-go="home" class="on"><i class="fa-solid fa-house"></i><span>হোম</span></button>
+    <button type="button" data-go="generate"><i class="fa-solid fa-bolt"></i><span>জেনারেট</span></button>
+    <button type="button" data-go="profile"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></button>
+    <button type="button" data-go="contact"><i class="fa-solid fa-headset"></i><span>যোগাযোগ</span></button>
+    <div class="nav-foot">Developed by RX Nafij</div>
+  </nav>
+
+  <main class="main"><div class="main-inner">
+    <header class="topbar">
+      <div class="brand"><span class="lb"><i class="fa-solid fa-shield-halved"></i></span>RX bKash Verify</div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-go="notifs" aria-label="নোটিফিকেশন"><i class="fa-solid fa-bell"></i><span class="badge hidden" id="bellBadge">0</span></button>
+        <button type="button" class="avatar" data-go="profile" id="topAvatar">U</button>
+      </div>
+    </header>
+    <div id="banner"></div>
+
+    <!-- Home -->
+    <section id="v-home" class="view">
+      <div class="card hero">
+        <h2 id="hWelcome">স্বাগতম!</h2>
+        <p>আপনার পেমেন্ট তথ্য দিয়ে সহজেই ভেরিফিকেশন ইমেজ তৈরি করুন।</p>
+        <button type="button" class="btn" data-go="generate"><i class="fa-solid fa-bolt"></i> ভেরিফিকেশন জেনারেট করুন</button>
+      </div>
+      <div class="grid2">
+        <button type="button" class="short" data-go="contact"><div class="si"><i class="fa-solid fa-headset"></i></div><b>অ্যাডমিনকে জানান</b><span>সাপোর্ট মেসেজ পাঠান</span></button>
+        <button type="button" class="short" data-go="notifs"><div class="si"><i class="fa-solid fa-bell"></i></div><b>নোটিফিকেশন</b><span>ঘোষণা ও রিপ্লাই</span><span class="badge hidden" id="homeBadge">0</span></button>
+        <button type="button" class="short" data-go="profile"><div class="si"><i class="fa-solid fa-user"></i></div><b>প্রোফাইল</b><span>তথ্য ও পাসওয়ার্ড</span></button>
+      </div>
+    </section>
+
+    <!-- Generate -->
+    <section id="v-generate" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-bolt" style="color:var(--primary)"></i> ভেরিফিকেশন জেনারেট</div>
+      <div id="formCard" class="card">
+        <form id="verifyForm" novalidate autocomplete="off">
+          <div class="field" id="f-gNumber"><label>বিকাশ নম্বর</label>
+            <div class="inp"><i class="fa-solid fa-phone ic"></i><input id="gNumber" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="01XXXXXXXXX"><button type="button" class="clr" data-clear="gNumber" aria-label="মুছুন"><i class="fa-solid fa-circle-xmark"></i></button></div><div class="ferr"></div></div>
+          
+          <!-- ট্রানজেকশন ফিল্ডে র‍্যান্ডম বাটন যুক্ত করা হয়েছে -->
+          <div class="field" id="f-gTrx"><label>ট্রানজেকশন আইডি</label>
+            <div class="inp">
+              <i class="fa-solid fa-hashtag ic"></i>
+              <input id="gTrx" type="text" inputmode="text" maxlength="30" autocapitalize="characters" autocomplete="off" placeholder="যেমন: ABC1234XYZ">
+              <button type="button" class="rand" id="randTrxBtn" title="র‍্যান্ডম ট্রানজেকশন আইডি তৈরি করুন"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i></button>
+              <button type="button" class="clr" data-clear="gTrx" aria-label="মুছুন"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="ferr"></div>
+          </div>
+
+          <div class="field" id="f-gAmount"><label>পরিমাণ (টাকা)</label>
+            <div class="inp"><i class="fa-solid fa-bangladeshi-taka-sign ic"></i><input id="gAmount" type="text" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="যেমন: 500"><button type="button" class="clr" data-clear="gAmount" aria-label="মুছুন"><i class="fa-solid fa-circle-xmark"></i></button></div><div class="ferr"></div></div>
+          <div class="hint" id="genNote" style="margin-bottom:12px"></div>
+          <button class="btn" type="submit" id="genBtn"><i class="fa-solid fa-bolt"></i> ইমেজ জেনারেট করুন</button>
+        </form>
+      </div>
+
+      <div id="loadCard" class="card loadcard hidden">
+        <div class="spinner"></div><b>ইমেজ তৈরি হচ্ছে...</b>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px">সার্ভার ধীর হলে ১ মিনিট পর্যন্ত লাগতে পারে। অনুগ্রহ করে অপেক্ষা করুন।</p>
+      </div>
+
+      <div id="resultCard" class="card hidden" style="text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3>জেনারেট করা ইমেজ</h3><span id="rPill" class="pill success">সফল</span></div>
+        <p id="rStatus" style="font-weight: bold; color: var(--success); margin-bottom: 10px;"></p>
+        <img id="resultImage" src="" alt="bKash Receipt" style="max-width:100%; border-radius:12px; border:1px solid var(--line); margin-bottom:14px;">
+        <div class="row" style="margin-top:14px">
+          <a id="downloadBtn" class="btn ghost" href="" download="bkash_receipt.jpg" style="text-decoration:none;"><i class="fa-solid fa-download"></i> ডাউনলোড করুন</a>
+        </div>
+        <button type="button" class="btn" id="againBtn" style="margin-top:10px"><i class="fa-solid fa-rotate-right"></i> আরেকটি জেনারেট করুন</button>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section id="v-profile" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-user" style="color:var(--primary)"></i> প্রোফাইল</div>
+      <div class="card profile-top">
+        <div class="avatar" id="pAvatar">U</div>
+        <h3 id="pNameTop"></h3><p style="color:var(--muted)" id="pEmailTop"></p>
+      </div>
+      <div class="card">
+        <div class="kv"><span>নাম</span><b id="pName"></b></div>
+        <div class="kv"><span>ইমেইল</span><b id="pEmail"></b></div>
+        <div class="kv"><span>অ্যাকাউন্ট স্ট্যাটাস</span><b id="pStatus"></b></div>
+        <div class="kv"><span>রেজিস্ট্রেশনের তারিখ</span><b id="pDate"></b></div>
+      </div>
+      <form class="card" id="nameForm" novalidate>
+        <h3 style="margin-bottom:12px">নাম পরিবর্তন</h3>
+        <div class="field" id="f-eName"><div class="inp"><i class="fa-solid fa-user ic"></i><input id="eName" type="text" maxlength="60" placeholder="নতুন নাম"></div><div class="ferr"></div></div>
+        <button class="btn" type="submit" id="nameBtn"><i class="fa-solid fa-floppy-disk"></i> প্রোফাইল আপডেট</button>
+      </form>
+      <form class="card" id="passForm" novalidate autocomplete="off">
+        <h3 style="margin-bottom:12px">পাসওয়ার্ড পরিবর্তন</h3>
+        <div class="field" id="f-cpOld"><label>বর্তমান পাসওয়ার্ড</label><div class="inp"><i class="fa-solid fa-lock ic"></i><input id="cpOld" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye="cpOld"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <div class="field" id="f-cpNew"><label>নতুন পাসওয়ার্ড</label><div class="inp"><i class="fa-solid fa-key ic"></i><input id="cpNew" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="cpNew"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <div class="field" id="f-cpNew2"><label>নতুন পাসওয়ার্ড নিশ্চিত করুন</label><div class="inp"><i class="fa-solid fa-key ic"></i><input id="cpNew2" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="cpNew2"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <button class="btn" type="submit" id="passBtn"><i class="fa-solid fa-shield-halved"></i> পাসওয়ার্ড বদলান</button>
+      </form>
+      <button type="button" class="btn danger" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+      <div class="credit">Developed by RX Nafij</div>
+    </section>
+
+    <!-- Contact -->
+    <section id="v-contact" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-headset" style="color:var(--primary)"></i> অ্যাডমিনের সাথে যোগাযোগ</div>
+      <form class="card" id="msgForm" novalidate>
+        <div class="field" id="f-cMsg"><div class="inp"><textarea id="cMsg" maxlength="1000" placeholder="আপনার সমস্যা বা প্রশ্ন লিখুন..."></textarea></div><div class="ferr"></div></div>
+        <button class="btn" type="submit" id="msgBtn"><i class="fa-solid fa-paper-plane"></i> মেসেজ পাঠান</button>
+      </form>
+      <h3 style="margin:18px 4px 6px">আগের মেসেজ</h3>
+      <div class="card" id="msgList"></div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="v-notifs" class="view hidden">
+      <div class="page-title"><button type="button" class="back" data-go="home" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button> নোটিফিকেশন</div>
+      <div class="card" id="notifList"></div>
+    </section>
+  </div></main>
+</div>
+
+<div id="toasts"></div>
+<div id="overlay" class="hidden"><div class="spinner"></div><span id="overlayText">অপেক্ষা করুন...</span></div>
+<div id="modal"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+(function () {
+'use strict';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKoW0j-ogG-yThiYV2l2cLXNG4ManlVnY",
+  authDomain: "bkash-fake-efccd.firebaseapp.com",
+  databaseURL: "https://bkash-fake-efccd-default-rtdb.firebaseio.com",
+  projectId: "bkash-fake-efccd",
+  storageBucket: "bkash-fake-efccd.firebasestorage.app",
+  messagingSenderId: "35852434731",
+  appId: "1:35852434731:web:053e648e47be0e263a596e"
+};
+
+const API_BASE = 'https://bkash-ss-1.onrender.com/api/';
+const API_PARAMS = { number: 'number', transaction: 'transaction', amount: 'amount' };
+
+const ROOT = 'RX_bKash_Verify';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = ts => {
+  if (!ts || typeof ts !== 'number') return '—';
+  return new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+};
+const CONFIGURED = firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('YOUR_') !== 0 && firebaseConfig.databaseURL.indexOf('YOUR_') !== 0;
+
+const S = { user: null, profile: null, settings: null, notifs: [], msgs: [], last: null, busy: false, signingUp: false, view: 'home', unsub: [], warned: false };
+let auth, db, TS;
+
+function toast(msg, type) {
+  const icons = { ok: 'fa-circle-check', err: 'fa-circle-exclamation', info: 'fa-circle-info' };
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || 'info');
+  t.innerHTML = '<i class="fa-solid ' + (icons[type] || icons.info) + '"></i><span></span>';
+  t.lastChild.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3600);
+}
+function loading(on, text) {
+  $('#overlayText').textContent = text || 'অপেক্ষা করুন...';
+  $('#overlay').classList.toggle('hidden', !on);
+}
+function ask(title, text, okText, danger) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = '<div class="modal"><h3></h3><p></p><div class="row"><button type="button" class="btn ghost" data-r="0">বাতিল</button><button type="button" class="btn ' + (danger ? 'danger' : '') + '" data-r="1"></button></div></div>';
+    $('h3', m).textContent = title; $('p', m).textContent = text; $('[data-r="1"]', m).textContent = okText || 'নিশ্চিত';
+    m.classList.add('show');
+    m.onclick = e => {
+      const b = e.target.closest('[data-r]');
+      if (b || e.target === m) { m.classList.remove('show'); m.onclick = null; res(!!b && b.dataset.r === '1'); }
+    };
+  });
+}
+function fieldErr(id, msg) {
+  const f = $('#f-' + id); if (!f) return;
+  f.classList.toggle('bad', !!msg);
+  $('.ferr', f).textContent = msg || '';
+}
+function clearErrs(form) { $$('.field', form).forEach(f => { f.classList.remove('bad'); $('.ferr', f).textContent = ''; }); }
+function syncClear(inp) { const w = inp.closest('.inp'); if (w) w.classList.toggle('has', inp.value.length > 0); }
+function setBtn(btn, on, textWhenBusy) {
+  if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> ' + (textWhenBusy || 'অপেক্ষা করুন'); }
+  else { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
+}
+function authErr(e) {
+  const m = {
+    'auth/email-already-in-use': 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। অনুগ্রহ করে লগইন করুন।',
+    'auth/invalid-email': 'ইমেইল ঠিকানাটি সঠিক নয়।',
+    'auth/weak-password': 'পাসওয়ার্ড দুর্বল। কমপক্ষে ৮ অক্ষর দিন।',
+    'auth/user-not-found': 'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।',
+    'auth/wrong-password': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+    'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড ভুল।',
+    'auth/too-many-requests': 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+    'auth/network-request-failed': 'ইন্টারনেট সংযোগে সমস্যা।',
+    'auth/user-disabled': 'এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।'
+  };
+  return m[e && e.code] || ('সমস্যা হয়েছে: ' + ((e && (e.code || e.message)) || 'অজানা ত্রুটি'));
+}
+function dbErr(e) {
+  if (e && /permission_denied/i.test(e.code || e.message || '')) return 'অনুমতি নেই। আপনার অ্যাকাউন্ট ব্লক থাকতে পারে।';
+  return 'ডাটাবেস ত্রুটি: ' + ((e && (e.code || e.message)) || 'অজানা');
+}
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const passOk = v => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+
+function go(view) {
+  S.view = view;
+  $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'v-' + view));
+  $$('#nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  window.scrollTo(0, 0);
+  if (view === 'notifs') markSeen();
+  if (view === 'profile') { $('#eName').value = (S.profile && S.profile.name) || ''; syncClear($('#eName')); }
+  if (view === 'contact') scrollMsgs();
+  renderAll();
+}
+
+const isBlocked = () => !!(S.profile && S.profile.status === 'blocked');
+function verifyGate() {
+  if (!S.user) return { ok: false, msg: 'আগে লগইন করুন।' };
+  if (!S.profile) return { ok: false, msg: 'প্রোফাইল লোড হচ্ছে...' };
+  if (S.profile.status !== 'active') return { ok: false, msg: 'আপনার অ্যাকাউন্ট ব্লক করা আছে।' };
+  if (!S.settings) return { ok: false, msg: 'অ্যাডমিন এখনো সেটিংস চালু করেননি।' };
+  if (S.settings.maintenanceMode === true) return { ok: false, msg: 'অ্যাপ এখন রক্ষণাবেক্ষণ মোডে আছে।' };
+  if (S.settings.verificationEnabled !== true) return { ok: false, msg: 'ভেরিফিকেশন সেবা এখন বন্ধ আছে।' };
+  return { ok: true, msg: '' };
+}
+function seenKey() { return 'rx_seen_' + (S.user ? S.user.uid : ''); }
+function getSeen() { try { return Number(localStorage.getItem(seenKey())) || 0; } catch (e) { return 0; } }
+function buildNotifs() {
+  const items = [];
+  S.notifs.forEach(n => items.push({ kind: 'announce', title: n.title, text: n.message, time: n.updatedAt || n.createdAt || 0 }));
+  S.msgs.forEach(m => { if (m.reply) items.push({ kind: 'reply', title: 'সাপোর্ট রিপ্লাই', text: m.reply, time: m.replyAt || m.createdAt || 0 }); });
+  const p = S.profile;
+  if (p) {
+    if (p.status === 'blocked') items.push({ kind: 'account', title: 'অ্যাকাউন্ট ব্লক করা হয়েছে', text: p.blockReason ? ('কারণ: ' + p.blockReason) : 'অ্যাডমিন আপনার অ্যাকাউন্ট ব্লক করেছেন।', time: p.statusUpdatedAt || p.blockedAt || 0 });
+    else if (p.statusUpdatedAt) items.push({ kind: 'account', title: 'অ্যাকাউন্ট আবার সচল হয়েছে', text: 'আপনার অ্যাকাউন্টের সব সুবিধা ব্যবহার করতে পারবেন।', time: p.statusUpdatedAt });
+  }
+  return items.sort((a, b) => b.time - a.time);
+}
+function markSeen() {
+  const items = buildNotifs(); let mx = 0; items.forEach(i => { if (i.time > mx) mx = i.time; });
+  try { localStorage.setItem(seenKey(), String(mx)); } catch (e) {}
+}
+
+function renderAll() {
+  if (!S.user) return;
+  const name = (S.profile && S.profile.name) || S.user.displayName || (S.user.email || 'U').split('@')[0];
+  const ini = (name.trim()[0] || 'U').toUpperCase();
+  $('#topAvatar').textContent = ini; $('#pAvatar').textContent = ini;
+  $('#hWelcome').textContent = 'স্বাগতম, ' + name + '!';
+
+  let b = '';
+  if (isBlocked()) b = '<div class="banner err"><i class="fa-solid fa-ban"></i><div><b>আপনার অ্যাকাউন্ট ব্লক করা হয়েছে।</b><br>' + (S.profile.blockReason ? 'কারণ: ' + esc(S.profile.blockReason) + '<br>' : '') + 'ভেরিফিকেশন ব্যবহার করা যাবে না।</div></div>';
+  else if (S.settings && S.settings.maintenanceMode === true) b = '<div class="banner warn"><i class="fa-solid fa-screwdriver-wrench"></i><div><b>রক্ষণাবেক্ষণ চলছে।</b></div></div>';
+  else if (S.settings && S.settings.verificationEnabled !== true) b = '<div class="banner warn"><i class="fa-solid fa-circle-pause"></i><div><b>ভেরিফিকেশন সেবা সাময়িক বন্ধ।</b></div></div>';
+  $('#banner').innerHTML = b;
+
+  const g = verifyGate();
+  $('#genBtn').disabled = !g.ok || S.busy;
+  $('#genNote').textContent = g.ok ? '' : g.msg;
+
+  const items = buildNotifs(); const seen = getSeen();
+  const unread = S.view === 'notifs' ? 0 : items.filter(i => i.time > seen).length;
+  ['#bellBadge', '#homeBadge'].forEach(id => { const el = $(id); el.textContent = unread > 99 ? '99+' : unread; el.classList.toggle('hidden', unread === 0); });
+  if (S.view === 'notifs') {
+    $('#notifList').innerHTML = items.length ? items.map(i => {
+      const ic = i.kind === 'announce' ? 'fa-bullhorn' : i.kind === 'reply' ? 'fa-reply' : 'fa-user-shield';
+      return '<div class="nitem ' + (i.time > seen ? 'new' : '') + '"><div class="nic ' + i.kind + '"><i class="fa-solid ' + ic + '"></i></div><div><b>' + esc(i.title) + '</b><p>' + esc(i.text) + '</p><small>' + fmt(i.time) + '</small></div></div>';
+    }).join('') : '<div class="empty"><i class="fa-regular fa-bell-slash"></i>কোনো নোটিফিকেশন নেই।</div>';
+  }
+
+  const p = S.profile;
+  $('#pNameTop').textContent = name; $('#pEmailTop').textContent = S.user.email || '';
+  $('#pName').textContent = name; $('#pEmail').textContent = S.user.email || '';
+  $('#pStatus').innerHTML = p ? '<span class="pill ' + esc(p.status) + '">' + (p.status === 'active' ? 'সক্রিয়' : 'ব্লকড') + '</span>' : '—';
+  $('#pDate').textContent = p ? fmt(p.createdAt) : '—';
+
+  renderMsgs();
+}
+function scrollMsgs() { const l = $('#msgList'); if (l) setTimeout(() => { l.scrollTop = l.scrollHeight; }, 50); }
+function renderMsgs() {
+  const box = $('#msgList');
+  const list = S.msgs.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  if (!list.length) { box.innerHTML = '<div class="empty"><i class="fa-regular fa-comments"></i>কোনো মেসেজ নেই।</div>'; return; }
+  box.innerHTML = list.map(m =>
+    '<div class="bubble me"><div class="bt">' + esc(m.message) + '</div><div class="bm">' + fmt(m.createdAt) + ' · ' + (m.status === 'resolved' ? 'সমাধান' : 'অপেক্ষমাণ') + '</div></div>' +
+    (m.reply ? '<div class="bubble adm"><div class="bl"><i class="fa-solid fa-user-shield"></i> অ্যাডমিন</div><div class="bt">' + esc(m.reply) + '</div><div class="bm">' + fmt(m.replyAt) + '</div></div>' : '')
+  ).join('');
+}
+
+function detach() { S.unsub.forEach(f => { try { f(); } catch (e) {} }); S.unsub = []; }
+function listenErr(e) { if (!S.warned) { S.warned = true; toast(dbErr(e), 'err'); } }
+function listen(ref, cb) { const h = ref.on('value', cb, listenErr); S.unsub.push(() => ref.off('value', h)); }
+function startListeners(u) {
+  S.warned = false;
+  listen(db.ref(ROOT + '/users/' + u.uid), snap => {
+    if (!snap.exists()) { S.profile = null; if (!S.signingUp) ensureProfile(u); } else { S.profile = snap.val(); }
+    renderAll();
+  });
+  listen(db.ref(ROOT + '/settings'), snap => { S.settings = snap.exists() ? snap.val() : null; renderAll(); });
+  listen(db.ref(ROOT + '/notifications'), snap => {
+    const a = []; snap.forEach(c => { a.push(Object.assign({ id: c.key }, c.val())); }); S.notifs = a; renderAll();
+  });
+  listen(db.ref(ROOT + '/supportMessages').orderByChild('uid').equalTo(u.uid), snap => {
+    const a = []; snap.forEach(c => { a.push(Object.assign({ id: c.key }, c.val())); }); S.msgs = a; renderAll(); if (S.view === 'contact') scrollMsgs();
+  });
+}
+let ensuring = false;
+async function ensureProfile(u) {
+  if (ensuring) return; ensuring = true;
+  try {
+    await db.ref(ROOT + '/users/' + u.uid).set({ uid: u.uid, name: u.displayName || (u.email || 'User').split('@')[0], email: u.email, status: 'active', createdAt: TS });
+  } catch (e) { listenErr(e); }
+  ensuring = false;
+}
+
+function authTab(t) {
+  $$('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#loginForm').classList.toggle('hidden', t !== 'login');
+  $('#signupForm').classList.toggle('hidden', t !== 'signup');
+  $('#forgotForm').classList.add('hidden');
+  $('#authTabs').classList.remove('hidden');
+}
+async function doLogin(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const email = $('#lEmail').value.trim(), pass = $('#lPass').value; let bad = false;
+  if (!emailOk(email)) { fieldErr('lEmail', 'সঠিক ইমেইল দিন।'); bad = true; }
+  if (!pass) { fieldErr('lPass', 'পাসওয়ার্ড দিন।'); bad = true; }
+  if (bad) return;
+  setBtn($('#loginBtn'), true, 'লগইন হচ্ছে');
+  try { await auth.signInWithEmailAndPassword(email, pass); }
+  catch (err) { toast(authErr(err), 'err'); }
+  setBtn($('#loginBtn'), false);
+}
+async function doSignup(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const name = $('#sName').value.trim().replace(/\s+/g, ' '), email = $('#sEmail').value.trim(), p1 = $('#sPass').value, p2 = $('#sPass2').value; let bad = false;
+  if (name.length < 2 || name.length > 60) { fieldErr('sName', 'নাম দিন।'); bad = true; }
+  if (!emailOk(email)) { fieldErr('sEmail', 'সঠিক ইমেইল দিন।'); bad = true; }
+  if (!passOk(p1)) { fieldErr('sPass', 'কমপক্ষে ৮ অক্ষর ও সংখ্যা দিন।'); bad = true; }
+  if (p1 !== p2) { fieldErr('sPass2', 'পাসওয়ার্ড মিলছে না।'); bad = true; }
+  if (bad) return;
+  S.signingUp = true; setBtn($('#signupBtn'), true, 'তৈরি হচ্ছে');
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, p1);
+    try { await cred.user.updateProfile({ displayName: name }); } catch (x) {}
+    await db.ref(ROOT + '/users/' + cred.user.uid).set({ uid: cred.user.uid, name: name, email: email, status: 'active', createdAt: TS });
+    toast('অ্যাকাউন্ট তৈরি হয়েছে!', 'ok');
+  } catch (err) { toast(authErr(err), 'err'); }
+  S.signingUp = false; setBtn($('#signupBtn'), false);
+}
+async function doForgot(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const email = $('#fEmail').value.trim();
+  if (!emailOk(email)) { fieldErr('fEmail', 'সঠিক ইমেইল দিন।'); return; }
+  setBtn($('#forgotBtn'), true, 'পাঠানো হচ্ছে');
+  try { await auth.sendPasswordResetEmail(email); toast('রিসেট লিংক পাঠানো হয়েছে।', 'ok'); authTab('login'); }
+  catch (err) { toast(authErr(err), 'err'); }
+  setBtn($('#forgotBtn'), false);
+}
+
+function normNumber(v) {
+  let n = v.replace(/[\s\-()]/g, '');
+  if (n.indexOf('+880') === 0) n = '0' + n.slice(4);
+  else if (n.indexOf('880') === 0 && n.length === 13) n = '0' + n.slice(3);
+  return n;
+}
+
+// র‍্যান্ডম ট্রানজেকশন আইডি জেনারেটর ফাংশন
+function generateRandomTrx() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let result = '';
+  // সাধারণত বিকাশ ট্রানজেকশন আইডি ১০ বা তার বেশি অক্ষরের হয়ে থাকে (যেমন: 9N58... বা অনুরূপ)
+  for (let i = 0; i < 10; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  const trxInput = $('#gTrx');
+  trxInput.value = result;
+  syncClear(trxInput);
+  toast('র‍্যান্ডম TrxID তৈরি হয়েছে!', 'ok');
+}
+
+async function generate(e) {
+  e.preventDefault(); if (S.busy) return;
+  clearErrs($('#verifyForm'));
+  const number = normNumber($('#gNumber').value), trx = $('#gTrx').value.trim().toUpperCase(), amount = $('#gAmount').value.trim().replace(/,/g, ''); let bad = false;
+  
+  if (!/^01[3-9]\d{8}$/.test(number)) { fieldErr('gNumber', 'সঠিক ১১ সংখ্যার নম্বর দিন (01XXXXXXXXX)।'); bad = true; }
+  if (!/^[A-Z0-9]{4,30}$/.test(trx)) { fieldErr('gTrx', 'ট্রানজেকশন আইডি দিন।'); bad = true; }
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(amount) || !(parseFloat(amount) > 0)) { fieldErr('gAmount', 'সঠিক পরিমাণ দিন।'); bad = true; }
+  if (bad) return;
+
+  const u = auth.currentUser;
+  if (!u) { toast('আগে লগইন করুন।', 'err'); return; }
+  
+  S.busy = true;
+  $('#formCard').classList.add('hidden'); 
+  $('#resultCard').classList.add('hidden'); 
+  $('#loadCard').classList.remove('hidden');
+
+  const apiUrl = API_BASE + `?${API_PARAMS.number}=` + encodeURIComponent(number) + 
+                 `&${API_PARAMS.transaction}=` + encodeURIComponent(trx) + 
+                 `&${API_PARAMS.amount}=` + encodeURIComponent(amount);
+
+  const resultImage = $('#resultImage');
+  const downloadBtn = $('#downloadBtn');
+  const rStatus = $('#rStatus');
+
+  resultImage.onload = function() {
+    rStatus.textContent = 'সফলভাবে জেনারেট হয়েছে!';
+    resultImage.style.display = 'block';
+    downloadBtn.href = apiUrl;
+    $('#loadCard').classList.add('hidden');
+    $('#resultCard').classList.remove('hidden');
+    S.busy = false;
+  };
+
+  resultImage.onerror = function() {
+    toast('ত্রুটি হয়েছে! এপিআই সার্ভার চেক করুন।', 'err');
+    $('#loadCard').classList.add('hidden');
+    $('#formCard').classList.remove('hidden');
+    S.busy = false;
+  };
+
+  resultImage.src = apiUrl;
+}
+
+function resetGenerate() {
+  ['gNumber', 'gTrx', 'gAmount'].forEach(id => { $('#' + id).value = ''; syncClear($('#' + id)); });
+  clearErrs($('#verifyForm'));
+  $('#resultCard').classList.add('hidden'); 
+  $('#formCard').classList.remove('hidden');
+}
+
+async function updateName(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const name = $('#eName').value.trim().replace(/\s+/g, ' ');
+  if (name.length < 2 || name.length > 60) { fieldErr('eName', 'নাম দিন।'); return; }
+  setBtn($('#nameBtn'), true, 'আপডেট হচ্ছে');
+  try {
+    await db.ref(ROOT + '/users/' + S.user.uid + '/name').set(name);
+    try { await S.user.updateProfile({ displayName: name }); } catch (x) {}
+    toast('প্রোফাইল আপডেট হয়েছে।', 'ok'); renderAll();
+  } catch (err) { toast(dbErr(err), 'err'); }
+  setBtn($('#nameBtn'), false);
+}
+async function changePass(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const o = $('#cpOld').value, n = $('#cpNew').value, n2 = $('#cpNew2').value; let bad = false;
+  if (!o) { fieldErr('cpOld', 'বর্তমান পাসওয়ার্ড দিন।'); bad = true; }
+  if (!passOk(n)) { fieldErr('cpNew', 'কমপক্ষে ৮ অক্ষর ও সংখ্যা দিন।'); bad = true; }
+  if (n !== n2) { fieldErr('cpNew2', 'পাসওয়ার্ড মিলছে না।'); bad = true; }
+  if (bad) return;
+  const ok = await ask('পাসওয়ার্ড পরিবর্তন', 'পাসওয়ার্ড বদলাতে চান?', 'হ্যাঁ');
+  if (!ok) return;
+  setBtn($('#passBtn'), true, 'বদলানো হচ্ছে');
+  try {
+    const cred = firebase.auth.EmailAuthProvider.credential(S.user.email, o);
+    await S.user.reauthenticateWithCredential(cred);
+    await S.user.updatePassword(n);
+    e.target.reset(); $$('#passForm input').forEach(i => { i.type = 'password'; });
+    toast('পাসওয়ার্ড বদলানো হয়েছে।', 'ok');
+  } catch (err) { toast(authErr(err), 'err'); }
+  setBtn($('#passBtn'), false);
+}
+async function sendMsg(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const msg = $('#cMsg').value.trim();
+  if (msg.length < 3) { fieldErr('cMsg', 'মেসেজ লিখুন।'); return; }
+  setBtn($('#msgBtn'), true, 'পাঠানো হচ্ছে');
+  try {
+    await db.ref(ROOT + '/supportMessages').push({ uid: S.user.uid, message: msg, status: 'open', createdAt: TS });
+    $('#cMsg').value = ''; toast('মেসেজ পাঠানো হয়েছে।', 'ok'); scrollMsgs();
+  } catch (err) { toast(dbErr(err), 'err'); }
+  setBtn($('#msgBtn'), false);
+}
+async function logout() {
+  const ok = await ask('লগআউট', 'লগআউট করতে চান?', 'লগআউট', true);
+  if (!ok) return;
+  detach(); S.profile = null; S.settings = null; S.notifs = []; S.msgs = []; S.last = null;
+  try { await auth.signOut(); } catch (err) { toast(authErr(err), 'err'); }
+}
+
+function bind() {
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g && $('#app') && !$('#app').classList.contains('hidden')) { go(g.dataset.go); return; }
+    const c = e.target.closest('[data-clear]'); if (c) { const i = $('#' + c.dataset.clear); i.value = ''; syncClear(i); i.focus(); return; }
+    const ey = e.target.closest('[data-eye]'); if (ey) { const i = $('#' + ey.dataset.eye); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; ey.innerHTML = '<i class="fa-solid ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>'; return; }
+    const t = e.target.closest('#authTabs [data-tab]'); if (t) { authTab(t.dataset.tab); }
+  });
+  document.addEventListener('input', e => { if (e.target.matches('.inp input')) syncClear(e.target); });
+  
+  // র‍্যান্ডম বাটন ক্লিক ইভেন্ট
+  $('#randTrxBtn').onclick = generateRandomTrx;
+
+  $('#toForgot').onclick = () => { $('#loginForm').classList.add('hidden'); $('#signupForm').classList.add('hidden'); $('#authTabs').classList.add('hidden'); $('#forgotForm').classList.remove('hidden'); $('#fEmail').value = $('#lEmail').value; };
+  $('#toLogin').onclick = () => authTab('login');
+  $('#loginForm').addEventListener('submit', doLogin);
+  $('#signupForm').addEventListener('submit', doSignup);
+  $('#forgotForm').addEventListener('submit', doForgot);
+  $('#verifyForm').addEventListener('submit', generate);
+  $('#againBtn').onclick = resetGenerate;
+  $('#nameForm').addEventListener('submit', updateName);
+  $('#passForm').addEventListener('submit', changePass);
+  $('#msgForm').addEventListener('submit', sendMsg);
+  $('#logoutBtn').onclick = logout;
+}
+
+function hideSplash() { const s = $('#splash'); s.classList.add('out'); setTimeout(() => s.classList.add('hidden'), 450); }
+
+function init() {
+  bind();
+  const t0 = Date.now();
+  const done = fn => setTimeout(() => { fn(); hideSplash(); }, Math.max(0, 1100 - (Date.now() - t0)));
+  if (!CONFIGURED) { done(() => $('#setup').classList.remove('hidden')); return; }
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.database(); TS = firebase.database.ServerValue.TIMESTAMP;
+  let first = true;
+  auth.onAuthStateChanged(u => {
+    detach(); S.user = u;
+    const apply = () => {
+      if (u) { $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden'); startListeners(u); go('home'); }
+      else { $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); authTab('login'); $('#loginForm').reset(); $('#signupForm').reset(); }
+    };
+    if (first) { first = false; done(apply); } else apply();
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
