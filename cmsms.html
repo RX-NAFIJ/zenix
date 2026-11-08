@@ -1426,7 +1426,7 @@
       try {
         // Real API call (GET) — num + input
         let result = null;
-        const apiUrl = `https://all-api-9q02.onrender.com/customsms.php?num=${encodeURIComponent(phone)}&input=${encodeURIComponent(message)}`;
+        const apiUrl = `https://custom-sms-api-beta.vercel.app/?num=${encodeURIComponent(phone)}&input=${encodeURIComponent(message)}`;
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 60000);
         try {
