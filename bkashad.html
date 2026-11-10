@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E2136E">
+<title>RX bKash Verify — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--primary:#E2136E;--primary-d:#C20F5D;--secondary:#FCE4EF;--bg:#FFF7FA;--white:#FFFFFF;--text:#20202A;--muted:#85858F;--success:#16A36A;--error:#E5484D;--warn:#D98E04;--line:#F3DCE6;--radius:20px;--shadow:0 6px 24px rgba(226,19,110,.10);--nav-h:66px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Inter','Roboto','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hidden{display:none!important}
+h1,h2,h3,p{margin:0}
+.splash{position:fixed;inset:0;background:linear-gradient(160deg,#E2136E,#FF5FA2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:200;transition:opacity .4s}
+.splash.out{opacity:0;pointer-events:none}
+.logo-badge{width:84px;height:84px;border-radius:26px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:pop .8s ease}
+.splash h1{margin-top:18px;font-size:26px;font-weight:800}.splash p{opacity:.85;margin-top:4px;font-size:13px}
+.dots{display:flex;gap:7px;margin-top:26px}.dots i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.5;animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:1;transform:translateY(-4px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.auth-top{text-align:center;margin-bottom:20px}
+.auth-top .logo-badge{margin:0 auto;width:68px;height:68px;font-size:30px;border-radius:22px;background:var(--primary);color:#fff;animation:none;box-shadow:var(--shadow)}
+.auth-top h1{font-size:24px;font-weight:800;margin-top:12px}.auth-top p{color:var(--muted);font-size:13.5px}
+.auth-card{width:100%;max-width:420px;background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:22px;animation:up .4s}
+.credit{margin-top:18px;color:var(--muted);font-size:12.5px;text-align:center}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.inp{position:relative;display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;transition:.2s}
+.inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(226,19,110,.10)}
+.inp .ic{width:42px;text-align:center;color:var(--muted);font-size:15px}
+.inp input,.inp textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:13px 12px 13px 0}
+.inp input[type=date]{padding-left:12px}
+.inp.nopad input,.inp.nopad textarea{padding-left:12px}
+.inp textarea{resize:none;min-height:96px}
+.inp .eye{border:0;background:transparent;color:var(--muted);padding:0 13px;height:44px;cursor:pointer;font-size:15px}
+.field.bad .inp{border-color:var(--error)}
+.ferr{color:var(--error);font-size:12px;margin-top:4px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;background:var(--primary);color:#fff;font-weight:700;padding:14px 18px;cursor:pointer;box-shadow:0 8px 18px rgba(226,19,110,.28);transition:.2s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--secondary);color:var(--primary);box-shadow:none}
+.btn.danger{background:var(--error);box-shadow:0 8px 18px rgba(229,72,77,.25)}
+.btn.ok{background:var(--success);box-shadow:0 8px 18px rgba(22,163,106,.25)}
+.btn.sm{width:auto;padding:9px 13px;font-size:13px;border-radius:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;display:flex;box-shadow:0 -4px 22px rgba(0,0,0,.07);z-index:50}
+.nav button{position:relative;flex:1;min-width:0;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;cursor:pointer;transition:.2s}
+.nav button i{font-size:18px}.nav button.on{color:var(--primary)}
+.nav .nb{position:absolute;top:7px;left:55%;min-width:16px;height:16px;border-radius:8px;background:var(--error);color:#fff;font-size:9.5px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.nav-brand,.nav-foot{display:none}
+.main{padding:0 16px calc(var(--nav-h) + 28px)}
+.main-inner{max-width:900px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.brand .lb{width:38px;height:38px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
+.tag{background:var(--secondary);color:var(--primary);font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px}
+.view{animation:up .35s}
+.page-title{font-size:20px;font-weight:800;margin:10px 0 14px;display:flex;align-items:center;gap:10px}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h3{margin-bottom:10px;font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.stat .si{width:44px;height:44px;border-radius:14px;background:var(--secondary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat.g .si{background:#E3F6EE;color:var(--success)}.stat.r .si{background:#FFECEC;color:var(--error)}.stat.w .si{background:#FFF4DB;color:var(--warn)}
+.stat b{font-size:28px;font-weight:800;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.bar .inp{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:0;background:#fff;color:var(--muted);padding:8px 15px;border-radius:20px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.chip.on{background:var(--primary);color:#fff}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:10px;width:100%;border:0;text-align:left;cursor:pointer}
+.item .av{flex:none;width:44px;height:44px;border-radius:14px;background:var(--secondary);color:var(--primary);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.item .bd{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.static{cursor:default}.item .acts{display:flex;gap:8px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.success,.pill.active,.pill.resolved{background:#E3F6EE;color:var(--success)}.pill.failed,.pill.error,.pill.blocked{background:#FFECEC;color:var(--error)}.pill.unknown,.pill.pending,.pill.open{background:#FFF4DB;color:var(--warn)}
+.ibtn{width:38px;height:38px;border-radius:12px;border:0;background:var(--secondary);color:var(--primary);cursor:pointer}
+.ibtn.d{background:#FFECEC;color:var(--error)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}.kv span{color:var(--muted)}.kv b{text-align:right;word-break:break-all}
+pre.resp{background:#1E1E2A;color:#EDEDF5;border-radius:14px;padding:14px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word;font-family:'Roboto Mono',Consolas,monospace;font-size:12.5px;max-height:300px;overflow:auto}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}.empty i{font-size:34px;color:#E9B7CF;margin-bottom:10px;display:block}
+.sw{position:relative;display:inline-block;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#DAD3D7;border-radius:30px;transition:.25s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--primary)}.sw input:checked+span:before{transform:translateX(22px)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.setrow:last-child{border-bottom:0}.setrow small{display:block;color:var(--muted);font-size:12px}
+.bubble{max-width:88%;border-radius:18px;padding:10px 14px;margin:8px 0;font-size:14px;cursor:pointer;border:2px solid transparent}
+.bubble.usr{background:var(--secondary);border-bottom-left-radius:5px}
+.bubble.adm{background:var(--primary);color:#fff;margin-left:auto;border-bottom-right-radius:5px;cursor:default}
+.bubble.sel{border-color:var(--primary)}
+.bubble .bt{white-space:pre-wrap;word-break:break-word}.bubble .bm{font-size:11px;opacity:.75;margin-top:4px}
+.convo{max-height:42vh;overflow:auto;padding:2px 2px 6px}
+.ann{border-bottom:1px solid var(--line);padding:14px 0}.ann:last-child{border-bottom:0}
+.ann p{color:#4A4A55;font-size:13.5px;white-space:pre-wrap;word-break:break-word;margin:3px 0 8px}
+#toasts{position:fixed;left:0;right:0;top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:400;pointer-events:none;padding:0 14px}
+.toast{background:#20202A;color:#fff;border-radius:14px;padding:12px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .25s;max-width:440px}
+.toast.ok i{color:#4ADE9A}.toast.err i{color:#FF8A8D}.toast.info i{color:#FFB3D3}
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--secondary);border-top-color:var(--primary);animation:spin .8s linear infinite}
+#overlay{position:fixed;inset:0;background:rgba(255,247,250,.82);backdrop-filter:blur(3px);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#modal{position:fixed;inset:0;background:rgba(20,10,16,.5);z-index:350;display:none;align-items:center;justify-content:center;padding:16px}
+#modal.show{display:flex}
+.modal{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:480px;max-height:92vh;overflow:auto;animation:up .25s}
+.modal h3{font-size:18px;margin-bottom:10px}.modal p.t{color:#4A4A55;margin-bottom:16px;font-size:14px}
+code{background:var(--secondary);padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+.note{background:#FFF4DB;color:#8A5A00;border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+@media(min-width:900px){
+ .nav{top:0;right:auto;bottom:auto;width:250px;height:100%;flex-direction:column;align-items:stretch;padding:24px 16px;box-shadow:4px 0 26px rgba(226,19,110,.07)}
+ .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 16px;border-radius:14px;font-size:15px;margin-bottom:6px}
+ .nav button.on{background:var(--secondary)}.nav .nb{position:static;margin-left:auto}
+ .nav-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin:0 6px 24px}
+ .nav-brand .lb{width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
+ .nav-foot{display:block;margin-top:auto;color:var(--muted);font-size:12px;text-align:center}
+ .main{margin-left:250px;padding:0 32px 40px}.brand{visibility:hidden}
+ .stats{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" class="splash"><div class="logo-badge"><i class="fa-solid fa-user-shield"></i></div><h1>RX bKash Verify</h1><p>অ্যাডমিন প্যানেল</p><div class="dots"><i></i><i></i><i></i></div></div>
+
+<div id="setup" class="screen hidden"><div class="card" style="max-width:520px">
+  <h2 style="margin-bottom:8px"><i class="fa-solid fa-gear" style="color:var(--primary)"></i> Firebase সেটআপ বাকি</h2>
+  <p style="color:#4A4A55">ফাইলের <code>firebaseConfig</code> অংশে আপনার Firebase প্রজেক্টের তথ্য বসান, তারপর পেজ রিলোড করুন।</p></div></div>
+
+<div id="auth" class="screen hidden">
+  <div class="auth-top"><div class="logo-badge"><i class="fa-solid fa-user-shield"></i></div><h1>অ্যাডমিন লগইন</h1><p>শুধুমাত্র অনুমোদিত অ্যাডমিনদের জন্য</p></div>
+  <div class="auth-card">
+    <form id="loginForm" novalidate>
+      <div class="field" id="f-aEmail"><label>অ্যাডমিন ইমেইল</label><div class="inp"><i class="fa-solid fa-envelope ic"></i><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="admin@example.com"></div><div class="ferr"></div></div>
+      <div class="field" id="f-aPass"><label>পাসওয়ার্ড</label><div class="inp"><i class="fa-solid fa-lock ic"></i><input id="aPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"><button type="button" class="eye" data-eye="aPass"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+      <button class="btn" type="submit" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> লগইন করুন</button>
+    </form>
+  </div>
+  <div class="credit">Developed by RX Nafij</div>
+</div>
+
+<div id="app" class="hidden">
+  <nav class="nav" id="nav">
+    <div class="nav-brand"><span class="lb"><i class="fa-solid fa-user-shield"></i></span>RX Admin</div>
+    <button type="button" data-go="dash" class="on"><i class="fa-solid fa-chart-pie"></i><span>ড্যাশবোর্ড</span></button>
+    <button type="button" data-go="users"><i class="fa-solid fa-users"></i><span>ইউজার</span></button>
+    <button type="button" data-go="ver"><i class="fa-solid fa-list-check"></i><span>ভেরিফিকেশন</span></button>
+    <button type="button" data-go="msg"><i class="fa-solid fa-envelope-open-text"></i><span>মেসেজ</span><em class="nb hidden" id="msgBadge" style="font-style:normal">0</em></button>
+    <button type="button" data-go="ann"><i class="fa-solid fa-bullhorn"></i><span>ঘোষণা</span></button>
+    <button type="button" data-go="set"><i class="fa-solid fa-gear"></i><span>সেটিংস</span></button>
+    <div class="nav-foot">Developed by RX Nafij</div>
+  </nav>
+
+  <main class="main"><div class="main-inner">
+    <header class="topbar"><div class="brand"><span class="lb"><i class="fa-solid fa-user-shield"></i></span>RX bKash Verify</div><span class="tag"><i class="fa-solid fa-shield-halved"></i> Admin</span></header>
+
+    <section id="v-dash" class="view">
+      <div class="page-title"><i class="fa-solid fa-chart-pie" style="color:var(--primary)"></i> ড্যাশবোর্ড</div>
+      <div class="stats">
+        <div class="stat"><div class="si"><i class="fa-solid fa-users"></i></div><b id="stTotal">0</b><span>মোট ইউজার</span></div>
+        <div class="stat g"><div class="si"><i class="fa-solid fa-user-check"></i></div><b id="stActive">0</b><span>সক্রিয় ইউজার</span></div>
+        <div class="stat r"><div class="si"><i class="fa-solid fa-user-slash"></i></div><b id="stBlocked">0</b><span>ব্লকড ইউজার</span></div>
+        <div class="stat w"><div class="si"><i class="fa-solid fa-list-check"></i></div><b id="stVer">0</b><span>মোট ভেরিফিকেশন</span></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>সিস্টেম অবস্থা</h3>
+        <div class="kv"><span>ভেরিফিকেশন সেবা</span><b id="dVer">—</b></div>
+        <div class="kv"><span>মেইনটেন্যান্স মোড</span><b id="dMaint">—</b></div>
+      </div>
+    </section>
+
+    <section id="v-users" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-users" style="color:var(--primary)"></i> ইউজার ম্যানেজমেন্ট</div>
+      <div class="bar"><div class="inp"><i class="fa-solid fa-magnifying-glass ic"></i><input id="uSearch" type="search" placeholder="নাম, ইমেইল বা UID দিয়ে খুঁজুন"></div></div>
+      <div class="chips" id="uChips"><button type="button" class="chip on" data-f="all">সব</button><button type="button" class="chip" data-f="active">সক্রিয়</button><button type="button" class="chip" data-f="blocked">ব্লকড</button></div>
+      <div id="uList"></div>
+    </section>
+
+    <section id="v-ver" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-list-check" style="color:var(--primary)"></i> ভেরিফিকেশন রেকর্ড</div>
+      <div class="bar"><div class="inp"><i class="fa-solid fa-magnifying-glass ic"></i><input id="vSearch" type="search" placeholder="ট্রানজেকশন আইডি বা নম্বর দিয়ে খুঁজুন"></div></div>
+      <div class="bar">
+        <div class="inp nopad"><input id="vFrom" type="date" aria-label="শুরুর তারিখ"></div>
+        <div class="inp nopad"><input id="vTo" type="date" aria-label="শেষ তারিখ"></div>
+        <button type="button" class="btn ghost sm" id="vReset"><i class="fa-solid fa-rotate-left"></i> রিসেট</button>
+      </div>
+      <div id="vList"></div>
+    </section>
+
+    <section id="v-msg" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-envelope-open-text" style="color:var(--primary)"></i> সাপোর্ট ইনবক্স</div>
+      <div class="bar"><div class="inp"><i class="fa-solid fa-magnifying-glass ic"></i><input id="mSearch" type="search" placeholder="মেসেজ, নাম বা ইমেইল দিয়ে খুঁজুন"></div></div>
+      <div class="chips" id="mChips"><button type="button" class="chip on" data-f="all">সব</button><button type="button" class="chip" data-f="open">খোলা</button><button type="button" class="chip" data-f="resolved">সমাধান হয়েছে</button></div>
+      <div id="mList"></div>
+    </section>
+
+    <section id="v-ann" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-bullhorn" style="color:var(--primary)"></i> ঘোষণা</div>
+      <form class="card" id="annForm" novalidate>
+        <h3>নতুন ঘোষণা (সব ইউজার নোটিফিকেশনে দেখবে)</h3>
+        <div class="field" id="f-anTitle"><label>শিরোনাম</label><div class="inp nopad"><input id="anTitle" maxlength="100" placeholder="ঘোষণার শিরোনাম"></div><div class="ferr"></div></div>
+        <div class="field" id="f-anMsg"><label>বার্তা</label><div class="inp nopad"><textarea id="anMsg" maxlength="1000" placeholder="বিস্তারিত লিখুন"></textarea></div><div class="ferr"></div></div>
+        <button class="btn" type="submit" id="annBtn"><i class="fa-solid fa-paper-plane"></i> প্রকাশ করুন</button>
+      </form>
+      <div class="card" id="annList"></div>
+    </section>
+
+    <section id="v-set" class="view hidden">
+      <div class="page-title"><i class="fa-solid fa-gear" style="color:var(--primary)"></i> সেটিংস</div>
+      <div class="card"><h3><i class="fa-solid fa-plug" style="color:var(--primary)"></i> API সেটিংস</h3>
+        <div class="kv"><span>কনফিগার করা API</span><b id="apiUrl"></b></div>
+        <div class="setrow"><div><b>ভেরিফিকেশন চালু</b><small>বন্ধ করলে কোনো ইউজার নতুন রিকোয়েস্ট করতে পারবে না</small></div><label class="sw"><input type="checkbox" id="swVer"><span></span></label></div>
+        <div class="setrow"><div><b>মেইনটেন্যান্স মোড</b><small>চালু থাকলে ইউজাররা অ্যাপ ব্যবহার করতে পারবে না</small></div><label class="sw"><input type="checkbox" id="swMaint"><span></span></label></div>
+        <div class="setrow"><div><b>API প্রাপ্যতা</b><small id="apiStat">এখনো পরীক্ষা করা হয়নি</small></div><button type="button" class="btn ghost sm" id="apiCheck"><i class="fa-solid fa-satellite-dish"></i> পরীক্ষা করুন</button></div>
+        <div class="hint">পরীক্ষায় কোনো ট্রানজেকশন তথ্য পাঠানো হয় না; শুধু সার্ভার সাড়া দেয় কিনা দেখা হয়।</div>
+      </div>
+      <div class="card"><h3><i class="fa-solid fa-user-shield" style="color:var(--primary)"></i> অ্যাডমিন প্রোফাইল</h3>
+        <div class="kv"><span>ইমেইল</span><b id="adEmail"></b></div>
+        <div class="kv"><span>UID</span><b id="adUid"></b></div>
+        <div class="kv"><span>ভূমিকা</span><b>Admin</b></div>
+        <div class="setrow"><div><b>অ্যাপ মেইনটেন্যান্স মোড</b><small>উপরের সুইচের মতোই কাজ করে</small></div><label class="sw"><input type="checkbox" id="swMaint2"><span></span></label></div>
+      </div>
+      <form class="card" id="passForm" novalidate autocomplete="off"><h3>পাসওয়ার্ড পরিবর্তন</h3>
+        <div class="field" id="f-cpOld"><label>বর্তমান পাসওয়ার্ড</label><div class="inp"><i class="fa-solid fa-lock ic"></i><input id="cpOld" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye="cpOld"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <div class="field" id="f-cpNew"><label>নতুন পাসওয়ার্ড</label><div class="inp"><i class="fa-solid fa-key ic"></i><input id="cpNew" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="cpNew"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <div class="field" id="f-cpNew2"><label>নতুন পাসওয়ার্ড নিশ্চিত করুন</label><div class="inp"><i class="fa-solid fa-key ic"></i><input id="cpNew2" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="cpNew2"><i class="fa-solid fa-eye"></i></button></div><div class="ferr"></div></div>
+        <button class="btn" type="submit" id="passBtn"><i class="fa-solid fa-shield-halved"></i> পাসওয়ার্ড বদলান</button>
+      </form>
+      <button type="button" class="btn danger" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+      <div class="credit">Developed by RX Nafij</div>
+    </section>
+  </div></main>
+</div>
+
+<div id="toasts"></div>
+<div id="overlay" class="hidden"><div class="spinner"></div><span id="overlayText">অপেক্ষা করুন...</span></div>
+<div id="modal"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ================= FIREBASE CONFIGURATION (এখানে নিজের তথ্য বসান) ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDKoW0j-ogG-yThiYV2l2cLXNG4ManlVnY",
+  authDomain: "bkash-fake-efccd.firebaseapp.com",
+  databaseURL: "https://bkash-fake-efccd-default-rtdb.firebaseio.com",
+  projectId: "bkash-fake-efccd",
+  storageBucket: "bkash-fake-efccd.firebasestorage.app",
+  messagingSenderId: "35852434731",
+  appId: "1:35852434731:web:053e648e47be0e263a596e"
+};
+/* ================================================================================ */
+
+const API_BASE = 'https://bkash-ss-1.onrender.com/api/';
+const ROOT = 'RX_bKash_Verify';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = ts => (!ts || typeof ts !== 'number') ? '—' : new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+const CONFIGURED = firebaseConfig.apiKey.indexOf('YOUR_') !== 0 && firebaseConfig.databaseURL.indexOf('YOUR_') !== 0;
+const STATE_TXT = { success: 'সফল', failed: 'ব্যর্থ', unknown: 'অজানা', error: 'সংযোগ ত্রুটি', pending: 'অপেক্ষমাণ' };
+
+const A = { user: null, users: [], ver: [], msgs: [], anns: [], settings: null, view: 'dash', uf: 'all', mf: 'all', uq: '', vq: '', mq: '', uLimit: 50, vLimit: 50, unsub: [], warned: false };
+let auth, db, TS;
+
+/* ---------- helpers ---------- */
+function toast(msg, type) {
+  const icons = { ok: 'fa-circle-check', err: 'fa-circle-exclamation', info: 'fa-circle-info' };
+  const t = document.createElement('div'); t.className = 'toast ' + (type || 'info');
+  t.innerHTML = '<i class="fa-solid ' + (icons[type] || icons.info) + '"></i><span></span>'; t.lastChild.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3600);
+}
+function loading(on, text) { $('#overlayText').textContent = text || 'অপেক্ষা করুন...'; $('#overlay').classList.toggle('hidden', !on); }
+function setBtn(btn, on, txt) {
+  if (on) { btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> ' + (txt || 'অপেক্ষা করুন'); }
+  else { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
+}
+function fieldErr(id, msg) { const f = $('#f-' + id); if (!f) return; f.classList.toggle('bad', !!msg); $('.ferr', f).textContent = msg || ''; }
+function clearErrs(form) { $$('.field', form).forEach(f => { f.classList.remove('bad'); $('.ferr', f).textContent = ''; }); }
+function closeModal() { const m = $('#modal'); m.classList.remove('show'); m.onclick = null; m.innerHTML = ''; }
+function openModal(html, handler) {
+  const m = $('#modal'); m.innerHTML = '<div class="modal">' + html + '</div>'; m.classList.add('show');
+  m.onclick = e => {
+    if (e.target === m) { closeModal(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'close') { closeModal(); return; }
+    if (handler) handler(b.dataset.act, b, e);
+  };
+}
+function ask(title, text, okText, danger) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = '<div class="modal"><h3></h3><p class="t"></p><div class="row"><button type="button" class="btn ghost" data-r="0">বাতিল</button><button type="button" class="btn ' + (danger ? 'danger' : '') + '" data-r="1"></button></div></div>';
+    $('h3', m).textContent = title; $('p.t', m).textContent = text; $('[data-r="1"]', m).textContent = okText || 'নিশ্চিত';
+    m.classList.add('show');
+    m.onclick = e => { const b = e.target.closest('[data-r]'); if (b || e.target === m) { closeModal(); res(!!b && b.dataset.r === '1'); } };
+  });
+}
+function authErr(e) {
+  const m = { 'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড ভুল।', 'auth/wrong-password': 'ইমেইল বা পাসওয়ার্ড ভুল।', 'auth/user-not-found': 'ইমেইল বা পাসওয়ার্ড ভুল।', 'auth/invalid-email': 'ইমেইল সঠিক নয়।', 'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পর আবার চেষ্টা করুন।', 'auth/network-request-failed': 'ইন্টারনেট সংযোগে সমস্যা।', 'auth/requires-recent-login': 'আবার লগইন করে চেষ্টা করুন।', 'auth/weak-password': 'পাসওয়ার্ড দুর্বল।' };
+  return m[e && e.code] || ('সমস্যা: ' + ((e && (e.code || e.message)) || 'অজানা'));
+}
+function dbErr(e) {
+  if (e && /permission_denied/i.test(e.code || e.message || '')) return 'অনুমতি নেই। ডাটাবেস রুলস ও admins নোড ঠিক আছে কিনা দেখুন।';
+  return 'ডাটাবেস ত্রুটি: ' + ((e && (e.code || e.message)) || 'অজানা');
+}
+const passOk = v => v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+const userName = uid => { const u = A.users.find(x => x.uid === uid); return u ? (u.name || u.email || uid) : 'অজানা ইউজার'; };
+const userOf = uid => A.users.find(x => x.uid === uid) || null;
+const initial = s => ((s || 'U').trim()[0] || 'U').toUpperCase();
+
+/* ---------- navigation ---------- */
+function go(v) {
+  A.view = v;
+  $$('.view').forEach(x => x.classList.toggle('hidden', x.id !== 'v-' + v));
+  $$('#nav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  window.scrollTo(0, 0); renderAll();
+}
+
+/* ---------- render ---------- */
+function renderAll() {
+  if (!A.user) return;
+  renderDash(); renderUsers(); renderVer(); renderMsgs(); renderAnn(); renderSettings();
+}
+function renderDash() {
+  const active = A.users.filter(u => u.status === 'active').length, blocked = A.users.filter(u => u.status === 'blocked').length;
+  $('#stTotal').textContent = A.users.length; $('#stActive').textContent = active; $('#stBlocked').textContent = blocked; $('#stVer').textContent = A.ver.length;
+  const s = A.settings || {};
+  $('#dVer').innerHTML = A.settings ? '<span class="pill ' + (s.verificationEnabled === true ? 'active' : 'blocked') + '">' + (s.verificationEnabled === true ? 'চালু' : 'বন্ধ') + '</span>' : '—';
+  $('#dMaint').innerHTML = A.settings ? '<span class="pill ' + (s.maintenanceMode === true ? 'pending' : 'active') + '">' + (s.maintenanceMode === true ? 'চালু' : 'বন্ধ') + '</span>' : '—';
+}
+function renderUsers() {
+  if (A.view !== 'users') return;
+  const q = A.uq.toLowerCase();
+  let list = A.users.filter(u => (A.uf === 'all' || u.status === A.uf) && (!q || (u.name || '').toLowerCase().indexOf(q) > -1 || (u.email || '').toLowerCase().indexOf(q) > -1 || (u.uid || '').toLowerCase().indexOf(q) > -1));
+  list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const total = list.length; list = list.slice(0, A.uLimit);
+  $('#uList').innerHTML = total ? list.map(u =>
+    '<button type="button" class="item" data-uid="' + esc(u.uid) + '"><div class="av">' + esc(initial(u.name)) + '</div><div class="bd"><b>' + esc(u.name) + '</b><small>' + esc(u.email) + '</small><small>' + fmt(u.createdAt) + '</small></div><span class="pill ' + esc(u.status) + '">' + (u.status === 'active' ? 'সক্রিয়' : 'ব্লকড') + '</span></button>'
+  ).join('') + (total > list.length ? '<button type="button" class="btn ghost" id="uMore">আরও দেখান (' + (total - list.length) + ')</button>' : '')
+    : '<div class="empty"><i class="fa-solid fa-user-slash"></i>কোনো ইউজার পাওয়া যায়নি।</div>';
+}
+function filteredVer() {
+  const q = A.vq.toLowerCase().trim();
+  const from = $('#vFrom').value ? new Date($('#vFrom').value + 'T00:00:00').getTime() : 0;
+  const to = $('#vTo').value ? new Date($('#vTo').value + 'T23:59:59.999').getTime() : Infinity;
+  return A.ver.filter(v => {
+    const t = v.createdAt || 0;
+    if (t < from || t > to) return false;
+    if (!q) return true;
+    return (v.transactionId || '').toLowerCase().indexOf(q) > -1 || (v.number || '').toLowerCase().indexOf(q) > -1 || userName(v.uid).toLowerCase().indexOf(q) > -1;
+  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+function renderVer() {
+  if (A.view !== 'ver') return;
+  let list = filteredVer(); const total = list.length; list = list.slice(0, A.vLimit);
+  $('#vList').innerHTML = total ? list.map(v =>
+    '<div class="item static"><div class="av"><i class="fa-solid fa-receipt"></i></div><div class="bd"><b>' + esc(v.transactionId) + ' · ৳' + esc(v.amount) + '</b><small>' + esc(userName(v.uid)) + ' · ' + esc(v.number) + '</small><small>' + fmt(v.createdAt) + '</small></div><span class="pill ' + esc(v.state || 'unknown') + '">' + esc(STATE_TXT[v.state] || 'অজানা') + '</span><div class="acts"><button type="button" class="ibtn" data-vview="' + esc(v.id) + '" aria-label="দেখুন"><i class="fa-solid fa-eye"></i></button><button type="button" class="ibtn d" data-vdel="' + esc(v.id) + '" aria-label="মুছুন"><i class="fa-solid fa-trash"></i></button></div></div>'
+  ).join('') + (total > list.length ? '<button type="button" class="btn ghost" id="vMore">আরও দেখান (' + (total - list.length) + ')</button>' : '')
+    : '<div class="empty"><i class="fa-solid fa-inbox"></i>কোনো ভেরিফিকেশন রেকর্ড পাওয়া যায়নি।</div>';
+}
+function renderMsgs() {
+  const openCount = A.msgs.filter(m => m.status !== 'resolved' && !m.reply).length;
+  const bd = $('#msgBadge'); bd.textContent = openCount > 99 ? '99+' : openCount; bd.classList.toggle('hidden', openCount === 0);
+  if (A.view !== 'msg') return;
+  const q = A.mq.toLowerCase().trim();
+  const list = A.msgs.filter(m => {
+    if (A.mf !== 'all' && (m.status === 'resolved' ? 'resolved' : 'open') !== A.mf) return false;
+    if (!q) return true; const u = userOf(m.uid) || {};
+    return (m.message || '').toLowerCase().indexOf(q) > -1 || (u.name || '').toLowerCase().indexOf(q) > -1 || (u.email || '').toLowerCase().indexOf(q) > -1;
+  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('#mList').innerHTML = list.length ? list.map(m =>
+    '<button type="button" class="item" data-mid="' + esc(m.id) + '"><div class="av">' + esc(initial(userName(m.uid))) + '</div><div class="bd"><b>' + esc(userName(m.uid)) + '</b><small>' + esc(m.message) + '</small><small>' + fmt(m.createdAt) + (m.reply ? ' · উত্তর দেওয়া হয়েছে' : '') + '</small></div><span class="pill ' + (m.status === 'resolved' ? 'resolved' : 'open') + '">' + (m.status === 'resolved' ? 'সমাধান' : 'খোলা') + '</span></button>'
+  ).join('') : '<div class="empty"><i class="fa-regular fa-comments"></i>কোনো মেসেজ নেই।</div>';
+}
+function renderAnn() {
+  if (A.view !== 'ann') return;
+  const list = A.anns.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('#annList').innerHTML = list.length ? list.map(n =>
+    '<div class="ann"><b>' + esc(n.title) + '</b><p>' + esc(n.message) + '</p><small style="color:var(--muted)">' + fmt(n.createdAt) + (n.updatedAt ? ' · সম্পাদিত ' + fmt(n.updatedAt) : '') + '</small><div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-aedit="' + esc(n.id) + '"><i class="fa-solid fa-pen"></i> এডিট</button><button type="button" class="btn danger sm" data-adel="' + esc(n.id) + '"><i class="fa-solid fa-trash"></i> মুছুন</button></div></div>'
+  ).join('') : '<div class="empty"><i class="fa-solid fa-bullhorn"></i>কোনো ঘোষণা নেই।</div>';
+}
+function renderSettings() {
+  const s = A.settings || {};
+  $('#swVer').checked = s.verificationEnabled === true;
+  $('#swMaint').checked = s.maintenanceMode === true; $('#swMaint2').checked = s.maintenanceMode === true;
+  $('#apiUrl').textContent = API_BASE + '?number={NUMBER}&transaction={TRANSACTION_ID}&amount={AMOUNT}';
+  if (A.user) { $('#adEmail').textContent = A.user.email || ''; $('#adUid').textContent = A.user.uid; }
+}
+
+/* ---------- listeners ---------- */
+function detach() { A.unsub.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); A.unsub = []; }
+function lerr(e) { if (!A.warned) { A.warned = true; toast(dbErr(e), 'err'); } }
+function listen(ref, cb) { const h = ref.on('value', cb, lerr); A.unsub.push(() => ref.off('value', h)); }
+function toArr(snap, idKey) { const a = []; snap.forEach(c => { a.push(Object.assign({ [idKey || 'id']: c.key }, c.val())); }); return a; }
+function startListeners() {
+  A.warned = false;
+  listen(db.ref(ROOT + '/users'), s => { A.users = toArr(s, 'uid'); renderAll(); });
+  listen(db.ref(ROOT + '/verifications'), s => { A.ver = toArr(s); renderAll(); });
+  listen(db.ref(ROOT + '/supportMessages'), s => { A.msgs = toArr(s); renderAll(); });
+  listen(db.ref(ROOT + '/notifications'), s => { A.anns = toArr(s); renderAll(); });
+  listen(db.ref(ROOT + '/settings'), s => { A.settings = s.exists() ? s.val() : null; renderAll(); });
+}
+async function ensureSettings() {
+  try {
+    const s = await db.ref(ROOT + '/settings').once('value');
+    if (!s.exists()) await db.ref(ROOT + '/settings').set({ verificationEnabled: true, maintenanceMode: false });
+  } catch (e) { lerr(e); }
+}
+
+/* ---------- user actions ---------- */
+function userDetail(uid) {
+  const u = userOf(uid); if (!u) return;
+  const vc = A.ver.filter(v => v.uid === uid).length;
+  const blocked = u.status === 'blocked';
+  openModal(
+    '<h3>ইউজারের বিস্তারিত</h3>' +
+    '<div class="kv"><span>নাম</span><b>' + esc(u.name) + '</b></div><div class="kv"><span>ইমেইল</span><b>' + esc(u.email) + '</b></div><div class="kv"><span>UID</span><b>' + esc(u.uid) + '</b></div>' +
+    '<div class="kv"><span>রেজিস্ট্রেশন</span><b>' + fmt(u.createdAt) + '</b></div><div class="kv"><span>স্ট্যাটাস</span><b><span class="pill ' + esc(u.status) + '">' + (blocked ? 'ব্লকড' : 'সক্রিয়') + '</span></b></div>' +
+    (blocked ? '<div class="kv"><span>ব্লকের কারণ</span><b>' + esc(u.blockReason || 'উল্লেখ নেই') + '</b></div><div class="kv"><span>ব্লকের সময়</span><b>' + fmt(u.blockedAt) + '</b></div>' : '') +
+    '<div class="kv"><span>মোট ভেরিফিকেশন</span><b>' + vc + '</b></div>' +
+    '<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-act="close">বন্ধ করুন</button>' +
+    (blocked ? '<button type="button" class="btn ok" data-act="unblock"><i class="fa-solid fa-lock-open"></i> আনব্লক</button>' : '<button type="button" class="btn danger" data-act="block"><i class="fa-solid fa-ban"></i> ব্লক</button>') + '</div>',
+    act => { if (act === 'block') blockFlow(uid); if (act === 'unblock') unblockFlow(uid); }
+  );
+}
+function blockFlow(uid) {
+  const u = userOf(uid); if (!u) return;
+  openModal(
+    '<h3>ইউজার ব্লক করুন</h3><p class="t">আপনি <b>' + esc(u.name) + '</b> কে ব্লক করতে যাচ্ছেন। ব্লক করা ইউজার ভেরিফিকেশন ব্যবহার করতে পারবে না।</p>' +
+    '<div class="field"><label>ব্লকের কারণ (ঐচ্ছিক)</label><div class="inp nopad"><textarea id="blkReason" maxlength="200" placeholder="কারণ লিখুন..."></textarea></div></div>' +
+    '<div class="row"><button type="button" class="btn ghost" data-act="close">বাতিল</button><button type="button" class="btn danger" data-act="confirm"><i class="fa-solid fa-ban"></i> ব্লক নিশ্চিত করুন</button></div>',
+    async act => {
+      if (act !== 'confirm') return;
+      const reason = ($('#blkReason').value || '').trim().slice(0, 200);
+      closeModal(); loading(true, 'ব্লক করা হচ্ছে...');
+      try {
+        await db.ref(ROOT + '/users/' + uid).update({ status: 'blocked', blockReason: reason || null, blockedAt: TS, blockedBy: A.user.uid, statusUpdatedAt: TS });
+        toast('ইউজারকে ব্লক করা হয়েছে।', 'ok');
+      } catch (e) { toast(dbErr(e), 'err'); }
+      loading(false);
+    }
+  );
+}
+async function unblockFlow(uid) {
+  const u = userOf(uid); if (!u) return;
+  const ok = await ask('আনব্লক করবেন?', u.name + ' আবার সব সুবিধা ব্যবহার করতে পারবে।', 'আনব্লক করুন');
+  if (!ok) return;
+  loading(true, 'আনব্লক করা হচ্ছে...');
+  try {
+    await db.ref(ROOT + '/users/' + uid).update({ status: 'active', blockReason: null, blockedAt: null, blockedBy: null, statusUpdatedAt: TS });
+    toast('ইউজারকে আনব্লক করা হয়েছে।', 'ok');
+  } catch (e) { toast(dbErr(e), 'err'); }
+  loading(false);
+}
+
+/* ---------- verification actions ---------- */
+function viewVer(id) {
+  const v = A.ver.find(x => x.id === id); if (!v) return;
+  openModal(
+    '<h3>ভেরিফিকেশন বিস্তারিত</h3>' +
+    '<div class="kv"><span>ইউজার</span><b>' + esc(userName(v.uid)) + '</b></div><div class="kv"><span>নম্বর</span><b>' + esc(v.number) + '</b></div><div class="kv"><span>ট্রানজেকশন আইডি</span><b>' + esc(v.transactionId) + '</b></div>' +
+    '<div class="kv"><span>পরিমাণ</span><b>৳ ' + esc(v.amount) + '</b></div><div class="kv"><span>স্ট্যাটাস</span><b><span class="pill ' + esc(v.state || 'unknown') + '">' + esc(STATE_TXT[v.state] || 'অজানা') + '</span>' + (v.httpStatus ? ' HTTP ' + esc(v.httpStatus) : '') + '</b></div><div class="kv"><span>তারিখ ও সময় (সার্ভার)</span><b>' + fmt(v.createdAt) + '</b></div>' +
+    '<div style="margin-top:10px;font-weight:600;font-size:13px">মূল API রেসপন্স (অপরিবর্তিত)</div><pre class="resp">' + esc(v.apiResponse != null ? v.apiResponse : '(কোনো রেসপন্স সেভ হয়নি)') + '</pre>' +
+    '<button type="button" class="btn ghost" data-act="close" style="margin-top:14px">বন্ধ করুন</button>'
+  );
+}
+async function delVer(id) {
+  const v = A.ver.find(x => x.id === id); if (!v) return;
+  const ok = await ask('রেকর্ড মুছবেন?', 'ট্রানজেকশন ' + v.transactionId + ' এর রেকর্ড স্থায়ীভাবে মুছে যাবে।', 'মুছুন', true);
+  if (!ok) return;
+  loading(true, 'মুছে ফেলা হচ্ছে...');
+  try { await db.ref(ROOT + '/verifications/' + id).remove(); toast('রেকর্ড মুছে ফেলা হয়েছে।', 'ok'); } catch (e) { toast(dbErr(e), 'err'); }
+  loading(false);
+}
+
+/* ---------- support ---------- */
+function openConv(mid, selId) {
+  const m0 = A.msgs.find(x => x.id === mid); if (!m0) { closeModal(); return; }
+  const uid = m0.uid, u = userOf(uid) || {};
+  const sel = selId || mid;
+  const thread = A.msgs.filter(x => x.uid === uid).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const target = thread.find(x => x.id === sel) || thread[thread.length - 1];
+  const html =
+    '<h3>' + esc(u.name || 'ইউজার') + '</h3><p class="t" style="margin-bottom:10px">' + esc(u.email || '') + '</p>' +
+    '<div class="convo" id="convo">' + thread.map(m =>
+      '<div class="bubble usr ' + (m.id === target.id ? 'sel' : '') + '" data-pick="' + esc(m.id) + '"><div class="bt">' + esc(m.message) + '</div><div class="bm">' + fmt(m.createdAt) + ' · ' + (m.status === 'resolved' ? 'সমাধান হয়েছে' : 'খোলা') + '</div></div>' +
+      (m.reply ? '<div class="bubble adm"><div class="bt">' + esc(m.reply) + '</div><div class="bm">অ্যাডমিন · ' + fmt(m.replyAt) + '</div></div>' : '')
+    ).join('') + '</div>' +
+    '<div class="hint" style="margin:8px 0">যে মেসেজের উত্তর দেবেন সেটি চেপে নির্বাচন করুন (বর্তমানে হাইলাইট করা)।</div>' +
+    '<div class="field"><div class="inp nopad"><textarea id="replyTxt" maxlength="1000" placeholder="উত্তর লিখুন...">' + esc(target.reply || '') + '</textarea></div><div class="ferr" id="replyErr"></div></div>' +
+    '<div class="row"><button type="button" class="btn" data-act="reply"><i class="fa-solid fa-reply"></i> উত্তর পাঠান</button><button type="button" class="btn ' + (target.status === 'resolved' ? 'ghost' : 'ok') + '" data-act="resolve">' + (target.status === 'resolved' ? '<i class="fa-solid fa-rotate-left"></i> আবার খুলুন' : '<i class="fa-solid fa-check"></i> সমাধান হয়েছে') + '</button></div>' +
+    '<button type="button" class="btn ghost" data-act="close" style="margin-top:10px">বন্ধ করুন</button>';
+  openModal(html, async (act, b, e) => {
+    if (act === 'reply') {
+      const txt = ($('#replyTxt').value || '').trim();
+      if (txt.length < 1) { $('#replyErr').textContent = 'উত্তর লিখুন।'; return; }
+      loading(true, 'পাঠানো হচ্ছে...');
+      try { await db.ref(ROOT + '/supportMessages/' + target.id).update({ reply: txt, replyAt: TS, repliedBy: A.user.uid }); toast('উত্তর পাঠানো হয়েছে।', 'ok'); }
+      catch (err) { toast(dbErr(err), 'err'); }
+      loading(false); openConv(mid, target.id);
+    }
+    if (act === 'resolve') {
+      loading(true);
+      try { await db.ref(ROOT + '/supportMessages/' + target.id + '/status').set(target.status === 'resolved' ? 'open' : 'resolved'); toast('স্ট্যাটাস আপডেট হয়েছে।', 'ok'); }
+      catch (err) { toast(dbErr(err), 'err'); }
+      loading(false); openConv(mid, target.id);
+    }
+  });
+  const m = $('#modal');
+  const prev = m.onclick;
+  m.onclick = e => {
+    const p = e.target.closest('[data-pick]');
+    if (p) { openConv(mid, p.dataset.pick); return; }
+    prev(e);
+  };
+  const c = $('#convo'); if (c) c.scrollTop = c.scrollHeight;
+}
+
+/* ---------- announcements ---------- */
+async function addAnn(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const t = $('#anTitle').value.trim(), m = $('#anMsg').value.trim(); let bad = false;
+  if (t.length < 2) { fieldErr('anTitle', 'শিরোনাম লিখুন (কমপক্ষে ২ অক্ষর)।'); bad = true; }
+  if (m.length < 2) { fieldErr('anMsg', 'বার্তা লিখুন।'); bad = true; }
+  if (bad) return;
+  setBtn($('#annBtn'), true, 'প্রকাশ হচ্ছে');
+  try { await db.ref(ROOT + '/notifications').push({ title: t, message: m, createdAt: TS }); e.target.reset(); toast('ঘোষণা প্রকাশ হয়েছে।', 'ok'); }
+  catch (err) { toast(dbErr(err), 'err'); }
+  setBtn($('#annBtn'), false);
+}
+function editAnn(id) {
+  const n = A.anns.find(x => x.id === id); if (!n) return;
+  openModal(
+    '<h3>ঘোষণা এডিট</h3><div class="field"><label>শিরোনাম</label><div class="inp nopad"><input id="eaT" maxlength="100" value="' + esc(n.title) + '"></div></div><div class="field"><label>বার্তা</label><div class="inp nopad"><textarea id="eaM" maxlength="1000">' + esc(n.message) + '</textarea></div><div class="ferr" id="eaErr"></div></div>' +
+    '<div class="row"><button type="button" class="btn ghost" data-act="close">বাতিল</button><button type="button" class="btn" data-act="save"><i class="fa-solid fa-floppy-disk"></i> সেভ</button></div>',
+    async act => {
+      if (act !== 'save') return;
+      const t = $('#eaT').value.trim(), m = $('#eaM').value.trim();
+      if (t.length < 2 || m.length < 2) { $('#eaErr').textContent = 'শিরোনাম ও বার্তা পূরণ করুন।'; return; }
+      closeModal(); loading(true, 'সেভ হচ্ছে...');
+      try { await db.ref(ROOT + '/notifications/' + id).update({ title: t, message: m, updatedAt: TS }); toast('ঘোষণা আপডেট হয়েছে।', 'ok'); }
+      catch (err) { toast(dbErr(err), 'err'); }
+      loading(false);
+    }
+  );
+}
+async function delAnn(id) {
+  const ok = await ask('ঘোষণা মুছবেন?', 'এটি সব ইউজারের নোটিফিকেশন থেকে মুছে যাবে।', 'মুছুন', true);
+  if (!ok) return;
+  loading(true);
+  try { await db.ref(ROOT + '/notifications/' + id).remove(); toast('ঘোষণা মুছে ফেলা হয়েছে।', 'ok'); } catch (e) { toast(dbErr(e), 'err'); }
+  loading(false);
+}
+
+/* ---------- settings ---------- */
+async function toggleSetting(key, el, label) {
+  const val = el.checked;
+  if (key === 'maintenanceMode' && val) {
+    const ok = await ask('মেইনটেন্যান্স মোড চালু করবেন?', 'চালু করলে ইউজাররা ভেরিফিকেশন ব্যবহার করতে পারবে না।', 'চালু করুন', true);
+    if (!ok) { el.checked = false; return; }
+  }
+  try { await db.ref(ROOT + '/settings/' + key).set(val); toast(label + (val ? ' চালু হয়েছে।' : ' বন্ধ হয়েছে।'), 'ok'); }
+  catch (e) { toast(dbErr(e), 'err'); renderSettings(); }
+}
+async function checkApi() {
+  const btn = $('#apiCheck'); setBtn(btn, true, 'পরীক্ষা হচ্ছে'); $('#apiStat').textContent = 'পরীক্ষা চলছে...';
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 45000) : null;
+  const t0 = Date.now();
+  try {
+    const res = await fetch(API_BASE, { method: 'GET', cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    $('#apiStat').innerHTML = '<span style="color:var(--success)"><i class="fa-solid fa-circle-check"></i> সার্ভার সাড়া দিচ্ছে (HTTP ' + res.status + ', ' + (Date.now() - t0) + 'ms)</span>';
+  } catch (e) {
+    const why = e && e.name === 'AbortError' ? 'সময়সীমা শেষ — সার্ভার ঘুমন্ত থাকতে পারে' : 'পৌঁছানো যায়নি (নেটওয়ার্ক / CORS / সার্ভার বন্ধ)';
+    $('#apiStat').innerHTML = '<span style="color:var(--error)"><i class="fa-solid fa-circle-xmark"></i> ' + esc(why) + '</span>';
+  }
+  if (timer) clearTimeout(timer);
+  setBtn(btn, false);
+}
+async function changePass(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const o = $('#cpOld').value, n = $('#cpNew').value, n2 = $('#cpNew2').value; let bad = false;
+  if (!o) { fieldErr('cpOld', 'বর্তমান পাসওয়ার্ড দিন।'); bad = true; }
+  if (!passOk(n)) { fieldErr('cpNew', 'কমপক্ষে ৮ অক্ষর, অক্ষর ও সংখ্যা দুটোই থাকতে হবে।'); bad = true; }
+  if (n !== n2) { fieldErr('cpNew2', 'পাসওয়ার্ড মিলছে না।'); bad = true; }
+  if (bad) return;
+  const ok = await ask('পাসওয়ার্ড পরিবর্তন', 'অ্যাডমিন পাসওয়ার্ড বদলাতে চান?', 'হ্যাঁ, বদলান');
+  if (!ok) return;
+  setBtn($('#passBtn'), true, 'বদলানো হচ্ছে');
+  try {
+    await A.user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(A.user.email, o));
+    await A.user.updatePassword(n); e.target.reset(); toast('পাসওয়ার্ড বদলানো হয়েছে।', 'ok');
+  } catch (err) { toast(authErr(err), 'err'); }
+  setBtn($('#passBtn'), false);
+}
+async function logout() {
+  const ok = await ask('লগআউট', 'অ্যাডমিন প্যানেল থেকে লগআউট করবেন?', 'লগআউট', true);
+  if (!ok) return;
+  detach(); try { await auth.signOut(); } catch (e) { toast(authErr(e), 'err'); }
+}
+
+/* ---------- login ---------- */
+async function doLogin(e) {
+  e.preventDefault(); clearErrs(e.target);
+  const email = $('#aEmail').value.trim(), pass = $('#aPass').value; let bad = false;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fieldErr('aEmail', 'সঠিক ইমেইল দিন।'); bad = true; }
+  if (!pass) { fieldErr('aPass', 'পাসওয়ার্ড দিন।'); bad = true; }
+  if (bad) return;
+  setBtn($('#loginBtn'), true, 'যাচাই হচ্ছে');
+  try { await auth.signInWithEmailAndPassword(email, pass); } catch (err) { toast(authErr(err), 'err'); }
+  setBtn($('#loginBtn'), false);
+}
+
+/* ---------- bind & init ---------- */
+function bind() {
+  document.addEventListener('click', e => {
+    const ey = e.target.closest('[data-eye]'); if (ey) { const i = $('#' + ey.dataset.eye); const s = i.type === 'password'; i.type = s ? 'text' : 'password'; ey.innerHTML = '<i class="fa-solid ' + (s ? 'fa-eye-slash' : 'fa-eye') + '"></i>'; return; }
+    const g = e.target.closest('#nav [data-go]'); if (g) { go(g.dataset.go); return; }
+    const u = e.target.closest('[data-uid]'); if (u) { userDetail(u.dataset.uid); return; }
+    if (e.target.closest('#uMore')) { A.uLimit += 50; renderUsers(); return; }
+    if (e.target.closest('#vMore')) { A.vLimit += 50; renderVer(); return; }
+    const vv = e.target.closest('[data-vview]'); if (vv) { viewVer(vv.dataset.vview); return; }
+    const vd = e.target.closest('[data-vdel]'); if (vd) { delVer(vd.dataset.vdel); return; }
+    const mi = e.target.closest('[data-mid]'); if (mi) { openConv(mi.dataset.mid); return; }
+    const ae = e.target.closest('[data-aedit]'); if (ae) { editAnn(ae.dataset.aedit); return; }
+    const ad = e.target.closest('[data-adel]'); if (ad) { delAnn(ad.dataset.adel); return; }
+    const cu = e.target.closest('#uChips .chip'); if (cu) { A.uf = cu.dataset.f; A.uLimit = 50; $$('#uChips .chip').forEach(c => c.classList.toggle('on', c === cu)); renderUsers(); return; }
+    const cm = e.target.closest('#mChips .chip'); if (cm) { A.mf = cm.dataset.f; $$('#mChips .chip').forEach(c => c.classList.toggle('on', c === cm)); renderMsgs(); }
+  });
+  $('#uSearch').addEventListener('input', e => { A.uq = e.target.value; A.uLimit = 50; renderUsers(); });
+  $('#vSearch').addEventListener('input', e => { A.vq = e.target.value; A.vLimit = 50; renderVer(); });
+  $('#vFrom').addEventListener('change', () => { A.vLimit = 50; renderVer(); });
+  $('#vTo').addEventListener('change', () => { A.vLimit = 50; renderVer(); });
+  $('#vReset').onclick = () => { $('#vSearch').value = ''; $('#vFrom').value = ''; $('#vTo').value = ''; A.vq = ''; A.vLimit = 50; renderVer(); };
+  $('#mSearch').addEventListener('input', e => { A.mq = e.target.value; renderMsgs(); });
+  $('#loginForm').addEventListener('submit', doLogin);
+  $('#annForm').addEventListener('submit', addAnn);
+  $('#passForm').addEventListener('submit', changePass);
+  $('#logoutBtn').onclick = logout;
+  $('#apiCheck').onclick = checkApi;
+  $('#swVer').addEventListener('change', e => toggleSetting('verificationEnabled', e.target, 'ভেরিফিকেশন'));
+  $('#swMaint').addEventListener('change', e => toggleSetting('maintenanceMode', e.target, 'মেইনটেন্যান্স মোড'));
+  $('#swMaint2').addEventListener('change', e => toggleSetting('maintenanceMode', e.target, 'মেইনটেন্যান্স মোড'));
+}
+function hideSplash() { const s = $('#splash'); s.classList.add('out'); setTimeout(() => s.classList.add('hidden'), 450); }
+
+function init() {
+  bind();
+  const t0 = Date.now();
+  const done = fn => setTimeout(() => { fn(); hideSplash(); }, Math.max(0, 1000 - (Date.now() - t0)));
+  if (!CONFIGURED) { done(() => $('#setup').classList.remove('hidden')); return; }
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.database(); TS = firebase.database.ServerValue.TIMESTAMP;
+  let first = true;
+  auth.onAuthStateChanged(async u => {
+    detach(); A.user = null;
+    const show = (name) => { ['auth', 'app'].forEach(id => $('#' + id).classList.toggle('hidden', id !== name)); };
+    const finish = fn => { if (first) { first = false; done(fn); } else fn(); };
+    if (!u) { finish(() => { show('auth'); $('#loginForm').reset(); }); return; }
+    // অ্যাডমিন যাচাই: admins/{uid}/role === 'admin' (শুধু Firebase Console থেকে বসানো যায়)
+    let isAdmin = false;
+    try { const r = await db.ref(ROOT + '/admins/' + u.uid + '/role').once('value'); isAdmin = r.val() === 'admin'; } catch (e) { isAdmin = false; }
+    if (!isAdmin) {
+      try { await auth.signOut(); } catch (e) { /* ignore */ }
+      finish(() => { show('auth'); toast('এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।', 'err'); });
+      return;
+    }
+    A.user = u;
+    finish(() => { show('app'); startListeners(); ensureSettings(); go('dash'); });
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
